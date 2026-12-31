@@ -1,4 +1,6 @@
 # Evidence matrix
+
+The managed import retains slot, charges consumed and available three-dimensional caster motion alongside each verified cast. Separate the number of linked records from the number with usable origins. Position means caster location. The private coverage file groups observations by tournament, map, team, player, agent and UTC date. [Read the limitations](DATA_QUALITY_REPORT.md).
 Inspected the starter at af2355877299e99b27e247951415e6fb5a40fc82, its README, agent instructions, proprietary license, supplement schema, VAL index and six metadata tables. Probed 2748746 (VCT), 2775984 (Ascent) and Cloud9 GC. The vendor index describes 857 series with 856 supplements, including invalid and incomplete sessions.
 
 |Question|Source|Boundary|

@@ -15,6 +15,7 @@ import orjson
 
 from app.config import DATA, STATE
 from app.grid import (
+    PartialFreeze,
     Row,
     cast_info,
     checked,
@@ -28,7 +29,7 @@ from app.grid import (
     utc,
 )
 
-VERSION = "5"
+VERSION = "6"
 
 
 def catalog(root: Path) -> dict[str, Row]:
@@ -82,6 +83,15 @@ def snapshots(game: Row, rid: str, meta: Row) -> list[Row]:
 def normalize(
     meta: Row, feed: Path, supp: Path | None
 ) -> tuple[dict[str, list[Row]], Row]:
+    try:
+        return _normalize(meta, feed, supp, True)
+    except (PartialFreeze, ValueError, TypeError):
+        return _normalize(meta, feed, supp, False)
+
+
+def _normalize(
+    meta: Row, feed: Path, supp: Path | None, projected: bool
+) -> tuple[dict[str, list[Row]], Row]:
     sid = meta["series_id"]
     casts: dict[str, Row] = {}
     audit: Row = {
@@ -90,6 +100,8 @@ def normalize(
         "duplicates": 0,
         "reversals": 0,
         "excluded": [],
+        "reasons": {},
+        "projected": projected,
         "supplement": supp is not None,
         "outside_feed": 0,
         "games": [],
@@ -111,7 +123,7 @@ def normalize(
     active = ""
     previous = 0
     excluded = set()
-    for session, env in envelopes(feed, sid):
+    for session, env in envelopes(feed, sid, projected):
         if session != previous:
             previous = session
             state = {}
@@ -147,6 +159,7 @@ def normalize(
             if kind == "series-!started-game":
                 audit["reversals"] += 1
                 excluded.add(b["id"])
+                audit["reasons"][b["id"]] = "game rollback"
                 state["games"] = [
                     g for g in state.get("games", []) if g["id"] != b["id"]
                 ]
@@ -294,6 +307,18 @@ def normalize(
                 for i, r in enumerate(rs)
             )
         ):
+            audit["reasons"].setdefault(
+                gid,
+                "unresolved correction or repeated round"
+                if gid in excluded
+                else "documented merged map"
+                if sid in {"2890334", "2890361"} and m.get("game_number") == "1"
+                else "no rounds"
+                if not rs
+                else "score mismatch"
+                if any(counts[k] != v for k, v in scores.items())
+                else "incomplete round, roster or timeline",
+            )
             audit["excluded"].append(gid)
             continue
         first = rs[0]
@@ -342,7 +367,7 @@ def normalize(
 SCHEMA = {
     "rounds": "rid gid sid session:int n:int start:bigint freeze:bigint end:bigint winner",
     "roster": "rid pid name team agent side items:varchar[] money:int value:int x:double y:double",
-    "events": "rid eid kind actor target team raw stamp:bigint seq:int ordinal:int weapon x:double y:double tx:double ty:double dx:double dy:double quality sec:double",
+    "events": "rid eid kind actor target team raw stamp:bigint seq:int ordinal:int weapon x:double y:double tx:double ty:double dx:double dy:double quality sec:double slot charges:int vx:double vy:double vz:double z:double dz:double",
 }
 
 
@@ -350,7 +375,13 @@ def publish(tables: dict[str, list[Row]], audit: Row, dest: Path) -> None:
     dest.mkdir(exist_ok=True, parents=True)
     with (
         tempfile.TemporaryDirectory(dir=dest) as tmp,
-        duckdb.connect(config={"threads": 2}) as db,
+        duckdb.connect(
+            config={
+                "threads": 1,
+                "memory_limit": "192MB",
+                "temp_directory": tempfile.gettempdir(),
+            }
+        ) as db,
     ):
         for name, rows in tables.items():
             if not rows:
@@ -407,6 +438,7 @@ def ingest(
             return prior
     tables, audit = normalize(meta, feed, supplement)
     audit["digest"] = h.hexdigest()
+    audit["version"] = VERSION
     if not inspect:
         publish(tables, audit, dest)
     return audit
@@ -420,9 +452,15 @@ def audits(state: Path = STATE) -> list[Row]:
     ]
 
 
-def validate(state: Path = STATE) -> Row:
-    data = audits(state)
-    with duckdb.connect(config={"threads": 2}) as db:
+def validate(state: Path = STATE, selected: list[Row] | None = None) -> Row:
+    data = audits(state) if selected is None else selected
+    with duckdb.connect(
+        config={
+            "threads": 1,
+            "memory_limit": "192MB",
+            "temp_directory": tempfile.gettempdir(),
+        }
+    ) as db:
         for a in data:
             if not a["rounds"]:
                 continue

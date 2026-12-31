@@ -1,6 +1,6 @@
-import { ChevronDown, ChevronRight, X } from "lucide-react";
+import { ChevronDown, ChevronRight, X, Search } from "lucide-react";
 import type { ReactNode } from "react";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { title, percent, S, Workspace, Game, opponent } from "./lib";
 import catalog from "./catalog.json";
 export function Select({
@@ -18,29 +18,83 @@ export function Select({
   icon?: ReactNode;
   empty?: string;
 }) {
+  const [find, show] = useState(false),
+    [term, type] = useState("");
   const entries = Array.isArray(options)
     ? options.map((v) => [v, title(v)])
     : Object.entries(options);
+  const matches = find
+    ? entries.filter(([, label]) =>
+        label.toLowerCase().includes(term.toLowerCase()),
+      )
+    : [];
   return (
-    <label className="select">
-      {icon}
-      <span>
-        {entries.find((e) => e[0] === String(value))?.[1] || empty || name}
-      </span>
-      <ChevronDown size={14} />
-      <select
-        aria-label={name}
-        value={value ?? ""}
-        onChange={(e) => change(e.target.value)}
-      >
-        {empty && <option value="">{empty}</option>}
-        {entries.map(([id, label]) => (
-          <option key={id} value={id}>
-            {label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <>
+      <label className="select">
+        {icon}
+        <span>
+          {entries.find((e) => e[0] === String(value))?.[1] || empty || name}
+        </span>
+        <ChevronDown size={14} />
+        <select
+          aria-label={name}
+          value={value ?? ""}
+          onChange={(e) => change(e.target.value)}
+        >
+          {empty && <option value="">{empty}</option>}
+          {entries.map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {entries.length >= 30 && (
+        <button
+          type="button"
+          className="btn"
+          aria-label={"Search " + name}
+          onClick={() => {
+            type("");
+            show(true);
+          }}
+        >
+          <Search size={15} />
+        </button>
+      )}
+      {find && (
+        <Modal heading={"Search " + name} close={() => show(false)}>
+          <div className="pad">
+            <input
+              aria-label={"Find " + name}
+              autoFocus
+              value={term}
+              onChange={(e) => type(e.target.value)}
+            />
+          </div>
+          <div className="scroll">
+            {matches.slice(0, 60).map(([key, label]) => (
+              <button
+                key={key}
+                className="row"
+                onClick={() => {
+                  change(key);
+                  show(false);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            {!matches.length && <Empty>No matches.</Empty>}
+            {matches.length > 60 && (
+              <small className="pad">
+                Showing 60 of {matches.length}. Refine your search.
+              </small>
+            )}
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }
 export function Modal({

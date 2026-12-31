@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/dataset/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Status */
+        get: operations["get_status_api_v1_dataset_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dataset/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Launch */
+        post: operations["launch_api_v1_dataset__action__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -268,6 +302,9 @@ export interface components {
     schemas: {
         /** Analysis */
         Analysis: {
+            series_metric: components["schemas"]["Metric"];
+            /** Agent Metrics */
+            agent_metrics: components["schemas"]["Metric"][];
             /** Rounds */
             rounds: components["schemas"]["Round"][];
             /** Metrics */
@@ -428,6 +465,8 @@ export interface components {
         };
         /** Game */
         Game: {
+            /** Series Winner */
+            series_winner?: string | null;
             /** Gid */
             gid: string;
             /** Sid */
@@ -586,6 +625,9 @@ export interface components {
             /** Economy */
             economy: number | null;
         };
+        Row: {
+            [key: string]: unknown;
+        };
         /** Snapshot */
         Snapshot: {
             /** Pid */
@@ -631,6 +673,59 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_status_api_v1_dataset_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Row"];
+                };
+            };
+        };
+    };
+    launch_api_v1_dataset__action__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action: "resume" | "retry" | "validate";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;

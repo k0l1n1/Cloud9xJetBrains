@@ -287,7 +287,9 @@ export function Roster({ w }: { w: Workspace }) {
       </header>
       {players.map((id) => {
         const agents = w.games.flatMap((g) =>
-          g.roster.filter((p) => p.pid === id).map((p) => p.agent),
+          g.roster
+            .filter((p) => p.pid === id && p.team === w.f.team)
+            .map((p) => p.agent),
         );
         return (
           <button

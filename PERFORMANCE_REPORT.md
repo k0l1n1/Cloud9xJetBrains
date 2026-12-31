@@ -1,0 +1,38 @@
+# Full dataset performance
+
+Measured locally on 31 December 2026 on Windows, Core i5-1235U and 8 GB RAM. The production client and local API shared the machine with other desktop processes. Measurements are samples, not guarantees.
+
+## Import and storage
+
+|Measure|Result|
+|---|---:|
+|Source verification and acquisition including 82 reused feeds|395 s|
+|Normalization including per-series checks|1,474.5 s|
+|Mean importer rate|0.581 series/s|
+|Elapsed from download start to last checkpoint, overlapping work|26 min 31 s|
+|Full release verification after ingestion|about 1 min 45 s|
+|Source files including metadata and documentation|1,027,535,385 bytes|
+|Normalized partitions and audit markers|215,512,535 bytes|
+|Database with migrated SQLite file|215,533,015 bytes|
+
+The Settings storage indicator counts referenced compressed inputs and database files. It excludes documentation, shared metadata, logs, backups and caches. The pipeline used up to three workers. Sampled available memory fell below 400 MiB while other tools ran. Admission dropped to one worker under pressure. Ingestion completed without an out-of-memory exit. No continuous paging trace was collected.
+
+## Local application
+
+The API warms the home team at startup. A fresh Chrome page reached dashboard cards in 2.52 s on the first production workflow. Separate launches reached them in 1.49 s before query optimization and 1.47 s afterwards. With simultaneous independent SQL and API checks, the second production workflow took 5.55 s to display cards, missing the 3 s target under contention. These include network and render time after service startup. The API measurements below use a persistent local HTTP client with compression. First means the first request for that filter after restart. The operating system could still cache files.
+
+|Request|First ms|Repeat median ms|Repeat maximum ms|
+|---|---:|---:|---:|
+|Catalog|67.8|58.6|60.8|
+|Default team, already warmed|139.5|114.7|135.1|
+|One map|214.4|30.8|31.1|
+|One opponent|248.7|39.9|41.3|
+|Large team history|1,770.0|249.8|320.9|
+|One side|1,465.4|155.5|159.4|
+|One replay|113.1|91.9|96.8|
+
+The default used ten repeats, replay five, the others two. Separate replay rounds returned in 95.0 ms median and 102.9 ms maximum. The first Settings status scan took 1.44 s. The catalog transferred 264,436 bytes for 1,934,590 decoded bytes. The largest measured team payload transferred 2,009,044 bytes for 9,113,833 decoded bytes. Pagination applies to games and saved reports. Team analysis retains one bounded response. The display caps points at 30,000 and flags clipping. Metrics and cluster calculations use eligible rows before this cap.
+
+The initial broad team request took 3.60 s, missing the 2 s target. Projecting only necessary columns and reading the selected roster and its casts while preserving both teams' duel events reduced the observed time to 1.77 s. The attack-side request varied from 1.27 to 1.47 s. Repeated analytical requests stayed under 500 ms in this run. Concurrent work and cache eviction can increase latency.
+
+Five Chrome navigation loops with explicit garbage collection retained one document, 398 listeners and 3,151 nodes per sample. Used JS heap rose from 17.42 to 17.53 MB. This short check does not establish long-term leak freedom. No sustained multi-user load or frame-time guarantee was tested.

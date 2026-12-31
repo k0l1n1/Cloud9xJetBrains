@@ -1,5 +1,7 @@
 import json
 import math
+import os
+import tempfile
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from functools import lru_cache
@@ -54,6 +56,23 @@ def anchor(area: str, x: float, y: float) -> str:
 
 
 def revision() -> int:
+    if not STATE.is_dir():
+        return 0
+    # The managed publisher replaces files atomically, changing the parent entry.
+    if (STATE / ".managed").is_file():
+        with os.scandir(STATE) as folders:
+            return hash(
+                (
+                    STATE,
+                    tuple(
+                        sorted(
+                            (p.name, p.stat().st_mtime_ns)
+                            for p in folders
+                            if p.name.isdigit() and p.is_dir()
+                        )
+                    ),
+                )
+            )
     # A non-newest partition can be removed or replaced as well.
     return hash(
         (
@@ -71,6 +90,21 @@ def revision() -> int:
 @lru_cache(maxsize=1)
 def library(version: int) -> Catalog:
     rows = audits(STATE)
+    for a in rows:
+        gs = a["games"]
+        if (
+            not gs
+            or a["excluded"]
+            or a["types"].get("team-won-series") != 1
+            or a["types"].get("team-!won-series")
+            or len(gs) != a["types"].get("series-ended-game")
+        ):
+            continue
+        wins = Counter(g["winner"] for g in gs)
+        leader, n = wins.most_common(1)[0]
+        if n > len(gs) / 2 and all(leader in g["teams"] for g in gs):
+            for g in gs:
+                g["series_winner"] = leader
     return Catalog(
         games=sorted(
             [Game.model_validate(g) for a in rows for g in a["games"]],
@@ -100,13 +134,19 @@ def rows(db: duckdb.DuckDBPyConnection, sql: str, params: list[str]) -> list[Row
 
 
 def query(
-    games: list[Game], rid: str | None = None
+    games: list[Game], rid: str | None = None, *, subject: str | None = None
 ) -> tuple[list[Row], list[Row], list[Row]]:
     if not games:
         return [], [], []
     ids = [g.gid for g in games]
     where = "gid in (" + ",".join("?" for g in ids) + ")"
-    with duckdb.connect(config={"threads": 2}) as db:
+    with duckdb.connect(
+        config={
+            "threads": 2,
+            "memory_limit": "256MB",
+            "temp_directory": tempfile.gettempdir(),
+        }
+    ) as db:
         for table in ("rounds", "roster", "events"):
             db.read_parquet(
                 [
@@ -121,15 +161,24 @@ def query(
                 db, "select * from events where rid=? order by stamp,seq,ordinal", [rid]
             )
         else:
+            # Keep both sides of every duel for openings and trade attribution.
+            # Only the selected roster and its own casts enter team analytics.
+            if subject is None:
+                raise ValueError("Team required for analysis")
             people = rows(
-                db, "select * from roster join rounds using(rid) where " + where, ids
+                db,
+                "select rid,pid,team,name,agent,side,items,value from roster join rounds using(rid) where "
+                + where
+                + " and team=?",
+                [*ids, subject],
             )
             ev = rows(
                 db,
-                "select e.* from events e join rounds using(rid) where "
+                "select rid,eid,sec,kind,actor,target,team,weapon,x,y,tx,ty,dx,dy,quality,stamp "
+                "from events join rounds using(rid) where "
                 + where
-                + " and kind in (?,?) order by stamp,seq,ordinal",
-                [*ids, CAST, KILL],
+                + " and (kind=? or (kind=? and (team=? or team is null))) order by stamp,seq,ordinal",
+                [*ids, KILL, CAST, subject],
             )
         return rs, people, ev
 
@@ -339,7 +388,7 @@ def trades(events: list[Row], team: dict[str, Row], f: Filters) -> list[bool]:
 def compute(version: int, params: str) -> Analysis:
     f = Filters.model_validate_json(params)
     games = {g.gid: g for g in library(version).games if matches(g, f)}
-    rs, players, events = query(list(games.values()))
+    rs, players, events = query(list(games.values()), subject=f.team)
     roster: dict[str, list[Row]] = defaultdict(list)
     byround: dict[str, list[Row]] = defaultdict(list)
     for p in players:
@@ -471,6 +520,33 @@ def compute(version: int, params: str) -> Analysis:
             )
         )
     unique = {r.gid: r.rid for r in rounds}
+    representatives = {
+        games[g].sid: (games[g].series_winner, rid)
+        for g, rid in unique.items()
+        if games[g].series_winner
+    }
+    series_metric = metric(
+        "Series wins",
+        ((rid, winner == f.team) for winner, rid in representatives.values()),
+        "Won series / represented complete series with one winner and no game exclusions",
+    )
+    picks: dict[str, set[str]] = defaultdict(set)
+    for gid in unique:
+        for player in games[gid].roster:
+            if (
+                player.team == f.team
+                and (not f.player or player.pid == f.player)
+                and player.agent
+            ):
+                picks[player.agent].add(gid)
+    agent_metrics = [
+        metric(
+            agent.title(),
+            ((rid, gid in picks[agent]) for gid, rid in unique.items()),
+            "Maps picking this agent / maps represented by the selected team or player",
+        )
+        for agent in sorted(picks, key=lambda k: (-len(picks[k]), k))
+    ]
     metrics = [
         metric(
             "Map win rate",
@@ -596,6 +672,8 @@ def compute(version: int, params: str) -> Analysis:
         f"{matched} of {cast_count} casts have usable origins. Positions are interpolated. Landings and purchases are unavailable."
     )
     return Analysis(
+        series_metric=series_metric,
+        agent_metrics=agent_metrics,
         rounds=rounds,
         metrics=metrics,
         weapon_metrics=weapon_metrics,

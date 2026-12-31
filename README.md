@@ -1,7 +1,11 @@
 # STRATOS
 Local VALORANT scouting for Category 1 of [Sky's The Limit 2026](https://cloud9.devpost.com/). Choose a team, narrow the sample, inspect a pattern, open a supporting historical round, then save a brief for preparation. This is an independent hackathon project.
 
-## Run locally
+## Managed dataset
+
+The configured Windows installation reads the full pinned VALORANT index. For locally configured startup use `py -3.12 scripts/run.py start`. Open [Settings](http://127.0.0.1:3127/settings) for ingestion progress, validation, retry and private quality export. See [installation and recovery](FULL_DATASET_INTEGRATION.md), [quality](DATA_QUALITY_REPORT.md), [validation](DATASET_VALIDATION.md) and [performance](PERFORMANCE_REPORT.md). Keep all data and exports outside Git.
+
+## Standalone sample setup
 Python 3.12, Node 24, npm and Git are required. Use an eligible local checkout as described in [DATA_SETUP.md](DATA_SETUP.md). From the repository root on Windows PowerShell run
 
 ```powershell
@@ -12,7 +16,7 @@ py -3.12 scripts/run.py build
 py -3.12 scripts/run.py start
 ```
 
-Open [the dashboard](http://127.0.0.1:3127/dashboard). The local API serves [OpenAPI documentation](http://127.0.0.1:8127/docs). The preconfigured Windows workspace already has a separate .env and a larger imported sample. Run start alone after a successful build. Stop with Ctrl+C before starting a second copy. On other platforms use python instead of py -3.12. The Makefile wraps the same commands. For example, `make ingest ARGS="import --available"`.
+Open [the dashboard](http://127.0.0.1:3127/dashboard). The local API serves [OpenAPI documentation](http://127.0.0.1:8127/docs). The preconfigured Windows workspace already has a separate .env and the managed import. Run start alone after a successful build. Stop with Ctrl+C before starting a second copy. On other platforms use python instead of py -3.12. The Makefile wraps the same commands. For example, `make ingest ARGS="import --available"`.
 
 |Command for scripts/run.py|Purpose|
 |---|---|
@@ -22,7 +26,7 @@ Open [the dashboard](http://127.0.0.1:3127/dashboard). The local API serves [Ope
 |generate|Regenerate TypeScript definitions from FastAPI OpenAPI|
 |lint / typecheck / test|Ruff and ESLint, mypy and tsc, pytest and Vitest|
 |build / start|Build or launch the production web client and local services|
-|e2e|Use Chrome against the running 82-series selection|
+|e2e|Use Chrome against the running real dataset|
 |verify|Generate, check, build and run the browser workflow with an isolated synthetic test feed on free ports|
 
 ## Coach workflow
@@ -39,6 +43,6 @@ Next.js App Router and strict TypeScript render a Canvas map and React views. Fa
 Copy .env.example to .env and set STL_DATA_DIR and STRATOS_STATE to private locations. For an optional local OpenAI-compatible service on 127.0.0.1 port 11434, set STRATOS_MODEL and optionally STRATOS_KEY on the API server. With no model the analyst uses deterministic rules. API_ORIGIN is an optional Next build-process variable, defaulting to the local API. Keep .env out of Git. For Compose, set STL_DATA_DIR to an absolute path. Compose uses its own private volume. Build with `docker compose build`, load with `docker compose run --rm api python -m app.ingestion import --series 2748746` and launch with `docker compose up`. See [test status](TESTING.md) before relying on Docker.
 
 ## Scope and licensing
-For one trusted coach on loopback only. There is no user authentication, tenant separation, public hosting or live telemetry. A shared deployment would need access controls, authorization for the data and a separate security review. Do not expose the evidence endpoints over the public internet. The local sample is a targeted subset. Patch-specific minimaps, continuous tracking, exact ability landings, weapon transactions and in-hand status are unavailable. Heatmaps are display-normalized. Use VOD to verify proposed responses. See [QA audit](QA_REPORT.md), [test instructions](TESTING.md) and [submission checklist](SUBMISSION.md).
+For one trusted coach on loopback only. There is no user authentication, tenant separation, public hosting or live telemetry. A shared deployment would need access controls, authorization for the data and a separate security review. Do not expose the evidence endpoints over the public internet. Analyses include only reconciled games. Patch-specific minimaps, continuous tracking, exact ability landings, weapon transactions and in-hand status are unavailable. Heatmaps are display-normalized. Use VOD to verify proposed responses. See [QA audit](QA_REPORT.md), [test instructions](TESTING.md) and [submission checklist](SUBMISSION.md).
 
 Original code is [MIT licensed](LICENSE). Third-party rights and attribution are listed in [NOTICE.md](NOTICE.md). The GRID license is separate. Use data only for the hackathon and stop at the end of the licensed period. No endorsement by Riot Games, GRID or Cloud9 is implied.

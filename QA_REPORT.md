@@ -1,5 +1,37 @@
 # STRATOS quality audit
 
+## 31 December 2026 · Managed GRID import · v6
+
+**Ready for local, single-coach use within the authorized period.** Every indexed series has a disposition. Independent SQL and live browser checks passed on the activated database. No unresolved P0 or P1 surfaced in this run. The result is limited to the tested installation and scenarios. See [counts and exclusions](DATA_QUALITY_REPORT.md), [validation](DATASET_VALIDATION.md), [performance](PERFORMANCE_REPORT.md) and [recovery](FULL_DATASET_INTEGRATION.md).
+
+|Severity|Finding and root cause|Repair and evidence|
+|---|---|---|
+|P0|Moving the Next.js output to D broke runtime resolution because dependencies remained on C.|Linked the private cache's dependency path to the installed frontend packages. Rebuilt, launched the production services and completed the isolated and real workflows. The junctions are workstation configuration.|
+|P1|The standalone importer lacked an index-wide record of file integrity, interruptions and recovery.|Added pinned acquisition, per-series verification, checkpoints, staging and retry. A deliberately damaged disposable Parquet copy failed validation. Its retry and subsequent validation passed.|
+|P1|A missing file could still be counted as verified from an old checkpoint.|Status now checks required files, revision and importer version. A synthetic missing-feed regression verifies the remaining count and warning.|
+|P1|The earlier reconciliation checker assumed every freeze player occupied an active roster slot.|Three samples contained inactive slots. The checker now requires their absence from active observations. All affected cases passed on rerun.|
+|P1|The old schema omitted available cast motion and charge details. Aggregate series wins and agent picks lacked separate denominators.|Retained the extra fields and checked them against supplements. Added conservative complete-series and selected-map metrics with separate SQL comparisons.|
+|P2|Full histories caused large reads and slow filters. Searching long lists was cumbersome.|Read only required fields, retain opposing kills, filter unrelated casts, compress responses and bound search results. Repeated both SQL and Chrome tests after optimization.|
+|P2|Reports lacked explicit competition scope.|New reports and referenced answers include selection context. Verified generated reports and historical evidence links separately.|
+|P3|A new player check initially treated weapon-specific round kills as all kills.|Asserted the selected weapon per round and separately verified the entire player weapon distribution.|
+
+### Executed checks
+
+- Production build, generated OpenAPI types, strict TypeScript, ESLint, Ruff lint and format, mypy and pip consistency passed. Pytest passed 24 tests. Vitest passed 6. Starlette's test client warned about its current HTTP client dependency.
+- Checked all 857 manifests, 815 accepted partitions and 42 exclusions. All 82 historical imports matched the original columns and audit summaries. The release pass checked all 3,125,073 replay IDs and all 1,322,283 cast outcomes.
+- The separate raw decoder covered 49 series across all 38 represented parent events and 13 maps. It checked 2,169 rounds, 21,690 active inventories, 52 inactive slots, 166,383 replay events and 70,173 casts. No unresolved sample mismatches.
+- Independent SQL compared six teams covering 5,851 team-rounds for each of two weapons. Checked two player selections per team, opponent filters, latest versus earlier maps, cluster support and all 12 sampled assistant references. Production WebSocket reconnections at three offsets matched HTTP evidence.
+- Both the isolated synthetic Chrome workflow and the full production workflow passed. Repeated the production workflow after optimizing reads. Covered search, filters, dashboards, comparisons, utility, replay, weapon changes, analyst, report generation, printing, removal of the test report, Settings, status and summary export. All ten original saved links reopened with their report filters and correct final seek positions. The migrated SQLite document matched its backup.
+- Chrome checks of twelve sections at 320, 390, 820 and 1,440 pixels found no horizontal overflow or automated axe violations. Desktop and mobile workflow assertions passed through 1,920 pixels. No console errors were captured. Five navigation loops did not show accumulating listeners or DOM nodes. This does not certify accessibility or long-term memory behavior.
+- Compose configuration passed. Docker's local disk is on the constrained system volume. Container image builds and container startup remain unverified. The tested deployment is native Windows. A fresh isolated installation of the full managed root, optional model service and remote CI were not exercised in this pass. Live management writes were tested through the local pipeline and synthetic route checks, without deliberately damaging active files.
+- Local status and exports contain sensitive aggregates. Keep management and evidence on loopback. The live production run used deterministic answers with no external AI uploads. No external deployment, push or submission was performed.
+
+### Residual limitations
+
+Cold filters and concurrent workloads vary. One concurrent browser run missed the dashboard target. Reference art is not patch-specific, three map names use plain coordinates, and three projected casts fall outside image bounds. Eligibility and interpolation exclusions must accompany interpretation. Additional rights review is required before sharing. The earlier audit below describes its original scope only.
+
+## Historical 82-series audit
+
 31 December 2026 • Windows • baseline d7875e4 • importer v5
 
 **Local coaching pilot passes with limitations.** The tested build can ingest the selected feeds, calculate scouting metrics, open evidence, replay historical rounds and generate local reports. No unresolved P0 or P1 was observed in the tested scope. Container startup, public deployment and the entire GRID index remain unverified.

@@ -2,6 +2,12 @@
 
 Read the [starter README](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter) and [license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md) before accessing data. Use is restricted to eligible participants during the hackathon including judging, solely for this project. Do not use commercially, re-host or redistribute any records or derived datasets. Stop using them when the license ends. Respect required training and retention opt-outs for approved AI tools. STRATOS sends no match data to hosted models.
 
+## Managed installation
+
+Follow [the managed workflow](FULL_DATASET_INTEGRATION.md) on the data drive. Use its resume command for repairs. Never write older sample partitions into the managed state directory. Keep the seed checkout and original coaching backup until all retained references have been checked.
+
+## Separate standalone sample
+
 After setup, run from the project root with Python 3.12. On Windows replace python with py -3.12.
 
 ```sh

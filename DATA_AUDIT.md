@@ -1,4 +1,8 @@
 # Private import audit
+For the complete pinned index use the [release counts and exclusions](DATA_QUALITY_REPORT.md) and [independent checks](DATASET_VALIDATION.md). The original sample serves as the comparison baseline.
+
+## Historical baseline
+
 The measurements below are aggregate checks of one local selection for judging. Choose val/series.csv entries with a team name containing Cloud9, G2 Esports, Sentinels or NRG. Use scripts/audit.py with the project virtual environment to reproduce counts for the current import.
 
 |Check|Observed|

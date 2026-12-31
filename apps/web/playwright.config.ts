@@ -1,6 +1,9 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "tests",
+  outputDir: process.env.STRATOS_HOME
+    ? process.env.STRATOS_HOME + "/validation/browser-" + Date.now()
+    : "test-results",
   workers: 1,
   retries: 0,
   timeout: 160000,

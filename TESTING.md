@@ -1,5 +1,7 @@
 # Verification
 
+For the full licensed installation use [the validation procedure](DATASET_VALIDATION.md). Configure the managed shell first to keep browser artifacts private. With the production services running, set `$env:STRATOS_FULL="1"` before `py -3.12 scripts/run.py e2e`. This adds full-index assertions to the real Chrome workflow. Unset that flag before isolated verification.
+
 Run from the project root with Python 3.12, Node 24 and a local Chrome installation. Windows used py -3.12. The repository's CI installs Chromium instead of Chrome. Stop local servers before running verify.
 
 ```powershell
@@ -27,7 +29,7 @@ The independent source check expects the original files and supplements for the 
 * Backend suite covers parsing, validation, zstd truncation, partial merging, duplicate envelopes, session resets, correction matching, metadata and cast joins, UTC, window bounds, possession, trade timing, distinct-round density clusters, site references, later-date evaluation, idempotent import, Parquet reconciliation, API filters, replay WebSocket, missing supplements, the rules assistant and SQLite report edits. Twenty tests passed after the audit. Starlette emitted a test-client deprecation warning for httpx.
 * Six Vitest tests passed covering formatting, zero denominators, query filters, calibrated and fallback coordinates and replay checkpoint equivalence.
 * Playwright exercised the synthetic workflow and a private licensed-data workflow. It checks rendered metrics, team/opponent/map/ability filters, heatmap controls, evidence, replay steps and seeking, weapon selection, player comparison, assistant, reports and a nonempty print PDF. It detects page errors, console errors and HTTP failures. Widths checked were 1920, 1440, 1366, 820 and 390. A separate local export was rendered via Poppler and reviewed. A browser print action was instrumented and Chrome's PDF renderer created the file. OS print-dialog interaction was not automated.
-* The private batch validated 82 series, 206 games and 4,343 rounds. See DATA_AUDIT.md. The entire 857-series index has not been processed.
+* The private batch validated 82 series, 206 games and 4,343 rounds. See DATA_AUDIT.md. That batch is now the historical comparison baseline.
 * Compose configuration parsed. Docker Desktop recovered during the audit. The image build was stopped when the host system drive fell below 1 GB free. Container startup and behavior remain unverified. The GitHub Actions file has not been run remotely. No paid or external model was used. A live loopback model remains untested.
 
 ## Performance

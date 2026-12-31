@@ -19,6 +19,12 @@
 ## Independent QA
 - [x] Rebuilt and reconciled all 82 locally available series. Compared rate calculations with separate SQL and checked saved evidence. See [QA_REPORT.md](QA_REPORT.md) for issues, fixes and test coverage.
 
+## Full dataset
+
+- [x] Pin the authorized VALORANT manifest and acquire the indexed sources with file verification and resume checkpoints.
+- [x] Add bounded processing, per-partition validation and recovery, expanded supplement fields, searchable filters and local dataset controls.
+- [x] Add baseline comparison, source sampling, supplement reconciliation and independent metric checks. See [release checks](DATASET_VALIDATION.md) for execution results.
+
 ## Pending external steps
 * Compose configuration passed. Docker Desktop recovered, but low system drive space interrupted image verification. Container startup and remote CI are pending.
 * Optional local model testing needs a configured service. Public URLs, permitted demo access, final rights review, video recording and Devpost entry are pending. See SUBMISSION.md.

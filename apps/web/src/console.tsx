@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { Board } from "./board";
 import {
@@ -40,7 +40,7 @@ import {
   distinct,
   opponent,
 } from "./lib";
-import { Modal, Select, Empty, RoundList } from "./shared";
+import { Modal, Select, Empty, RoundList, Summary } from "./shared";
 import {
   Overview,
   Utility,
@@ -51,6 +51,7 @@ import {
   mapData,
 } from "./dashboard";
 import { Weapons, Compare, Patterns } from "./intel";
+import { Dataset } from "./dataset";
 import { Review } from "./review";
 import { Reports, Assistant } from "./writing";
 
@@ -121,8 +122,12 @@ export default function Console() {
     bookmarks ? "/notes" : "",
     rev,
   );
-  const teams = keyMap(
-    (c?.games || []).flatMap((g) => Object.entries(g.teams)),
+  const teams = useMemo(
+    () =>
+      Object.fromEntries(
+        [...(c?.games || [])].reverse().flatMap((g) => Object.entries(g.teams)),
+      ),
+    [c],
   );
   const def =
     Object.keys(teams).find((id) => teams[id] === "Cloud9") ||
@@ -134,8 +139,14 @@ export default function Console() {
   );
   const team = teams[f.team],
     all = (c?.games || []).filter((g) => f.team in g.teams);
-  const names = Object.fromEntries(
-    (c?.games || []).flatMap((g) => g.roster.map((p) => [p.pid, p.name])),
+  const names = useMemo(
+    () =>
+      Object.fromEntries(
+        [...(c?.games || [])]
+          .reverse()
+          .flatMap((g) => g.roster.map((p) => [p.pid, p.name])),
+      ),
+    [c],
   );
   const opponents = keyMap(
     all.map((g) => [opponent(g, f.team), g.teams[opponent(g, f.team)]]),
@@ -224,76 +235,83 @@ export default function Console() {
     if (section === "reports") return <Reports w={w} />;
     if (section === "settings")
       return (
-        <section className="panel">
-          <header>
-            <h2>Local workspace</h2>
-          </header>
-          <div className="pad stack">
-            <b>Data coverage</b>
-            <p>
-              {w.c.coverage.series} series · {w.c.coverage.games} maps ·{" "}
-              {w.c.coverage.rounds} rounds · {w.c.coverage.excluded} excluded
-              game IDs
-            </p>
-            <p>
-              {Object.entries(w.c.coverage.quality)
-                .map(([q, n]) => q + " " + n)
-                .join(" · ")}
-            </p>
-            <p>
-              Only quality “ok” casts are plotted. VCT Americas 2025 has 1 Hz
-              samples. Positions are interpolated, with no landing information.
-            </p>
-            <div className="flex">
-              <button
-                className="primary"
-                onClick={() => {
-                  try {
-                    localStorage.setItem("filters", JSON.stringify(f));
-                    save(true);
-                  } catch {
-                    setProof({
-                      heading: "Browser storage unavailable",
-                      refs: [],
-                    });
-                  }
-                }}
-              >
-                {saved ? "Saved" : "Save current filters"}
-              </button>
-              <button
-                className="btn"
-                onClick={() => {
-                  try {
-                    const v = JSON.parse(
-                      localStorage.getItem("filters") || "null",
-                    );
-                    if (!v || !Object.hasOwn(teams, v.team)) throw Error();
-                    set({ ...initial(v.team), ...v });
-                    select("");
-                    focus("");
-                    go("dashboard");
-                  } catch {
-                    setProof({ heading: "No usable saved filters", refs: [] });
-                  }
-                }}
-              >
-                Restore filters
-              </button>
-              <button className="btn" onClick={() => retry(rev + 1)}>
-                Refresh imports
-              </button>
+        <div className="stack">
+          <Dataset />
+          <section className="panel">
+            <header>
+              <h2>Local workspace</h2>
+            </header>
+            <div className="pad stack">
+              <b>Data coverage</b>
+              <p>
+                {w.c.coverage.series} series · {w.c.coverage.games} maps ·{" "}
+                {w.c.coverage.rounds} rounds · {w.c.coverage.excluded} excluded
+                game IDs
+              </p>
+              <p>
+                {Object.entries(w.c.coverage.quality)
+                  .map(([q, n]) => q + " " + n)
+                  .join(" · ")}
+              </p>
+              <p>
+                Only quality “ok” casts are plotted. VCT Americas 2025 has 1 Hz
+                samples. Positions are interpolated, with no landing
+                information.
+              </p>
+              <div className="flex">
+                <button
+                  className="primary"
+                  onClick={() => {
+                    try {
+                      localStorage.setItem("filters", JSON.stringify(f));
+                      save(true);
+                    } catch {
+                      setProof({
+                        heading: "Browser storage unavailable",
+                        refs: [],
+                      });
+                    }
+                  }}
+                >
+                  {saved ? "Saved" : "Save current filters"}
+                </button>
+                <button
+                  className="btn"
+                  onClick={() => {
+                    try {
+                      const v = JSON.parse(
+                        localStorage.getItem("filters") || "null",
+                      );
+                      if (!v || !Object.hasOwn(teams, v.team)) throw Error();
+                      set({ ...initial(v.team), ...v });
+                      select("");
+                      focus("");
+                      go("dashboard");
+                    } catch {
+                      setProof({
+                        heading: "No usable saved filters",
+                        refs: [],
+                      });
+                    }
+                  }}
+                >
+                  Restore filters
+                </button>
+                <button className="btn" onClick={() => retry(rev + 1)}>
+                  Refresh imports
+                </button>
+              </div>
+              <p>
+                Single-coach workspace · GRID match data licensed for the
+                hackathon period. Local use only.
+              </p>
+              <p>
+                STRATOS is not endorsed by Riot Games, Cloud9 or GRID. VALORANT
+                assets © Riot Games, Inc.
+              </p>
             </div>
-            <p>
-              Single-coach workspace · GRID match data licensed for the
-              hackathon period. Local use only.
-            </p>
-            <p>
-              STRATOS is not endorsed by Riot Games, Cloud9 or GRID. VALORANT
-              assets © Riot Games, Inc.
-            </p>
-          </div>
-        </section>
+          </section>
+        </div>
       );
     if (!w.games.length && !(section === "replay" && rid))
       return (
@@ -318,6 +336,18 @@ export default function Console() {
         return (
           <>
             <Metrics w={w} />
+            <section className="panel">
+              <header>
+                <h2>Series &amp; agent selection</h2>
+              </header>
+              <Summary w={w} m={w.a.series_metric} />
+              <details className="pad">
+                <summary>Agent picks across represented maps</summary>
+                {w.a.agent_metrics.map((m) => (
+                  <Summary key={m.label} w={w} m={m} />
+                ))}
+              </details>
+            </section>
             <div className="grid">
               <Insights w={w} />
               <Roster w={w} />
@@ -603,10 +633,14 @@ export default function Console() {
             </>
           )}
           {c && !c.games.length ? (
-            <Empty>
-              No series imported. Run the ingestion command in DATA_SETUP.md and
-              refresh.<button onClick={() => retry(rev + 1)}>Refresh</button>
-            </Empty>
+            <>
+              <Dataset />
+              <Empty>
+                No series imported. Run the ingestion command in DATA_SETUP.md
+                and refresh.
+                <button onClick={() => retry(rev + 1)}>Refresh</button>
+              </Empty>
+            </>
           ) : w ? (
             <>
               {a?.clipped && (

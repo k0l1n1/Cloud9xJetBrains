@@ -17,6 +17,22 @@ test("coach workflow", async ({ page }, info) => {
   await expect(page.locator(".stat")).toHaveCount(4);
   console.log("Dashboard ready ms", Date.now() - start);
   const real = process.env.STRATOS_TEST !== "1";
+  if (
+    real &&
+    (await page
+      .getByRole("button", { name: "Search Team", exact: true })
+      .count())
+  ) {
+    await page
+      .getByRole("button", { name: "Search Team", exact: true })
+      .click();
+    await page.getByLabel("Find Team").fill("Cloud9");
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Cloud9", exact: true })
+      .first()
+      .click();
+  }
   await choose("Team", real ? "Cloud9" : "North");
   await choose("Opponent", real ? "Sentinels" : "South");
   await choose("Map", "Lotus");
@@ -124,6 +140,24 @@ test("coach workflow", async ({ page }, info) => {
   }
   await page.getByRole("button", { name: "Open navigation" }).click();
   await nav("Settings");
+  await expect(
+    page.getByRole("heading", { name: "Dataset management" }),
+  ).toBeVisible();
+  const exporting = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export quality summary" }).click();
+  expect((await exporting).suggestedFilename()).toBe(
+    "stratos-quality-summary.json",
+  );
+  if (process.env.STRATOS_FULL === "1") {
+    await expect(page.getByRole("progressbar")).toHaveAttribute("max", "857");
+    await expect(page.getByRole("progressbar")).toHaveAttribute("value", "857");
+    await expect(
+      page.getByRole("button", { name: "Resume ingestion" }),
+    ).toBeDisabled();
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
   await page.evaluate(() => localStorage.setItem("filters", "invalid json"));
   await page.getByRole("button", { name: "Restore filters" }).click();
   await expect(

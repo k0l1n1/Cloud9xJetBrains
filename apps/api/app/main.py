@@ -4,10 +4,12 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from app.analytics import analyze, library, revision
 from app.coach import router as coach_router
+from app.management import router as management_router
 from app.models import Filters
 from app.routes import router
 
@@ -45,6 +47,8 @@ def ready() -> dict[str, bool]:
     return {"ready": bool(library(revision()).games)}
 
 
+app.add_middleware(GZipMiddleware, minimum_size=8192, compresslevel=2)
+app.include_router(management_router)
 app.include_router(api)
 app.include_router(router)
 app.include_router(coach_router)

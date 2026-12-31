@@ -1,6 +1,10 @@
 """Recompute team metrics from Parquet with independent SQL and compare the running API."""
 
+import json
+import math
 import sys
+import tempfile
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +69,66 @@ def verify(
         sum(e[5] for e in expected),
     )
     metrics = data["metrics"]
+    bands = db.execute(
+        """select rid,if(count(value)=5,sum(value),null),
+    list(pid) filter(where list_contains(items,$weapon)),count(items)=5 from roster where team=$team group by rid""",
+        {"team": team, "weapon": weapon},
+    ).fetchall()
+    for rid, cost, held, covered in bands:
+        assert actual[rid]["economy"] == cost
+        if covered:
+            assert sorted(actual[rid]["owners"]) == sorted(held or [])
+    continuity = db.execute(
+        """with team as (select gid,n,rid,list(pid) filter(where list_contains(items,$weapon)) as owners from roster join rounds using(rid) where team=$team group by all having count(items)=5)
+    select b.rid, list_has_any(a.owners,coalesce(b.owners,[])) from team a join team b on a.gid=b.gid and a.n+1=b.n where a.owners is not null""",
+        {"team": team, "weapon": weapon},
+    ).fetchall()
+    c = data["weapon_metrics"][4]
+    assert c["total"] == len(continuity) and set(c["refs"]) == {
+        rid for rid, outcome in continuity if outcome
+    }
+    counts = db.execute(
+        """select case when sec<0 then 'buy' when sec<20 then 'early' when sec<60 then 'mid' else 'late' end as phase,count(*) from events where team=? and kind='player-used-ability' group by all""",
+        [team],
+    ).fetchall()
+    assert data["timings"] == dict(counts)
+    weapons = db.execute(
+        """select coalesce(weapon,'unknown'),count(*) from events where team=? and kind='player-killed-player' group by all""",
+        [team],
+    ).fetchall()
+    assert data["weapons"] == dict(weapons)
+    picks = db.execute(
+        "select agent,count(distinct gid) from roster join rounds using(rid) where team=? group by agent",
+        [team],
+    ).fetchall()
+    assert {p["label"]: p["hits"] for p in data["agent_metrics"]} == {
+        agent.title(): count for agent, count in picks
+    }
+    records = db.execute(
+        "select sid,gid,countif(winner=?)>count(*)/2 from rounds join (select distinct rid from roster where team=?) using(rid) group by all",
+        [team, team],
+    ).fetchall()
+    assert (metrics[0]["hits"], metrics[0]["total"]) == (
+        sum(w for _, _, w in records),
+        len(records),
+    )
+    series: Counter[str] = Counter()
+    for sid, _, won in records:
+        series[sid] += 1 if won else -1
+    complete = []
+    for sid, margin in series.items():
+        audit = json.loads((STATE / sid / "audit.json").read_bytes())
+        if (
+            margin
+            and not audit["excluded"]
+            and audit["types"].get("team-won-series") == 1
+            and not audit["types"].get("team-!won-series")
+            and len(audit["games"]) == audit["types"].get("series-ended-game")
+        ):
+            complete.append(margin > 0)
+    assert data["series_metric"]["hits"] == sum(complete) and data["series_metric"][
+        "total"
+    ] == len(complete)
 
     def compare(i: int, pool: list[tuple[str, Any]]) -> None:
         m = metrics[i]
@@ -89,9 +153,85 @@ def verify(
     print(weapon, len(expected), "rounds verified", flush=True)
 
 
+def selections(db: duckdb.DuckDBPyConnection, client: httpx.Client, team: str) -> None:
+    players = db.execute(
+        "select pid,count(*) n from roster where team=? group by pid order by n desc,pid limit 2",
+        [team],
+    ).fetchall()
+    for pid, n in players:
+        selection = (
+            client.get("dashboard/overview", params={"team": team, "player": pid})
+            .raise_for_status()
+            .json()
+        )
+        assert len(selection["rounds"]) == n
+        observed = {r["rid"]: (r["casts"], r["kills"]) for r in selection["rounds"]}
+        actual = db.execute(
+            """select p.rid,count(*) filter(where e.kind='player-used-ability'),count(*) filter(where e.kind='player-killed-player' and weapon='operator')
+         from roster p left join events e on p.pid=e.actor and p.rid=e.rid where p.pid=? and p.team=? group by all""",
+            [pid, team],
+        ).fetchall()
+        # Per-round kills are weapon-specific. The distribution spans all weapons.
+        assert observed == {rid: (a, b) for rid, a, b in actual}
+        all_kills = db.execute(
+            """select coalesce(weapon,'unknown'),count(*) from events
+            where team=? and actor=? and kind='player-killed-player' group by all""",
+            [team, pid],
+        ).fetchall()
+        assert selection["weapons"] == dict(all_kills)
+        assert sum(r["kills"] for r in selection["rounds"]) == dict(all_kills).get(
+            "operator", 0
+        )
+    opponent, rounds = db.execute(
+        """select a.team,count(distinct a.rid) as n from roster a join roster b using(rid) where b.team=? and a.team<>b.team group by a.team order by n desc,a.team limit 1""",
+        [team],
+    ).fetchall()[0]
+    data = (
+        client.get("dashboard/overview", params={"team": team, "opponent": opponent})
+        .raise_for_status()
+        .json()
+    )
+    assert len(data["rounds"]) == rounds
+    by_map = db.execute(
+        """select gid,count(distinct r.rid),countif(e.kind='player-used-ability' and e.team=?) from rounds r left join events e using(rid) where r.rid in (select rid from roster where team=?) group by gid order by min(start) desc""",
+        [team, team],
+    ).fetchall()
+    if len(by_map) > 1:
+        trend = (
+            client.post(
+                "assistant/query",
+                json={"filters": {"team": team}, "question": "Recent trend?"},
+            )
+            .raise_for_status()
+            .json()
+        )
+        for part in (by_map[:1], by_map[1:]):
+            count = sum(r[1] for r in part)
+            rate = sum(r[2] for r in part) / count
+            assert (
+                f"{rate:.2f}" in trend["text"] and f"({count} rounds)" in trend["text"]
+            )
+        assert trend["refs"] and all(
+            r.startswith(by_map[0][0] + ".") for r in trend["refs"]
+        )
+    print(
+        "Verified players, opponent and dates",
+        len(players),
+        rounds,
+        len(by_map),
+        flush=True,
+    )
+
+
 def main() -> None:
     with (
-        duckdb.connect(config={"threads": 2}) as db,
+        duckdb.connect(
+            config={
+                "threads": 2,
+                "memory_limit": "256MB",
+                "temp_directory": tempfile.gettempdir(),
+            }
+        ) as db,
         httpx.Client(
             base_url="http://127.0.0.1:8127/api/v1/", timeout=90, trust_env=False
         ) as client,
@@ -101,13 +241,38 @@ def main() -> None:
         teams = {n: i for g in catalog for i, n in g["teams"].items()}
         if not ids:
             raise SystemExit("No imported series")
-        for table in ("roster", "events", "rounds"):
-            db.read_parquet(
-                [str(STATE / sid / (table + ".parquet")) for sid in ids]
-            ).create_view(table)
-        for name in ("Cloud9", "Sentinels"):
+        chosen = [teams["Cloud9"], teams["Sentinels"]]
+        if "--extended" in sys.argv:
+            for word in (
+                "pacific",
+                "emea",
+                "china",
+                "game changers",
+                "latam",
+                "brazil",
+            ):
+                found = next(
+                    (
+                        t
+                        for g in catalog
+                        if word in g["tournament"].casefold()
+                        for t in g["teams"]
+                        if t not in chosen
+                    ),
+                    None,
+                )
+                if found:
+                    chosen.append(found)
+        for t in chosen:
+            subset = {g["sid"] for g in catalog if t in g["teams"]}
+            for table in ("roster", "events", "rounds"):
+                db.read_parquet(
+                    [str(STATE / sid / (table + ".parquet")) for sid in subset]
+                ).create_view(table, replace=True)
             for weapon in ("operator", "odin"):
-                verify(db, client, teams[name], weapon)
+                verify(db, client, t, weapon)
+            if "--extended" in sys.argv:
+                selections(db, client, t)
         f = {
             "team": teams["Sentinels"],
             "map": "lotus",
@@ -126,6 +291,17 @@ def main() -> None:
             .json()
         )
         cluster = next(p for p in a["patterns"] if p["skill"] == "shear")
+        support = [
+            point for point in a["points"] if point["eid"] in cluster["event_ids"]
+        ]
+        assert len(support) == len(cluster["event_ids"])
+        assert set(cluster["refs"]) == {point["rid"] for point in support}
+        for axis in ("x", "y"):
+            assert math.isclose(
+                sum(p[axis] for p in support) / len(support),
+                cluster[axis],
+                abs_tol=1e-7,
+            )
         assert f"{cluster['hits']}/{cluster['total']}" in result["text"]
         assert result["refs"] == cluster["refs"][:12]
         for rid in result["refs"]:

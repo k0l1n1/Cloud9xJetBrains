@@ -13,7 +13,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.analytics import analyze, library, replay, revision
 from app.config import STATE
-from app.models import Answer, Ask, Draft, Note, Report
+from app.models import Answer, Ask, Draft, Filters, Game, Note, Report
 
 router = APIRouter(prefix="/api/v1")
 
@@ -64,6 +64,35 @@ def report(key: uuid.UUID) -> Report:
     return Report.model_validate_json(read("report", str(key)))
 
 
+def scope(games: list[Game], f: Filters, rounds: int) -> str:
+    players = {
+        p.name
+        for g in games
+        for p in g.roster
+        if p.team == f.team and p.pid == f.player
+    }
+    agents = {
+        p.agent
+        for g in games
+        for p in g.roster
+        if p.team == f.team
+        and (not f.player or f.player == p.pid)
+        and (not f.agent or f.agent == p.agent)
+        and p.agent
+    }
+    who = ", ".join(sorted(players)) if f.player else games[0].teams[f.team]
+    parts = [
+        who,
+        ", ".join(sorted(agents)) if f.player or f.agent else "All agents",
+        ", ".join(sorted({g.tournament for g in games})),
+        f"{games[-1].date} to {games[0].date}",
+        ", ".join(sorted({g.map.title() for g in games})),
+        f"{len(games)} {'map' if len(games) == 1 else 'maps'}",
+        f"{rounds} eligible rounds",
+    ]
+    return " · ".join(parts)
+
+
 @router.post("/reports", status_code=201)
 def create(d: Draft) -> Report:
     f = d.filters
@@ -76,11 +105,9 @@ def create(d: Draft) -> Report:
     opp = ", ".join(
         sorted({n for g in games for t, n in g.teams.items() if t != f.team})
     )
-    dates = f"{games[-1].date} to {games[0].date}"
-    maps = ", ".join(sorted({g.map.title() for g in games}))
     lines = [
         f"{team} vs {opp}",
-        f"{dates} · {maps} · {len(games)} {'map' if len(games) == 1 else 'maps'} · {len(a.rounds)} rounds",
+        scope(games, f, len(a.rounds)),
         *a.summary,
     ]
     people = {p.pid: p.name for g in games for p in g.roster}
@@ -303,6 +330,11 @@ def ask(data: Ask) -> Answer:
                 refs = a.metrics[6].refs
         if refs and len(refs) < 10:
             answer += " Small sample. Check individual rounds."
+    if refs and a.rounds:
+        game_ids = {r.gid for r in a.rounds}
+        answer += " " + scope([g for g in games if g.gid in game_ids], f, len(a.rounds))
+        if topic in ("utility", "pattern", "trend") and a.summary[-1] not in answer:
+            answer += " " + a.summary[-1]
     return Answer(
         text=answer, refs=list(dict.fromkeys(refs))[:12], mode=mode, filters=f
     )

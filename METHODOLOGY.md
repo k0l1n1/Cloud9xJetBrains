@@ -3,6 +3,10 @@
 ## Problem
 A coach needs a small set of rounds worth watching before a match. Choose the subject in Team and optionally restrict its opponent, dates, tournament, map, patch, agent, player and side. Click a rate to inspect its positive observations. In patterns, review the source rounds, sample size and late-date recurrence before recommending a counter.
 
+## Series and compositions
+
+A series contributes once if at least one selected map represents it, there is exactly one unreversed series win event, no game exclusions, and ended games match the accepted count. Determine the winner from a strict majority of all accepted maps in that series before map filtering. A supporting round represents each series. Agent picks count each distinct represented map with that agent for the selected team or player, divided by all represented maps. Compositions can include several agents per map, so the percentages need not add to 100.
+
 ## Eligibility and reconstruction
 Join VAL rows only. Resolve game and roster by session and game ID. Use player IDs to select players and team IDs to establish membership. Display names come from roster metadata. Do not combine renamed players by nickname. Dates are UTC game-start dates. Indexes from invalid sessions and unfinished games are excluded. Require ten roster snapshots, a freeze boundary, an end, a winner for each round, contiguous round numbers and exact per-team final score agreement.
 

@@ -103,6 +103,7 @@ def check(entry: dict[str, str]) -> Counter[str]:
                         "team-won-round",
                         "team-!won-round",
                         "team-completed-",
+                        "team-!completed-",
                         "game-ended-round",
                         "game-!ended-round",
                         "game-started-round",
@@ -131,6 +132,10 @@ def check(entry: dict[str, str]) -> Counter[str]:
         require([v[1] for v in items if v[0] == "team-won-round"] == [winner], "winner")
         for t in freezes[rid]:
             for p in t["players"]:
+                if p.get("participationStatus") == "inactive":
+                    require((rid, p["id"]) not in people, "inactive_slot")
+                    counts["inactive_slots"] += 1
+                    continue
                 held = sorted(
                     item["id"]
                     for item in p["inventory"]["items"]

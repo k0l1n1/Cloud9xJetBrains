@@ -53,6 +53,7 @@ class Snapshot(Player):
 
 
 class Game(BaseModel):
+    series_winner: str | None = None
     gid: str
     sid: str
     teams: dict[str, str]
@@ -146,6 +147,8 @@ class Pattern(BaseModel):
 
 
 class Analysis(BaseModel):
+    series_metric: Metric
+    agent_metrics: list[Metric]
     rounds: list[Round]
     metrics: list[Metric]
     weapon_metrics: list[Metric]
