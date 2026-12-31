@@ -1,6 +1,8 @@
 import { test, expect } from "vitest";
 import { calibration } from "./coords";
 import {
+  metricSeries,
+  type Analysis,
   percent,
   splitTime,
   initial,
@@ -49,4 +51,42 @@ test("checkpoint playback never includes future deaths", () => {
     expect(read(n)).toEqual(events.slice(0, n).reduce(advance, initialFrame()));
   expect(read(35).alive.p).toBeUndefined();
   expect(read(36).alive.p).toBe(false);
+});
+test("equal timestamp stepping hides inventory until freeze actually ends", () => {
+  const read = checkpoints(
+    [
+      "game-started-round",
+      "round-ended-freezetime",
+      "player-selfkilled-player",
+      "player-selfrevived-player",
+    ].map(
+      (kind) => ({ kind, actor: "p", target: "p", sec: 0, x: null }) as Point,
+    ),
+  );
+  expect(read(1).freezeEnded).toBeUndefined();
+  expect(read(2).freezeEnded).toBe(true);
+  expect(read(3).alive.p).toBe(false);
+  expect(read(4).alive.p).toBe(true);
+});
+test("uncovered map windows keep their place on a trend", () => {
+  const a = {
+    rounds: Array.from({ length: 12 }, (_, i) => ({
+      gid: String(i),
+      opening: i === 0 ? true : i > 6 ? false : null,
+    })),
+  } as Analysis;
+  expect(metricSeries(a, 2)).toEqual([
+    1,
+    1,
+    1,
+    1,
+    1,
+    null,
+    null,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ]);
 });

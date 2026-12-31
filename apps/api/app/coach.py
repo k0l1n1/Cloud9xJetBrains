@@ -222,8 +222,10 @@ def ask(data: Ask) -> Answer:
         f.side = "defender"
     if "attack" in q:
         f.side = "attacker"
-    if "early" in q:
-        f.phase = "early"
+    for phase in ("early", "mid", "late", "buy"):
+        if mentioned(phase):
+            f.phase = phase
+            break
     if "odin" in q:
         f.weapon = "odin"
     if "operator" in q:
@@ -237,9 +239,19 @@ def ask(data: Ask) -> Answer:
         f.ability = skill
         a = analyze(f)
     topic, mode = routing(q)
+    if skill and topic == "pattern":
+        topic = "utility"
     refs: list[str] = []
     answer = "Insufficient evidence for that selection. Try a wider map or date range."
-    if len(ids) >= 2:
+    others = {
+        name
+        for g in games
+        for tid, name in g.teams.items()
+        if tid not in (f.team, f.opponent) and mentioned(name)
+    }
+    if others:
+        answer = "Select the requested team and opponent in the filters before asking about this matchup."
+    elif len(ids) >= 2:
         lines = []
         for pid in ids[:2]:
             sample = analyze(f.model_copy(update={"player": pid}))
@@ -291,4 +303,6 @@ def ask(data: Ask) -> Answer:
                 refs = a.metrics[6].refs
         if refs and len(refs) < 10:
             answer += " Small sample. Check individual rounds."
-    return Answer(text=answer, refs=refs[:12], mode=mode, filters=f)
+    return Answer(
+        text=answer, refs=list(dict.fromkeys(refs))[:12], mode=mode, filters=f
+    )

@@ -1,5 +1,6 @@
 import asyncio
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException, Query, WebSocket, WebSocketDisconnect
 
@@ -57,15 +58,46 @@ async def stream(
     offset: int = Query(0, ge=0),
     speed: float = Query(1, ge=0.5, le=10),
 ) -> None:
+    origin = ws.headers.get("origin")
+    try:
+        allowed = not origin or urlsplit(origin).hostname in (
+            "localhost",
+            "127.0.0.1",
+            "::1",
+        )
+    except ValueError:
+        allowed = False
+    if not allowed:
+        await ws.close(code=1008)
+        return
     await ws.accept()
     try:
         data = await asyncio.to_thread(replay, f"{game_id}.{number}")
+        if offset > len(data.events):
+            await ws.close(1008)
+            return
         prev = None
+        start = asyncio.get_running_loop().time()
         for event in data.events[offset:]:
             if prev is not None:
-                await asyncio.sleep(max(0, event.sec - prev) / speed)
+                # Anchor to the first timestamp. Stop sleeping as soon as the client leaves.
+                delay = (
+                    start
+                    + (event.sec - prev) / speed
+                    - asyncio.get_running_loop().time()
+                )
+                if delay > 0:
+                    try:
+                        async with asyncio.timeout(delay):
+                            while True:
+                                message = await ws.receive()
+                                if message["type"] == "websocket.disconnect":
+                                    return
+                    except TimeoutError:
+                        pass
             await ws.send_text(event.model_dump_json())
-            prev = event.sec
+            if prev is None:
+                prev = event.sec
         await ws.close()
     except LookupError:
         await ws.close(1008)

@@ -75,6 +75,7 @@ def merge(state: Row, patch: Row) -> Row:
                     merge(lookup[v["id"]], v)
                 else:
                     old.append(v)
+                    lookup[v["id"]] = v
         else:
             state[key] = value
     return state
@@ -97,9 +98,16 @@ def point(obj: Row | None) -> tuple[float | None, float | None]:
 
 
 def inventory(p: Row) -> list[str] | None:
-    items = p.get("inventory", {}).get("items")
+    inv = p.get("inventory")
+    if not isinstance(inv, dict):
+        return None
+    items = inv.get("items")
     if not isinstance(items, list) or any(
-        "quantity" not in it or "id" not in it for it in items
+        not isinstance(it, dict)
+        or type(it.get("quantity")) is not int
+        or it["quantity"] < 0
+        or not isinstance(it.get("id"), str)
+        for it in items
     ):
         return None
     return sorted({it["id"] for it in items if it["quantity"] > 0})
@@ -108,7 +116,9 @@ def inventory(p: Row) -> list[str] | None:
 def cast_info(s: Row | None, event: Row, gid: str, raw: str) -> Row:
     if s is None:
         return {"quality": "unmatched"}
-    if (s["game_id"], s["player_id"], s["occurred_at"]) != (
+    if s.get("ability") is not None and s["ability"] != event["target"]["id"]:
+        return {"quality": "mismatch"}
+    if (s.get("game_id"), s.get("player_id"), s.get("occurred_at")) != (
         gid,
         event["actor"]["id"],
         raw,

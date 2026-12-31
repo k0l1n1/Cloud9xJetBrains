@@ -1,5 +1,6 @@
 """Independent toy feed. No GRID content. For tests only."""
 
+from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -9,7 +10,7 @@ from app.grid import Row
 from app.ingestion import ingest
 
 
-def fixture(root: Path, state: Path, missing: bool = False) -> Row:
+def fixture(root: Path, state: Path, missing: bool = False, mutate=None) -> Row:
     names = {"11": "North", "22": "South"}
     roster = {}
     groups = []
@@ -66,7 +67,7 @@ def fixture(root: Path, state: Path, missing: bool = False) -> Row:
                 state=dict(teamId=actor[:2], game=dict(position=dict(x=5000, y=3000))),
             ),
             target=dict(id=target, type=b, state=dict(sequenceNumber=n)),
-            seriesState=dict(games=[game]) if full else {},
+            seriesState=dict(games=[deepcopy(game)]) if full else {},
             includesFullState=full,
         )
         if kind == "player-killed-player":
@@ -105,6 +106,8 @@ def fixture(root: Path, state: Path, missing: bool = False) -> Row:
         event("team-won-round", "11" if i <= 3 else "22", r)
         event("game-ended-round", gid, r)
     event("grid-ended-feed", full=True).pop("seriesState")
+    if mutate:
+        mutate(feeds, casts)
     root.mkdir(exist_ok=True, parents=True)
     for file, rows in [("feed", feeds), ("supp", casts)]:
         if file == "supp" and missing:

@@ -7,7 +7,7 @@ The measurements below are aggregate checks of one local selection for judging. 
 |Distinct team IDs|28|
 |Started game IDs / analyzed maps|212 / 206|
 |Completed eligible rounds|4,343|
-|Normalized replay events|356,494|
+|Normalized replay events|356,560|
 |Freeze-end player snapshots|43,430|
 |Missing inventory, position, money or loadout value at freeze end|0% each|
 |Ability events in accepted rounds|156,832|
@@ -22,6 +22,8 @@ The measurements below are aggregate checks of one local selection for judging. 
 |Confirmed purchases|No event coverage|
 
 ## Quality review
+
+Importer v5 restored 56 team-attributed spike plants and 10 team-attributed explosions. All earlier event rows, rounds and player snapshots remained unchanged in the local comparison. See [QA report](QA_REPORT.md) for the independent checks.
 
 The CLI status output lists every raw type and count. Families observed include feed boundaries, series validation and invalidation, game clocks, pick/ban, freeze time, timeouts, player damage, team damage, kills, self-kills, revivals, casts, spike pickup/drop, orb capture, plant, defuse milestones, explosion, round winners, game winners, series winners and corrections. The private audit.json alongside each partition retains raw type and quality counters. Raw counts include subsequently reversed or excluded observations.
 

@@ -35,3 +35,5 @@ openapi.json
 .*.png
 *.webm
 *.ndjson
+audit.json
+*.sqlite-*

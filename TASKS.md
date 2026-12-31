@@ -16,6 +16,9 @@
 * Replaced a browser assertion that ignored inline values. Reopened saved evidence with the original filters and linked the bookmark button directly to saved rounds.
 * Fixed the startup race in the synthetic browser harness. Verified the JetBrains Community formatter after the unified CLI required a subscription.
 
+## Independent QA
+- [x] Rebuilt and reconciled all 82 locally available series. Compared rate calculations with separate SQL and checked saved evidence. See [QA_REPORT.md](QA_REPORT.md) for issues, fixes and test coverage.
+
 ## Pending external steps
-* Docker Desktop daemon failed to start. Compose config was validated separately. An actual image build and remote CI run are pending.
+* Compose configuration passed. Docker Desktop recovered, but low system drive space interrupted image verification. Container startup and remote CI are pending.
 * Optional local model testing needs a configured service. Public URLs, permitted demo access, final rights review, video recording and Devpost entry are pending. See SUBMISSION.md.

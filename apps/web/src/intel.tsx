@@ -201,7 +201,7 @@ export function Patterns({ w, self }: { w: Workspace; self: boolean }) {
       filter === "all" ||
       (filter === "area" ? p.x !== null : p.label.includes(filter)),
   );
-  const latest = w.games[0].sid;
+  const latest = w.games.find((g) => g.gid === w.a.rounds.at(-1)!.gid)!.sid;
   const timelines = [
     w.a.rounds.filter((r) =>
       w.games.some((g) => g.gid === r.gid && g.sid === latest),
@@ -330,8 +330,9 @@ export function Compare({ w }: { w: Workspace }) {
   }
   const fa = compare(first, false),
     fb = compare(second, true);
-  const one = useData<S["Analysis"]>(query(fa)),
-    two = useData<S["Analysis"]>(query(fb));
+  const valid = (f: Filter) => !f.since || !f.until || f.since <= f.until;
+  const one = useData<S["Analysis"]>(valid(fa) ? query(fa) : ""),
+    two = useData<S["Analysis"]>(valid(fb) ? query(fb) : "");
   const ids = distinct(one.data?.rounds.map((r) => r.gid) || []),
     other = new Set(two.data?.rounds.map((r) => r.gid));
   const common = w.c.games.find(
@@ -372,6 +373,8 @@ export function Compare({ w }: { w: Workspace }) {
           <label>
             Split after{" "}
             <input
+              min={w.f.since || undefined}
+              max={w.f.until || undefined}
               type="date"
               value={cut}
               onChange={(e) => {
@@ -390,13 +393,22 @@ export function Compare({ w }: { w: Workspace }) {
             map = gs.find((g) => g.map === common) || gs[0];
           if (mode !== "period" && (!second || first === second))
             return <Empty key={i}>Select two distinct values.</Empty>;
+          if (!valid(f))
+            return <Empty key={i}>No matching dates in this period.</Empty>;
           if (!data || !map)
             return (
               <Empty key={i}>
                 {error || (!data ? "Computing…" : "No matching rounds.")}
               </Empty>
             );
-          const pm = { ...w, games: gs, a: data, f, map: map.map };
+          const pm = {
+            ...w,
+            games: gs,
+            a: data,
+            f,
+            map: map.map,
+            play: (id: string) => w.play(id, f),
+          };
           return (
             <div className="stack" key={i}>
               <section className="panel">
@@ -436,7 +448,7 @@ export function Compare({ w }: { w: Workspace }) {
                   (p) =>
                     p.kind === cast &&
                     gs.some(
-                      (g) => g.map === map.map && p.rid.startsWith(g.gid),
+                      (g) => g.map === map.map && p.rid.startsWith(g.gid + "."),
                     ),
                 )}
               />

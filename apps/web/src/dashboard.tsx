@@ -70,7 +70,9 @@ export function Metrics({ w }: { w: Workspace }) {
         const Icon = [MapIcon, Trophy, Crosshair, ScanLine][i],
           line = metricSeries(w.a, i);
         const change =
-          line.length >= 10 ? (line.at(-1)! - line.at(-6)!) * 100 : null;
+          line.length >= 10 && line.at(-1) != null && line.at(-6) != null
+            ? (line.at(-1)! - line.at(-6)!) * 100
+            : null;
         return (
           <button
             key={m.label}
@@ -86,7 +88,7 @@ export function Metrics({ w }: { w: Workspace }) {
               {m.label}
             </span>
             <strong>{percent(m.hits, m.total)}</strong>
-            <Spark line={line} stroke={color(i)} />
+            <Spark line={line.filter((v) => v !== null)} stroke={color(i)} />
             <small>
               {change !== null && (
                 <em className={change >= 0 ? "positive" : "negative"}>
@@ -307,10 +309,9 @@ export function Roster({ w }: { w: Workspace }) {
 }
 export function Overview({ w }: { w: Workspace }) {
   const game = w.games.find((g) => g.map === w.map)!,
+    mapIds = new Set(w.games.filter((g) => g.map === w.map).map((g) => g.gid)),
     points = w.a.points.filter(
-      (p) =>
-        p.kind === cast &&
-        w.games.some((g) => g.map === w.map && g.gid === p.rid.split(".")[0]),
+      (p) => p.kind === cast && mapIds.has(p.rid.split(".")[0]),
     );
   return (
     <>

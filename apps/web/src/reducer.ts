@@ -3,6 +3,7 @@ export type Frame = {
   alive: Record<string, boolean>;
   positions: Record<string, Point>;
   winner?: string;
+  freezeEnded?: boolean;
 };
 export function advance(state: Frame, e: Point): Frame {
   const next = {
@@ -10,6 +11,7 @@ export function advance(state: Frame, e: Point): Frame {
     alive: { ...state.alive },
     positions: { ...state.positions },
   };
+  if (e.kind === "round-ended-freezetime") next.freezeEnded = true;
   if (e.kind === "team-won-round") next.winner = e.actor;
   if (
     [kill, "player-selfkilled-player", "player-teamkilled-player"].includes(

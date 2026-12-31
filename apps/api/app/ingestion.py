@@ -28,7 +28,7 @@ from app.grid import (
     utc,
 )
 
-VERSION = "4"
+VERSION = "5"
 
 
 def catalog(root: Path) -> dict[str, Row]:
@@ -192,7 +192,10 @@ def normalize(
                 current = closed
                 active = current["gid"]
                 current["end"] = None
-            if not current:
+            if not current or kind in (
+                "game-!set-gameClock",
+                "game-!started-gameClock",
+            ):
                 continue
             game = meta["games"].get(active)
             if not game or int(game["session"]) != session:
@@ -231,6 +234,7 @@ def normalize(
                     "game-started-round",
                     "game-ended-round",
                     "team-won-round",
+                    "team-completed-",
                 )
             ):
                 continue
@@ -283,7 +287,9 @@ def normalize(
                 or not r["winner"]
                 or not r["freeze"]
                 or r["winner"] not in scores
-                or len(r["roster"]) != 10
+                or not r["start"] <= r["freeze"] <= r["end"]
+                or len({p["pid"] for p in r["roster"]}) != 10
+                or Counter(p["team"] for p in r["roster"]) != {k: 5 for k in scores}
                 or r["n"] != i + 1
                 for i, r in enumerate(rs)
             )
@@ -361,10 +367,14 @@ def publish(tables: dict[str, list[Row]], audit: Row, dest: Path) -> None:
                 str(source), columns=cols, format="newline_delimited"
             ).write_parquet(str(Path(tmp) / f"{name}.parquet"), compression="zstd")
         (Path(tmp) / "audit.json").write_bytes(orjson.dumps(audit))
+        # Readers must never discover partially replaced tables via an old marker.
+        (dest / "audit.json").unlink(missing_ok=True)
         for name in [*(f"{k}.parquet" for k in tables), "audit.json"]:
             file = Path(tmp) / name
             if file.exists():
                 os.replace(file, dest / name)
+            else:
+                (dest / name).unlink(missing_ok=True)
 
 
 def ingest(
@@ -391,8 +401,8 @@ def ingest(
     marker = dest / "audit.json"
     if not inspect and marker.is_file():
         prior: Row = orjson.loads(marker.read_bytes())
-        if prior.get("digest") == h.hexdigest() and all(
-            (dest / f"{k}.parquet").exists() for k in SCHEMA
+        if prior.get("digest") == h.hexdigest() and (
+            not prior["rounds"] or all((dest / f"{k}.parquet").exists() for k in SCHEMA)
         ):
             return prior
     tables, audit = normalize(meta, feed, supplement)
@@ -421,9 +431,22 @@ def validate(state: Path = STATE) -> Row:
                     table, replace=True
                 )
             check = db.execute(
-                """select (select count(distinct rid) from rounds), (select count(distinct eid) from events), (select count(distinct (rid,pid)) from roster), (select count(*) from events anti join rounds using(rid))"""
+                """select (select count(distinct rid) from rounds), (select count(distinct eid) from events), (select count(distinct (rid,pid)) from roster), (select count(*) from events anti join rounds using(rid)),
+                (select count(*) from roster anti join rounds using(rid)),
+                (select count(*) from rounds), (select count(*) from events), (select count(*) from roster),
+                (select count(*) from (select rid from roster group by rid having count(*)<>10))"""
             ).fetchall()[0]
-            if check != (a["rounds"], a["events"], 10 * a["rounds"], 0):
+            if check != (
+                a["rounds"],
+                a["events"],
+                10 * a["rounds"],
+                0,
+                0,
+                a["rounds"],
+                a["events"],
+                10 * a["rounds"],
+                0,
+            ):
                 raise ValueError(f"Validation failed for {a['sid']}")
     return summary(data)
 

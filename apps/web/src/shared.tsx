@@ -60,6 +60,7 @@ export function Modal({
   }, []);
   return (
     <dialog
+      aria-label={heading}
       ref={ref}
       onCancel={(e) => {
         e.preventDefault();
@@ -109,18 +110,20 @@ export function RoundList({ w, refs }: { w: Workspace; refs: string[] }) {
     <div className="scroll">
       {refs.map((id) => {
         const g = gs.get(id.split(".")[0]);
-        return (
-          g && (
-            <button key={id} className="row" onClick={() => w.play(id)}>
-              <Thumb name={g.map} />
-              <b>
-                {title(g.map)} · R{id.split(".")[1]}
-              </b>
-              <span>{Object.values(g.teams).join(" vs ")}</span>
-              <small className="push">{g.date}</small>
-              <ChevronRight size={15} />
-            </button>
-          )
+        return g ? (
+          <button key={id} className="row" onClick={() => w.play(id)}>
+            <Thumb name={g.map} />
+            <b>
+              {title(g.map)} · R{id.split(".")[1]}
+            </b>
+            <span>{Object.values(g.teams).join(" vs ")}</span>
+            <small className="push">{g.date}</small>
+            <ChevronRight size={15} />
+          </button>
+        ) : (
+          <div className="row" key={id}>
+            Round unavailable in this import · {id}
+          </div>
         );
       })}
     </div>
@@ -133,7 +136,7 @@ export function Summary({ m, w }: { m: S["Metric"]; w: Workspace }) {
     <button
       className="row"
       title={m.definition}
-      onClick={() => w.evidence(m.definition, m.refs)}
+      onClick={() => w.evidence(m.definition, m.refs, w.f)}
     >
       <b>{m.label}</b>
       <span className="push">

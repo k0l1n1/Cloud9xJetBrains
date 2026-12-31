@@ -154,7 +154,7 @@ function Player({
             name="Bookmarks"
             options={bookmarks}
             empty="Bookmarks"
-              change={(v) => v && w.play(v)}
+            change={(v) => v && w.play(v)}
           />
         )}
         <button
@@ -189,7 +189,7 @@ function Player({
               type="range"
               min={first}
               max={last}
-              step=".01"
+              step=".001"
               value={sec}
               onChange={(e) => {
                 run(false);
@@ -268,7 +268,13 @@ function Player({
               >
                 <small>{splitTime(e.sec)}</small>
                 <div>
-                  <b>{w.names[e.actor] || game.teams[e.actor] || "Round"}</b>
+                  <b>
+                    {e.kind.startsWith("team-")
+                      ? game.teams[e.actor]
+                      : e.kind.startsWith("player-")
+                        ? w.names[e.actor]
+                        : "Round"}
+                  </b>
                   <small>
                     {e.kind === cast
                       ? title(e.target)
@@ -289,6 +295,7 @@ function Player({
         <section className="panel">
           <header>
             <h2>Player status</h2>
+            <small>Freeze-end weapons</small>
           </header>
           {players.map((p) => (
             <div key={p.pid} className="row">
@@ -296,10 +303,10 @@ function Player({
               <b>{p.name}</b>
               <small>{game.teams[p.team]}</small>
               <span className="push">
-                {sec >= 0
-                  ? p.items
+                {frame.freezeEnded
+                  ? (p.items
                       ?.filter((i) => ["operator", "odin"].includes(i))
-                      .join(", ")
+                      .join(", ") ?? "Unknown")
                   : ""}
               </span>
               {frame.alive[p.pid] === false ? "Eliminated" : "Alive"}

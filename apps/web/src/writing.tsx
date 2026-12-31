@@ -4,7 +4,11 @@ import { request, Workspace, S, useData } from "./lib";
 import { Empty, RoundList } from "./shared";
 export function Reports({ w }: { w: Workspace }) {
   const [version, refresh] = useState(0);
-  const history = useData<S["Report"][]>("/reports", version);
+  const [offset, page] = useState(0);
+  const history = useData<S["Report"][]>(
+    "/reports?limit=51&offset=" + offset,
+    version,
+  );
   const [doc, set] = useState<S["Report"]>(),
     [notes, edit] = useState(""),
     [name, rename] = useState(w.team + " · Scouting brief");
@@ -36,6 +40,9 @@ export function Reports({ w }: { w: Workspace }) {
         open(r);
         message("Saved locally");
       }
+      if (!doc) page(0);
+      else if (del && history.data?.length === 1)
+        page(Math.max(0, offset - 50));
       refresh(version + 1);
     } catch (err) {
       message(String(err));
@@ -172,14 +179,24 @@ export function Reports({ w }: { w: Workspace }) {
           <h2>Local history</h2>
         </header>
         {history.error && <Empty>{history.error}</Empty>}
-        {history.data?.map((r) => (
+        {offset > 0 && (
+          <button className="btn" onClick={() => page(offset - 50)}>
+            Newer reports
+          </button>
+        )}
+        {history.data?.slice(0, 50).map((r) => (
           <button key={r.id} className="row" onClick={() => open(r)}>
             <FileText size={15} />
             <b>{r.title}</b>
             <small className="push">{r.created.slice(0, 10)}</small>
           </button>
         ))}
-        {!history.data?.length && (
+        {(history.data?.length ?? 0) > 50 && (
+          <button className="btn" onClick={() => page(offset + 50)}>
+            Older reports
+          </button>
+        )}
+        {history.data?.length === 0 && (
           <Empty>Saved reports will appear here.</Empty>
         )}
       </section>
@@ -260,7 +277,10 @@ export function Assistant({ w }: { w: Workspace }) {
           </small>
           <p>{r.text}</p>
           {!!r.refs.length && (
-            <button className="link" onClick={() => w.evidence(q, r.refs)}>
+            <button
+              className="link"
+              onClick={() => w.evidence(q, r.refs, r.filters)}
+            >
               Review {r.refs.length} rounds
             </button>
           )}

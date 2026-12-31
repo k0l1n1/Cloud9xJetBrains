@@ -22,7 +22,7 @@ test("coach workflow", async ({ page }, info) => {
   await choose("Map", "Lotus");
   await expect(page.locator(".stat")).toHaveCount(4);
   await page.locator(".stat").first().click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /Maps won/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await nav("Utility");
   await expect(page.locator("canvas")).toBeVisible();
@@ -122,5 +122,21 @@ test("coach workflow", async ({ page }, info) => {
       path: info.outputPath("review-" + width + ".png"),
     });
   }
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await nav("Settings");
+  await page.evaluate(() => localStorage.setItem("filters", "invalid json"));
+  await page.getByRole("button", { name: "Restore filters" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "No usable saved filters" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Save current filters" }).click();
+  await page.getByRole("button", { name: "Restore filters" }).click();
+  await expect(page.locator(".stat")).toHaveCount(4);
+  await page.keyboard.press("Control+k");
+  await expect(
+    page.getByRole("dialog", { name: "Search workspace" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
   expect(errors).toEqual([]);
 });

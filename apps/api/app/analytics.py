@@ -3,6 +3,7 @@ import math
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from functools import lru_cache
+from statistics import median
 
 import duckdb
 
@@ -53,8 +54,17 @@ def anchor(area: str, x: float, y: float) -> str:
 
 
 def revision() -> int:
-    return max(
-        (p.stat().st_mtime_ns for p in STATE.glob("[0-9]*/audit.json")), default=0
+    # A non-newest partition can be removed or replaced as well.
+    return hash(
+        (
+            STATE,
+            tuple(
+                sorted(
+                    (p.parent.name, p.stat().st_mtime_ns)
+                    for p in STATE.glob("[0-9]*/audit.json")
+                )
+            ),
+        )
     )
 
 
@@ -134,7 +144,7 @@ def replay(rid: str) -> Replay:
     if not players or not ev:
         raise LookupError("Unknown round")
     score = dict.fromkeys(g.teams, 0)
-    for r in rs:
+    for r in sorted(rs, key=lambda item: item["n"]):
         if r["rid"] == rid:
             break
         score[r["winner"]] += 1
@@ -222,7 +232,7 @@ def patterns(
     found = []
     for key, events in groups.items():
         area, side, pid, agent, skill = key
-        eligible = pool[key[:4]]
+        eligible = pool[key if skill.startswith("Held ") else key[:4]]
         if len(eligible) < 3:
             continue
         name = events[0]["name"]
@@ -235,6 +245,7 @@ def patterns(
             buckets = [(None, None, {e["rid"] for e in events}, [])]
         else:
             buckets.extend(clusters(events, radius))
+        previous = None
         for x, y, ids, event_ids in buckets:
             if len(ids) < 3:
                 continue
@@ -244,9 +255,10 @@ def patterns(
             if len(early) >= 10 and len(later) >= 5 and len(early & ids) >= 3:
                 if x is not None and y is not None:
                     # Fix a region using only earlier dates. The later date cannot enlarge it.
-                    previous = clusters(
-                        [e for e in events if e["rid"] in early], radius
-                    )
+                    if previous is None:
+                        previous = clusters(
+                            [e for e in events if e["rid"] in early], radius
+                        )
                     for cx, cy, _, _events in previous:
                         if (cx - x) ** 2 + (cy - y) ** 2 <= radius**2:
                             nearby = {
@@ -390,8 +402,11 @@ def compute(version: int, params: str) -> Analysis:
         for pid, p in team.items():
             k = (g.map, side, pid, p["agent"])
             pool[k].add(rid)
-            if owners and pid in owners:
-                groups[(*k, "Held " + f.weapon)].append(dict(rid=rid, name=p["name"]))
+            if known:
+                held_key = (*k, "Held " + f.weapon)
+                pool[held_key].add(rid)
+                if owners and pid in owners:
+                    groups[held_key].append(dict(rid=rid, name=p["name"]))
         for e in byround[rid]:
             mine = e["actor"] in team
             if e["kind"] == KILL and first:
@@ -433,7 +448,8 @@ def compute(version: int, params: str) -> Analysis:
                 kills += 1
                 if e["x"] is not None:
                     groups[(*key, f.weapon + " kill")].append({**e, "name": p["name"]})
-            points.append(Event.model_validate(e))
+            if len(points) <= 30000:
+                points.append(Event.model_validate(e))
         for pid, seq in sequence.items():
             if len(seq) >= 2:
                 p = team[pid]
@@ -557,11 +573,11 @@ def compute(version: int, params: str) -> Analysis:
     ]
     values = sorted(r.economy for r in covered if r.economy is not None)
     if values:
-        pivot = values[len(values) // 2]
+        pivot = median(values)
         for low in (True, False):
             weapon_metrics.append(
                 metric(
-                    f"Loadout {'<' if low else '≥'} {pivot:,}",
+                    f"Loadout {'<' if low else '≥'} {pivot:,.1f}",
                     (
                         (r.rid, bool(r.owners))
                         for r in covered

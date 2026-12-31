@@ -108,7 +108,11 @@ export default function Console() {
     [search, setSearch] = useState(false),
     [text, setText] = useState(""),
     [saved, save] = useState(false);
-  const [proof, setProof] = useState<{ heading: string; refs: string[] }>(),
+  const [proof, setProof] = useState<{
+      heading: string;
+      refs: string[];
+      scope?: Filter;
+    }>(),
     [rid, select] = useState(""),
     [focused, focus] = useState(""),
     [custom, set] = useState<Filter>();
@@ -158,13 +162,19 @@ export default function Console() {
   const play = (id: string, scope?: Filter) => {
     const selectedGame = c?.games.find((g) => id.startsWith(g.gid + "."));
     if (scope) set(scope);
-    else if (selectedGame && !(f.team in selectedGame.teams))
-      set(initial(Object.keys(selectedGame.teams)[0]));
+    else if (selectedGame && !a?.rounds.some((r) => r.rid === id))
+      set(
+        initial(
+          f.team in selectedGame.teams
+            ? f.team
+            : Object.keys(selectedGame.teams)[0],
+        ),
+      );
     select(id);
     go("replay");
   };
-  const evidence = (heading: string, refs: string[]) =>
-    setProof({ heading, refs });
+  const evidence = (heading: string, refs: string[], scope?: Filter) =>
+    setProof({ heading, refs, scope });
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -238,8 +248,15 @@ export default function Console() {
               <button
                 className="primary"
                 onClick={() => {
-                  localStorage.setItem("filters", JSON.stringify(f));
-                  save(true);
+                  try {
+                    localStorage.setItem("filters", JSON.stringify(f));
+                    save(true);
+                  } catch {
+                    setProof({
+                      heading: "Browser storage unavailable",
+                      refs: [],
+                    });
+                  }
                 }}
               >
                 {saved ? "Saved" : "Save current filters"}
@@ -247,11 +264,18 @@ export default function Console() {
               <button
                 className="btn"
                 onClick={() => {
-                  const v = localStorage.getItem("filters");
-                  if (v) {
-                    set(JSON.parse(v));
+                  try {
+                    const v = JSON.parse(
+                      localStorage.getItem("filters") || "null",
+                    );
+                    if (!v || !Object.hasOwn(teams, v.team)) throw Error();
+                    set({ ...initial(v.team), ...v });
+                    select("");
+                    focus("");
                     go("dashboard");
-                  } else setProof({ heading: "No saved filters", refs: [] });
+                  } catch {
+                    setProof({ heading: "No usable saved filters", refs: [] });
+                  }
                 }}
               >
                 Restore filters
@@ -363,7 +387,7 @@ export default function Console() {
         </div>
       </aside>
       <div className="main">
-        <div className="top">
+        <div role="banner" className="top">
           <button
             className="desktop"
             title="Toggle navigation"
@@ -403,7 +427,7 @@ export default function Console() {
             className="avatar"
             onClick={() => go("settings")}
           >
-            CO
+            <Settings size={16} />
           </button>
         </div>
         <main>
@@ -594,7 +618,21 @@ export default function Console() {
               {body(w)}
             </>
           ) : (
-            waitUI(error || issue, () => retry(rev + 1))
+            <>
+              {waitUI(error || issue, () => retry(rev + 1))}
+              {issue && def && (
+                <button
+                  className="btn"
+                  onClick={() => {
+                    set(initial(def));
+                    select("");
+                    focus("");
+                  }}
+                >
+                  Clear invalid filters
+                </button>
+              )}
+            </>
           )}
         </main>
       </div>
@@ -616,6 +654,7 @@ export default function Console() {
         <Modal heading="Search workspace" close={() => setSearch(false)}>
           <div className="pad">
             <input
+              aria-label="Find a team or page"
               autoFocus
               placeholder="Find a team or page"
               value={text}
@@ -670,7 +709,10 @@ export default function Console() {
               )}
             </>
           )}
-          <RoundList w={w} refs={proof.refs} />
+          <RoundList
+            w={{ ...w, play: (id) => play(id, proof.scope) }}
+            refs={proof.refs}
+          />
         </Modal>
       )}
     </div>

@@ -11,7 +11,7 @@ export type Workspace = {
   f: Filter;
   update: (patch: Partial<Filter>) => void;
   go: (section: string) => void;
-  evidence: (title: string, refs: string[]) => void;
+  evidence: (title: string, refs: string[], scope?: Filter) => void;
   play: (rid: string, scope?: Filter) => void;
   games: Game[];
   names: Record<string, string>;
@@ -77,7 +77,9 @@ export function useData<T>(
     const timer = setTimeout(
       () =>
         request<T>(path, "GET", undefined, ctrl.signal)
-          .then((data) => set({ key, data }))
+          .then((data) => {
+            if (!ctrl.signal.aborted) set({ key, data });
+          })
           .catch((err) => {
             if (!ctrl.signal.aborted) set({ key, error: String(err) });
           }),
@@ -106,25 +108,23 @@ export function color(i: number) {
 export const metricSeries = (a: Analysis, index: number) => {
   const games = new Map<string, S["Round"][]>();
   for (const r of a.rounds) games.set(r.gid, [...(games.get(r.gid) || []), r]);
-  return [...games.values()]
-    .map((group, i, all) => {
-      const sample = all.slice(Math.max(0, i - 4), i + 1);
-      const vals =
-        index === 0
-          ? sample.map((g) => a.metrics[0].refs.includes(g.at(-1)!.rid))
-          : sample
-              .flat()
-              .map((r) =>
-                index === 1
-                  ? r.win
-                  : index === 2
-                    ? r.opening
-                    : r.owners === null
-                      ? null
-                      : !!r.owners.length,
-              )
-              .filter((v) => v !== null);
-      return vals.length ? vals.filter(Boolean).length / vals.length : null;
-    })
-    .filter((x) => x !== null);
+  return [...games.values()].map((group, i, all) => {
+    const sample = all.slice(Math.max(0, i - 4), i + 1);
+    const vals =
+      index === 0
+        ? sample.map((g) => a.metrics[0].refs.includes(g.at(-1)!.rid))
+        : sample
+            .flat()
+            .map((r) =>
+              index === 1
+                ? r.win
+                : index === 2
+                  ? r.opening
+                  : r.owners === null
+                    ? null
+                    : !!r.owners.length,
+            )
+            .filter((v) => v !== null);
+    return vals.length ? vals.filter(Boolean).length / vals.length : null;
+  });
 };
