@@ -1,0 +1,16 @@
+**/node_modules
+**/.next
+**/*.log
+.venv
+.env*
+.git
+.idea
+**/*.zst
+**/*.parquet
+**/*.csv
+**/*.jsonl
+**/*.sqlite*
+**/*.duckdb*
+**/test-results
+**/__pycache__
+.*_cache

@@ -1,0 +1,36 @@
+{
+ "name": "stratos-web",
+ "private": true,
+ "version": "1.0.0",
+ "scripts": {
+  "dev": "next dev --webpack -H 127.0.0.1",
+  "start": "next start",
+  "build": "next build --webpack",
+  "lint": "eslint src tests",
+  "test": "vitest run src",
+  "typecheck": "tsc --noEmit",
+  "e2e": "playwright test",
+  "generate": "openapi-typescript ../api/openapi.json -o src/api.d.ts"
+ },
+ "dependencies": {
+  "@fontsource-variable/inter": "6.0.2",
+  "@fontsource-variable/jetbrains-mono": "6.0.2",
+  "lucide-react": "1.98.0",
+  "next": "16.5.3",
+  "openapi-fetch": "0.17.0",
+  "react": "19.3.1",
+  "react-dom": "19.3.1"
+ },
+ "devDependencies": {
+  "@playwright/test": "1.66.1",
+  "@types/node": "24.19.5",
+  "@types/react": "19.3.4",
+  "@types/react-dom": "19.3.0",
+  "eslint": "9.39.5",
+  "eslint-config-next": "16.5.3",
+  "openapi-typescript": "7.13.0",
+  "prettier": "3.10.3",
+  "typescript": "5.9.3",
+  "vitest": "4.1.12"
+ }
+}

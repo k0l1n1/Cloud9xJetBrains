@@ -1,0 +1,33 @@
+name: STRATOS
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      STRATOS_TEST: '1'
+      STRATOS_STATE: /tmp/stratos/synthetic
+      NEXT_TELEMETRY_DISABLED: '1'
+      PYTHONPATH: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: make setup
+      - run: make generate && git diff --exit-code apps/web/src/api.d.ts
+      - run: make lint typecheck test build
+      - run: docker compose config --quiet
+      - run: .venv/bin/python apps/api/tests/sample.py
+      - run: cd apps/web && npx playwright install --with-deps chromium
+      - run: |
+          python scripts/run.py start &
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:3127/api/v1/health; then break; fi
+            sleep 1
+          done
+          make e2e

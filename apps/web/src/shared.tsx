@@ -1,0 +1,148 @@
+import { ChevronDown, ChevronRight, X } from "lucide-react";
+import type { ReactNode } from "react";
+import { useRef, useEffect } from "react";
+import { title, percent, S, Workspace, Game, opponent } from "./lib";
+import catalog from "./catalog.json";
+export function Select({
+  name,
+  value,
+  options,
+  change,
+  icon,
+  empty,
+}: {
+  name: string;
+  value?: string | number | null;
+  options: string[] | Record<string, string>;
+  change: (v: string) => void;
+  icon?: ReactNode;
+  empty?: string;
+}) {
+  const entries = Array.isArray(options)
+    ? options.map((v) => [v, title(v)])
+    : Object.entries(options);
+  return (
+    <label className="select">
+      {icon}
+      <span>
+        {entries.find((e) => e[0] === String(value))?.[1] || empty || name}
+      </span>
+      <ChevronDown size={14} />
+      <select
+        aria-label={name}
+        value={value ?? ""}
+        onChange={(e) => change(e.target.value)}
+      >
+        {empty && <option value="">{empty}</option>}
+        {entries.map(([id, label]) => (
+          <option key={id} value={id}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+export function Modal({
+  heading,
+  close,
+  children,
+}: {
+  heading: string;
+  close: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <section>
+        <header>
+          <h2>{heading}</h2>
+          <button aria-label="Close" onClick={close}>
+            <X size={17} />
+          </button>
+        </header>
+        {children}
+      </section>
+    </dialog>
+  );
+}
+export function Empty({ children }: { children: ReactNode }) {
+  return (
+    <div className="empty" role="status">
+      {children}
+    </div>
+  );
+}
+export function Agent({ name }: { name: string }) {
+  const key = name.replace(/[^a-z]/gi, "").toLowerCase();
+  return catalog.agents.includes(key) ? (
+    <img className="agent" alt={name} src={"/catalog/" + key + ".png"} />
+  ) : (
+    <span className="initial">{title(key).slice(0, 2)}</span>
+  );
+}
+export function Thumb({ name }: { name: string }) {
+  return name in catalog.maps ? (
+    <img className="thumb" src={"/catalog/" + name + "_listview.png"} alt="" />
+  ) : (
+    <span className="initial">{title(name).slice(0, 2)}</span>
+  );
+}
+export function RoundList({ w, refs }: { w: Workspace; refs: string[] }) {
+  const gs = new Map(w.c.games.map((g) => [g.gid, g]));
+  return refs.length ? (
+    <div className="scroll">
+      {refs.map((id) => {
+        const g = gs.get(id.split(".")[0]);
+        return (
+          g && (
+            <button key={id} className="row" onClick={() => w.play(id)}>
+              <Thumb name={g.map} />
+              <b>
+                {title(g.map)} · R{id.split(".")[1]}
+              </b>
+              <span>{Object.values(g.teams).join(" vs ")}</span>
+              <small className="push">{g.date}</small>
+              <ChevronRight size={15} />
+            </button>
+          )
+        );
+      })}
+    </div>
+  ) : (
+    <Empty>No supporting rounds in this selection.</Empty>
+  );
+}
+export function Summary({ m, w }: { m: S["Metric"]; w: Workspace }) {
+  return (
+    <button
+      className="row"
+      title={m.definition}
+      onClick={() => w.evidence(m.definition, m.refs)}
+    >
+      <b>{m.label}</b>
+      <span className="push">
+        {m.hits} / {m.total}
+      </span>
+      <strong>{percent(m.hits, m.total)}</strong>
+      <ChevronRight size={15} />
+    </button>
+  );
+}
+export const gameLabel = (g: Game, team: string) =>
+  title(g.map) + " · vs " + g.teams[opponent(g, team)] + " · " + g.date;

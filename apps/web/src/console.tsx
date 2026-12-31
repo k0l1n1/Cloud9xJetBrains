@@ -1,0 +1,678 @@
+"use client";
+import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { Board } from "./board";
+import {
+  LayoutDashboard,
+  ScanSearch,
+  Waypoints,
+  Crosshair,
+  Map as MapIcon,
+  Clapperboard,
+  ChartNoAxesCombined,
+  Columns2,
+  ShieldCheck,
+  Sparkles,
+  FileText,
+  Settings,
+  PanelLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  Users,
+  Shield,
+  CalendarDays,
+  Database,
+  Plus,
+  Layers3,
+  Search,
+  BookMarked,
+  RotateCcw,
+  Menu,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  initial,
+  query,
+  useData,
+  type Workspace,
+  type S,
+  type Filter,
+  distinct,
+  opponent,
+} from "./lib";
+import { Modal, Select, Empty, RoundList } from "./shared";
+import {
+  Overview,
+  Utility,
+  Matches,
+  Insights,
+  Roster,
+  Metrics,
+  mapData,
+} from "./dashboard";
+import { Weapons, Compare, Patterns } from "./intel";
+import { Review } from "./review";
+import { Reports, Assistant } from "./writing";
+
+const nav: [string, string, LucideIcon, string][] = [
+  ["dashboard", "Dashboard", LayoutDashboard, "Team overview"],
+  ["scouting", "Scouting", ScanSearch, "Opponent scouting"],
+  ["tactical-map", "Tactical map", MapIcon, "Tactical map"],
+  ["replay", "Match replay", Clapperboard, "Historical match replay"],
+  ["utility", "Utility", Waypoints, "Utility intelligence"],
+  ["operator", "Operator", Crosshair, "Weapon profile"],
+  ["patterns", "Patterns", ChartNoAxesCombined, "Tactical patterns"],
+  ["compare", "Compare", Columns2, "Compare"],
+  ["self-scouting", "Self-scouting", ShieldCheck, "Self-scouting"],
+  ["assistant", "Analyst", Sparkles, "STRATOS Analyst"],
+  ["reports", "Reports", FileText, "Scouting reports"],
+  ["settings", "Settings", Settings, "Settings"],
+];
+function Logo() {
+  return (
+    <div className="brand">
+      <svg width="34" height="33" viewBox="0 0 40 34" aria-hidden>
+        <path fill="#38bdf8" d="M1 24 16 1h22l-5 7H20L10 24Z" />
+        <path fill="#a0e5ff" d="M14 23 22 11h9l-8 12Z" />
+        <path fill="#119ce6" d="M39 10 24 33H2l5-7h13l10-16Z" />
+      </svg>
+      <b>STRATOS</b>
+    </div>
+  );
+}
+function waitUI(error: string | undefined, retry: () => void) {
+  return error ? (
+    <div className="empty" role="alert">
+      {error}
+      <button onClick={retry}>Retry</button>
+    </div>
+  ) : (
+    <div className="loading" role="status" aria-label="Loading analytics">
+      <div />
+      <div />
+      <div />
+    </div>
+  );
+}
+function keyMap(pairs: string[][]): Record<string, string> {
+  return Object.fromEntries(pairs.sort((a, b) => a[1].localeCompare(b[1])));
+}
+export default function Console() {
+  const path = usePathname().slice(1);
+  const [section, label, , heading] = nav.find((r) => r[0] === path) || nav[0];
+  const [rev, retry] = useState(0),
+    [collapsed, collapse] = useState(false),
+    [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false),
+    [bookmarks, showBookmarks] = useState(false),
+    [search, setSearch] = useState(false),
+    [text, setText] = useState(""),
+    [saved, save] = useState(false);
+  const [proof, setProof] = useState<{ heading: string; refs: string[] }>(),
+    [rid, select] = useState(""),
+    [focused, focus] = useState(""),
+    [custom, set] = useState<Filter>();
+  const { data: c, error } = useData<S["Catalog"]>("/catalog", rev);
+  const notes = useData<Record<string, S["Note"]>>(
+    bookmarks ? "/notes" : "",
+    rev,
+  );
+  const teams = keyMap(
+    (c?.games || []).flatMap((g) => Object.entries(g.teams)),
+  );
+  const def =
+    Object.keys(teams).find((id) => teams[id] === "Cloud9") ||
+    Object.keys(teams)[0];
+  const f = custom || initial(def);
+  const { data: a, error: issue } = useData<S["Analysis"]>(
+    c && f.team ? query(f) : "",
+    rev,
+  );
+  const team = teams[f.team],
+    all = (c?.games || []).filter((g) => f.team in g.teams);
+  const names = Object.fromEntries(
+    (c?.games || []).flatMap((g) => g.roster.map((p) => [p.pid, p.name])),
+  );
+  const opponents = keyMap(
+    all.map((g) => [opponent(g, f.team), g.teams[opponent(g, f.team)]]),
+  );
+  const candidates = all.filter((g) => !f.opponent || f.opponent in g.teams);
+  const agents = candidates.flatMap((g) =>
+    g.roster.filter((p) => p.team === f.team),
+  );
+  const matching = new Set(a?.rounds.map((r) => r.gid)),
+    games = all.filter((g) => matching.has(g.gid));
+  const go = (s: string) => {
+    window.history.pushState(null, "", "/" + s);
+    setOpen(false);
+    setSearch(false);
+    showBookmarks(false);
+    setProof(undefined);
+    window.scrollTo(0, 0);
+  };
+  const update = (patch: Partial<Filter>) => {
+    select("");
+    save(false);
+    set({ ...f, ...patch });
+  };
+  const play = (id: string, scope?: Filter) => {
+    const selectedGame = c?.games.find((g) => id.startsWith(g.gid + "."));
+    if (scope) set(scope);
+    else if (selectedGame && !(f.team in selectedGame.teams))
+      set(initial(Object.keys(selectedGame.teams)[0]));
+    select(id);
+    go("replay");
+  };
+  const evidence = (heading: string, refs: string[]) =>
+    setProof({ heading, refs });
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearch(true);
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  const w: Workspace | undefined =
+    c && a
+      ? {
+          c,
+          a,
+          f,
+          update,
+          go,
+          evidence,
+          play,
+          games,
+          names,
+          team,
+          focus,
+          map:
+            games.find((g) => g.map === focused)?.map ||
+            mapData({ games, f })[0]?.name,
+        }
+      : undefined;
+  const pattern = proof && a?.patterns.find((p) => p.refs === proof.refs);
+  const selected = new Set(pattern?.event_ids);
+  const match =
+    pattern && games.find((g) => g.gid === pattern.refs[0].split(".")[0]);
+  const extra = [
+    f.player && names[f.player],
+    f.agent,
+    f.since,
+    f.until,
+    f.tournament,
+    f.patch,
+    f.phase,
+    f.ability,
+    f.start != null ? "From " + f.start + "s" : null,
+    f.stop != null ? "Until " + f.stop + "s" : null,
+  ].filter(Boolean);
+  function body(w: Workspace) {
+    if (section === "reports") return <Reports w={w} />;
+    if (section === "settings")
+      return (
+        <section className="panel">
+          <header>
+            <h2>Local workspace</h2>
+          </header>
+          <div className="pad stack">
+            <b>Data coverage</b>
+            <p>
+              {w.c.coverage.series} series · {w.c.coverage.games} maps ·{" "}
+              {w.c.coverage.rounds} rounds · {w.c.coverage.excluded} excluded
+              game IDs
+            </p>
+            <p>
+              {Object.entries(w.c.coverage.quality)
+                .map(([q, n]) => q + " " + n)
+                .join(" · ")}
+            </p>
+            <p>
+              Only quality “ok” casts are plotted. VCT Americas 2025 has 1 Hz
+              samples. Positions are interpolated, with no landing information.
+            </p>
+            <div className="flex">
+              <button
+                className="primary"
+                onClick={() => {
+                  localStorage.setItem("filters", JSON.stringify(f));
+                  save(true);
+                }}
+              >
+                {saved ? "Saved" : "Save current filters"}
+              </button>
+              <button
+                className="btn"
+                onClick={() => {
+                  const v = localStorage.getItem("filters");
+                  if (v) {
+                    set(JSON.parse(v));
+                    go("dashboard");
+                  } else setProof({ heading: "No saved filters", refs: [] });
+                }}
+              >
+                Restore filters
+              </button>
+              <button className="btn" onClick={() => retry(rev + 1)}>
+                Refresh imports
+              </button>
+            </div>
+            <p>
+              Single-coach workspace · GRID match data licensed for the
+              hackathon period. Local use only.
+            </p>
+            <p>
+              STRATOS is not endorsed by Riot Games, Cloud9 or GRID. VALORANT
+              assets © Riot Games, Inc.
+            </p>
+          </div>
+        </section>
+      );
+    if (!w.games.length && !(section === "replay" && rid))
+      return (
+        <Empty>
+          No completed rounds match these filters.
+          <button onClick={() => set(initial(f.team))}>Reset filters</button>
+        </Empty>
+      );
+    switch (section) {
+      case "dashboard":
+        return <Overview w={w} />;
+      case "utility":
+      case "tactical-map":
+        return (
+          <Utility
+            w={w}
+            tactical={section === "tactical-map"}
+            key={query(f) + w.map}
+          />
+        );
+      case "scouting":
+        return (
+          <>
+            <Metrics w={w} />
+            <div className="grid">
+              <Insights w={w} />
+              <Roster w={w} />
+            </div>
+            <Matches w={w} />
+          </>
+        );
+      case "operator":
+        return <Weapons w={w} />;
+      case "patterns":
+      case "self-scouting":
+        return <Patterns w={w} self={section === "self-scouting"} />;
+      case "compare":
+        return <Compare w={w} key={query(f)} />;
+      case "replay":
+        return (
+          <Review w={w} rid={rid || w.a.rounds.at(-1)!.rid} set={select} />
+        );
+      case "assistant":
+        return <Assistant w={w} />;
+    }
+  }
+  return (
+    <div
+      className={"shell " + (collapsed ? "slim " : "") + (open ? "open" : "")}
+    >
+      {open && (
+        <button
+          aria-label="Dismiss menu"
+          className="dismiss"
+          onClick={() => setOpen(false)}
+        />
+      )}
+      <aside>
+        <Logo />
+        <nav>
+          {nav.map(([id, name, Icon], i) => (
+            <div key={id}>
+              {[0, 4, 9].includes(i) && (
+                <h4>
+                  {i === 0 ? "Workspace" : i === 4 ? "Intelligence" : "Tools"}
+                </h4>
+              )}
+              <button
+                className={section === id ? "active" : ""}
+                title={name}
+                aria-current={section === id ? "page" : undefined}
+                onClick={() => go(id)}
+              >
+                <Icon />
+                {name}
+              </button>
+            </div>
+          ))}
+        </nav>
+        <div className="sidebarBottom">
+          <button className="status" onClick={() => go("settings")}>
+            <Database />
+            <div>
+              <b>GRID data</b>
+              <small>
+                {c ? c.coverage.series + " series loaded" : "Connecting"}
+              </small>
+            </div>
+            {c && <i />}
+          </button>
+        </div>
+      </aside>
+      <div className="main">
+        <div className="top">
+          <button
+            className="desktop"
+            title="Toggle navigation"
+            onClick={() => collapse(!collapsed)}
+          >
+            <PanelLeft />
+          </button>
+          <button
+            className="mobile"
+            aria-label="Open navigation"
+            onClick={() => setOpen(true)}
+          >
+            <Menu />
+          </button>
+          <i />
+          <span>Workspace</span>
+          <ChevronRight size={14} />
+          <b>{label}</b>
+          <button
+            className="push search"
+            title="Search"
+            onClick={() => setSearch(true)}
+          >
+            <Search size={16} /> Search <kbd>Ctrl K</kbd>
+          </button>
+          <i />
+          <button
+            aria-label="Saved rounds"
+            title="Saved rounds"
+            disabled={!w}
+            onClick={() => showBookmarks(true)}
+          >
+            <BookMarked />
+          </button>
+          <button
+            aria-label="Workspace settings"
+            className="avatar"
+            onClick={() => go("settings")}
+          >
+            CO
+          </button>
+        </div>
+        <main>
+          <div className="heading">
+            <div>
+              <h1>{heading}</h1>
+              {c && a && (
+                <span>
+                  {distinct(games.map((g) => g.sid)).length} matches <i />{" "}
+                  {games.length} maps <i /> {a.rounds.length.toLocaleString()}{" "}
+                  rounds
+                </span>
+              )}
+            </div>
+            {section !== "reports" && section !== "settings" && (
+              <button
+                className="primary push"
+                disabled={!games.length}
+                onClick={() => go("reports")}
+              >
+                <Plus size={17} />
+                Create report
+              </button>
+            )}
+          </div>
+          {team && (
+            <>
+              <div className="filters flex">
+                <Select
+                  icon={<Shield className="blue" size={17} />}
+                  name="Team"
+                  value={f.team}
+                  options={teams}
+                  change={(v) => {
+                    set(initial(v));
+                    select("");
+                    focus("");
+                  }}
+                />
+                <Select
+                  icon={<Users size={16} />}
+                  name="Opponent"
+                  empty="All opponents"
+                  value={f.opponent}
+                  options={opponents}
+                  change={(v) => {
+                    set({ ...initial(f.team), opponent: v || null });
+                    select("");
+                  }}
+                />
+                <Select
+                  icon={<MapIcon size={16} />}
+                  name="Map"
+                  empty="All maps"
+                  value={f.map}
+                  options={distinct(candidates.map((g) => g.map))}
+                  change={(v) => update({ map: v || null, ability: null })}
+                />
+                <Select
+                  icon={<Layers3 size={16} />}
+                  name="Side"
+                  value={f.side}
+                  empty="Both sides"
+                  options={{ attacker: "Attack", defender: "Defense" }}
+                  change={(v) =>
+                    update({ side: (v as Filter["side"]) || null })
+                  }
+                />
+                <button
+                  className="btn push"
+                  title="Date range"
+                  onClick={() => setMore(true)}
+                >
+                  <CalendarDays size={16} />
+                  {f.since || f.until ? "Date range" : "All time"}
+                </button>
+                <button
+                  className="btn"
+                  aria-pressed={more}
+                  onClick={() => setMore(!more)}
+                >
+                  <SlidersHorizontal size={16} />
+                  Filters{extra.length ? " (" + extra.length + ")" : ""}
+                </button>
+              </div>
+              {more && (
+                <div className="filters panel pad flex">
+                  <Select
+                    name="Tournament"
+                    options={distinct(candidates.map((g) => g.tournament))}
+                    empty="All tournaments"
+                    value={f.tournament}
+                    change={(v) => update({ tournament: v || null })}
+                  />
+                  <Select
+                    name="Player"
+                    options={keyMap(agents.map((p) => [p.pid, p.name]))}
+                    empty="All players"
+                    value={f.player}
+                    change={(v) => update({ player: v || null, ability: null })}
+                  />
+                  <Select
+                    name="Agent"
+                    options={distinct(agents.map((p) => p.agent))}
+                    empty="All agents"
+                    value={f.agent}
+                    change={(v) => update({ agent: v || null, ability: null })}
+                  />
+                  <Select
+                    name="Patch"
+                    empty="All patches"
+                    options={distinct(candidates.map((g) => g.patch))}
+                    value={f.patch}
+                    change={(v) => update({ patch: v || null })}
+                  />
+                  <Select
+                    name="Phase"
+                    empty="All phases"
+                    value={f.phase}
+                    options={["buy", "early", "mid", "late"]}
+                    change={(v) =>
+                      update({ phase: (v as Filter["phase"]) || null })
+                    }
+                  />
+                  <Select
+                    name="Trade window"
+                    options={{
+                      3: "3s trade window",
+                      5: "5s trade window",
+                      8: "8s trade window",
+                      10: "10s trade window",
+                    }}
+                    value={f.trade}
+                    change={(v) => update({ trade: Number(v) })}
+                  />
+                  {(["since", "until", "start", "stop"] as const).map(
+                    (k, i) => (
+                      <label key={k}>
+                        {["From", "Through", "Min sec", "Max sec"][i]}{" "}
+                        <input
+                          value={f[k] ?? ""}
+                          type={i < 2 ? "date" : "number"}
+                          onChange={(e) =>
+                            update({
+                              [k]: e.target.value
+                                ? i < 2
+                                  ? e.target.value
+                                  : Number(e.target.value)
+                                : null,
+                            })
+                          }
+                        />
+                      </label>
+                    ),
+                  )}
+                </div>
+              )}
+              {(extra.length > 0 || more) && (
+                <div className="flex">
+                  <button
+                    className="link"
+                    onClick={() => {
+                      set(initial(f.team));
+                      select("");
+                    }}
+                  >
+                    <RotateCcw size={14} />
+                    Reset
+                  </button>
+                  <small>{extra.join(" · ")}</small>
+                </div>
+              )}
+            </>
+          )}
+          {c && !c.games.length ? (
+            <Empty>
+              No series imported. Run the ingestion command in DATA_SETUP.md and
+              refresh.<button onClick={() => retry(rev + 1)}>Refresh</button>
+            </Empty>
+          ) : w ? (
+            <>
+              {a?.clipped && (
+                <small>
+                  Showing first 30,000 events. Narrow the date or map selection
+                  for full point coverage.
+                </small>
+              )}
+              {body(w)}
+            </>
+          ) : (
+            waitUI(error || issue, () => retry(rev + 1))
+          )}
+        </main>
+      </div>
+      {bookmarks && w && (
+        <Modal heading="Saved rounds" close={() => showBookmarks(false)}>
+          {notes.data ? (
+            <RoundList
+              w={w}
+              refs={Object.keys(notes.data).filter(
+                (id) => notes.data?.[id].bookmarked,
+              )}
+            />
+          ) : (
+            waitUI(notes.error, () => retry(rev + 1))
+          )}
+        </Modal>
+      )}
+      {search && (
+        <Modal heading="Search workspace" close={() => setSearch(false)}>
+          <div className="pad">
+            <input
+              autoFocus
+              placeholder="Find a team or page"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+          </div>
+          {nav
+            .filter((n) => n[1].toLowerCase().includes(text.toLowerCase()))
+            .map(([id, n]) => (
+              <button key={id} className="row" onClick={() => go(id)}>
+                {n}
+              </button>
+            ))}
+          {Object.entries(teams)
+            .filter(([, n]) => n.toLowerCase().includes(text.toLowerCase()))
+            .map(([id, n]) => (
+              <button
+                className="row"
+                key={id}
+                onClick={() => {
+                  set(initial(id));
+                  select("");
+                  go("dashboard");
+                }}
+              >
+                {n}
+              </button>
+            ))}
+        </Modal>
+      )}
+      {proof && w && (
+        <Modal heading={proof.heading} close={() => setProof(undefined)}>
+          {pattern && match && (
+            <>
+              <p className="pad">
+                {pattern.hits} of {pattern.total} eligible rounds ·{" "}
+                {pattern.games} maps · {pattern.series} series. {pattern.later}{" "}
+                {pattern.advice}
+              </p>
+              {!!selected.size && (
+                <Board
+                  compact
+                  w={w}
+                  game={match}
+                  heading={
+                    pattern.skill.endsWith(" kill")
+                      ? "Engagements in cluster"
+                      : "Casts in cluster"
+                  }
+                  points={w.a.points.filter((p) => selected.has(p.eid))}
+                />
+              )}
+            </>
+          )}
+          <RoundList w={w} refs={proof.refs} />
+        </Modal>
+      )}
+    </div>
+  );
+}

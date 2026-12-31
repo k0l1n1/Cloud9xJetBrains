@@ -1,0 +1,106 @@
+"""Run with Python 3.12+ at the repository root."""
+
+import os
+import shutil
+import subprocess
+import sys
+import time
+import venv
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "apps/web"
+API = ROOT / "apps/api"
+PY = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+npm = shutil.which("npm.cmd" if os.name == "nt" else "npm") or "npm"
+server = [
+    str(PY),
+    "-m",
+    "uvicorn",
+    "app.main:app",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8127",
+]
+
+
+def run(*cmd: str | Path, cwd: Path = ROOT) -> None:
+    subprocess.run(cmd, cwd=cwd, check=True)
+
+
+def web(task: str) -> None:
+    run(npm, "run", task, cwd=WEB)
+
+
+def main(task: str, args: list[str]) -> None:
+    if task == "setup":
+        if not PY.exists():
+            venv.create(ROOT / ".venv", with_pip=True)
+        run(PY, "-m", "pip", "install", "-r", "requirements.txt")
+        run(PY, "-m", "pip", "check")
+        run(npm, "ci", cwd=WEB)
+    elif task in ("dev", "start"):
+        procs = [
+            subprocess.Popen(server, cwd=API),
+            subprocess.Popen(
+                [
+                    "node",
+                    "node_modules/next/dist/bin/next",
+                    task,
+                    "-H",
+                    "127.0.0.1",
+                    "-p",
+                    "3127",
+                    *(["--webpack"] if task == "dev" else []),
+                ],
+                cwd=WEB,
+            ),
+        ]
+        try:
+            while all(p.poll() is None for p in procs):
+                time.sleep(1)
+        finally:
+            for p in procs:
+                if p.poll() is None:
+                    p.terminate()
+    elif task == "generate":
+        run(
+            PY,
+            "-c",
+            "from app.main import app; import json,pathlib; pathlib.Path('openapi.json').write_text(json.dumps(app.openapi()))",
+            cwd=API,
+        )
+        web("generate")
+    elif task == "ingest":
+        run(
+            PY,
+            "-m",
+            "app.ingestion",
+            *(args or ["import", "--series", "2748746"]),
+            cwd=API,
+        )
+    elif task == "lint":
+        run(PY, "-m", "ruff", "check", "apps/api", "scripts")
+        run(PY, "-m", "ruff", "format", "--check", "apps/api", "scripts")
+        web("lint")
+    elif task == "test":
+        run(PY, "-m", "pytest", "-q")
+        web("test")
+    elif task == "typecheck":
+        run(PY, "-m", "mypy", "apps/api/app", "scripts")
+        web("typecheck")
+    elif task in ("build", "e2e"):
+        web(task)
+    elif task == "verify":
+        for step in ["generate", "lint", "typecheck", "test", "build"]:
+            main(step, [])
+        run(PY, "scripts/browser_check.py")
+    else:
+        raise SystemExit(
+            "Use setup, dev, start, ingest, generate, lint, typecheck, test, build, e2e or verify"
+        )
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2:])

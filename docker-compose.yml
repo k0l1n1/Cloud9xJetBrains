@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      STL_DATA_DIR: /input
+      STRATOS_STATE: /state
+    volumes:
+      - ${STL_DATA_DIR:-../stl-hackathon-2026-grid-starter}:/input:ro
+      - storage:/state
+    ports: ["127.0.0.1:8127:8127"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8127/api/v1/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["127.0.0.1:3127:3127"]
+volumes:
+  storage: {}
