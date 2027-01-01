@@ -1,4 +1,3 @@
-import json
 import math
 import os
 import tempfile
@@ -9,9 +8,10 @@ from statistics import median
 
 import duckdb
 
-from app.config import ROOT, STATE
+from app.config import STATE
 from app.grid import Row
 from app.ingestion import audits, summary
+from app.maps import coefficients, inside, project, reference
 from app.models import (
     Analysis,
     Catalog,
@@ -30,18 +30,9 @@ CAST = "player-used-ability"
 KILL = "player-killed-player"
 
 
-@lru_cache(maxsize=1)
-def references() -> dict[str, Row]:
-    path = ROOT / "apps/web/src/catalog.json"
-    if not path.exists():
-        return {}
-    maps: dict[str, Row] = json.loads(path.read_text(encoding="utf8"))["maps"]
-    return maps
-
-
 def anchor(area: str, x: float, y: float) -> str:
-    spec = references().get(area)
-    if not spec or not spec["sites"]:
+    spec = reference(area)
+    if not spec or not spec["sites"] or not inside(project(area, x, y)):
         return f"centered at ({x:.0f}, {y:.0f}) cm"
     site, (sx, sy) = min(
         spec["sites"].items(), key=lambda entry: math.dist(entry[1], (x, y))
@@ -687,3 +678,53 @@ def compute(version: int, params: str) -> Analysis:
         cast_count=cast_count,
         summary=lines,
     )
+
+
+@lru_cache(maxsize=1)
+def map_health(version: int) -> list[Row]:
+    games = library(version).games
+    if not games:
+        return []
+    with duckdb.connect(
+        config={
+            "threads": 2,
+            "memory_limit": "512MB",
+            "temp_directory": tempfile.gettempdir(),
+        }
+    ) as db:
+        db.execute(
+            "create table frames(gid varchar, slug varchar, a double,b double,c double,d double)"
+        )
+        db.executemany(
+            "insert into frames values (?,?,?,?,?,?)",
+            [(g.gid, g.map, *(coefficients(g.map) or (None,) * 4)) for g in games],
+        )
+        for table in ("events", "roster", "rounds"):
+            db.read_parquet(
+                [
+                    str(STATE / sid / f"{table}.parquet")
+                    for sid in sorted({g.sid for g in games})
+                ]
+            ).create_view(table)
+        return rows(
+            db,
+            """
+  with obs as (
+    select rid,kind,x,y from events where kind in ('player-used-ability','player-killed-player')
+    union all select rid,'freeze',x,y from roster
+  ), joined as (
+    select slug,rid,kind,isfinite(x) and isfinite(y) as located,
+           a*y+b as u,c*x+d as v
+    from frames join rounds using(gid) left join obs using(rid)
+  )
+  select slug,count(distinct rid) as rounds,
+   countif(kind='player-used-ability') as casts,
+   countif(kind='player-used-ability' and located) as origins,
+   countif(kind='freeze' and located) as positions,
+   countif(kind='player-killed-player' and located) as kills,
+   countif(located) as located,
+   countif(located and (u<0 or u>=1 or v<0 or v>=1)) as outside
+  from joined group by slug order by slug
+  """,
+            [],
+        )

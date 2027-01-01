@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { renderInk, translate, type Mark } from "./ink";
-import { calibration, XY } from "./coords";
+import { calibration, reference, scatter, inFrame, XY } from "./coords";
 import {
   Game,
   Point,
@@ -26,38 +26,55 @@ import {
 } from "./lib";
 import { Select } from "./shared";
 
-const images = new Map<string, HTMLCanvasElement>();
-function getPlan(map: string) {
+const images = new Map<string, Promise<HTMLCanvasElement>>();
+function getPlan(url: string, digest: string) {
+  const map = url + "#" + digest;
   const cached = images.get(map);
-  if (cached) return Promise.resolve(cached);
-  return new Promise<HTMLCanvasElement>((resolve, reject) => {
+  if (cached) {
+    images.delete(map);
+    images.set(map, cached);
+    return cached;
+  }
+  const pending = new Promise<HTMLCanvasElement>((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = c.height = 1024;
-      const ctx = c.getContext("2d")!;
-      ctx.drawImage(img, 0, 0, 1024, 1024);
-      const buf = ctx.getImageData(0, 0, 1024, 1024);
-      for (let i = 0; i < buf.data.length; i += 4) {
-        if (buf.data[i + 3] === 0) continue;
-        const [r, g, b] = [buf.data[i], buf.data[i + 1], buf.data[i + 2]];
-        const col =
-          r > 225
-            ? [174, 203, 228, 255]
-            : r - b > 10 || g - b > 10
-              ? [53, 84, 111, 240]
-              : r >= 180
-                ? [0, 0, 0, 0]
-                : [48, 70, 94, 248];
-        buf.data.set(col, i);
+      try {
+        if (img.naturalWidth !== img.naturalHeight)
+          throw new Error("Invalid plan");
+        const c = document.createElement("canvas");
+        c.width = c.height = 1024;
+        const ctx = c.getContext("2d")!;
+        ctx.drawImage(img, 0, 0, 1024, 1024);
+        const buf = ctx.getImageData(0, 0, 1024, 1024);
+        for (let i = 0; i < buf.data.length; i += 4) {
+          if (buf.data[i + 3] === 0) continue;
+          const [r, g, b] = [buf.data[i], buf.data[i + 1], buf.data[i + 2]];
+          const col =
+            r > 225
+              ? [174, 203, 228, 255]
+              : r - b > 10 || g - b > 10
+                ? [53, 84, 111, 240]
+                : r >= 180
+                  ? [0, 0, 0, 0]
+                  : [48, 70, 94, 248];
+          buf.data.set(col, i);
+        }
+        ctx.putImageData(buf, 0, 0);
+
+        resolve(c);
+      } catch (e) {
+        reject(e);
       }
-      ctx.putImageData(buf, 0, 0);
-      images.set(map, c);
-      resolve(c);
     };
     img.onerror = reject;
-    img.src = "/catalog/" + map + ".png";
+    img.src = url;
   });
+  images.set(map, pending);
+  if (images.size > 6) images.delete(images.keys().next().value!);
+  void pending.catch(() => {
+    if (images.get(map) === pending) images.delete(map);
+  });
+  return pending;
 }
 const palette = [
   [18, 91, 245],
@@ -98,7 +115,15 @@ function density(points: XY[]) {
   c.putImageData(img, 0, 0);
   return canvas;
 }
-export function Board({
+export function Board(props: Parameters<typeof MapBoard>[0]) {
+  return (
+    <MapBoard
+      key={JSON.stringify([props.game.map, props.w.f.team, props.game.bounds])}
+      {...props}
+    />
+  );
+}
+function MapBoard({
   w,
   game,
   points,
@@ -131,6 +156,7 @@ export function Board({
     [alpha, intensity] = useState(0.85),
     [message, status] = useState(""),
     [slot, choose] = useState("Plan A");
+  const cal = useMemo(() => calibration(game), [game]);
   const moving = useRef(-1);
   const name = "stratos-ink:" + game.map + ":" + w.f.team + ":" + slot;
   function edit(next: Mark[]) {
@@ -142,7 +168,14 @@ export function Board({
   function persist(save: boolean) {
     try {
       if (save) {
-        localStorage.setItem(name, JSON.stringify(strokes));
+        localStorage.setItem(
+          name,
+          JSON.stringify({
+            frame: cal.url || "scatter",
+            transform: reference(game.map)?.transform,
+            strokes,
+          }),
+        );
         status("Board saved locally");
       } else {
         const raw = localStorage.getItem(name);
@@ -150,7 +183,33 @@ export function Board({
           status("No board in this slot");
           return;
         }
-        edit(JSON.parse(raw));
+        const stored = JSON.parse(raw);
+        const old = Array.isArray(stored);
+        const marks: Mark[] = old ? stored : stored.strokes;
+        const convert = old
+          ? reference(game.map)?.legacyScatter
+          : stored.frame === "scatter";
+        if (
+          !old &&
+          !convert &&
+          (stored.frame !== cal.url ||
+            (stored.transform &&
+              JSON.stringify(stored.transform) !==
+                JSON.stringify(reference(game.map)?.transform)))
+        ) {
+          status("Board requires its original calibration");
+          return;
+        }
+        edit(
+          convert && cal.url
+            ? marks.map((m) => ({
+                ...m,
+                path: m.path.map(([u, v]) =>
+                  cal.project(...scatter(game.bounds).inverse(u, v)),
+                ),
+              }))
+            : marks,
+        );
         toggle(true);
         status("Board restored");
       }
@@ -168,17 +227,21 @@ export function Board({
     [failed, setFailed] = useState(false);
   const drag = useRef<{ x: number; y: number; pan: XY } | null>(null);
   const [width, height] = size;
-  const scale = Math.min(height * 1.06, width * 0.98) * zoom,
+  const scale = Math.min(Math.max(1, height - 54), width * 0.98) * zoom,
     left = (width - scale) / 2 + pan[0],
     top = (height - scale) / 2 + pan[1];
-  const cal = useMemo(() => calibration(game), [game]);
-  const dots = useMemo(
+
+  const located = useMemo(
     () =>
       points
-        .filter((p) => p.x != null && p.y != null)
+        .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
         .map((p) => ({ p, pos: cal.project(p.x!, p.y!) })),
     [points, cal],
   );
+  const dots = useMemo(() => located.filter((d) => inFrame(d.pos)), [located]);
+  const missing = points.length - located.length,
+    outside = located.length - dots.length;
+  const [opacity, setOpacity] = useState(1);
   const overlay = useMemo(
     () => (heat ? density(dots.map((d) => d.pos)) : null),
     [dots, heat],
@@ -208,7 +271,12 @@ export function Board({
       canvas.height = height * ratio;
       ctx.scale(ratio, ratio);
       ctx.translate(left, top);
-      if (plan) ctx.drawImage(plan, 0, 0, scale, scale);
+      canvas.dataset.plan = plan ? cal.url : "coordinates";
+      if (plan) {
+        ctx.globalAlpha = opacity;
+        ctx.drawImage(plan, 0, 0, scale, scale);
+        ctx.globalAlpha = 1;
+      }
       if (overlay && intel) {
         ctx.globalAlpha = alpha;
         ctx.drawImage(overlay, 0, 0, scale, scale);
@@ -230,7 +298,12 @@ export function Board({
           ctx.arc(x, y, players ? 6 : 3.8, 0, 2 * Math.PI);
           ctx.fill();
           ctx.stroke();
-          if (aim && p.dx != null && p.dy != null) {
+          if (
+            aim &&
+            p.dx != null &&
+            p.dy != null &&
+            Math.hypot(p.dx, p.dy) > 0
+          ) {
             const [u, v] = cal.project(p.x! + p.dx * 640, p.y! + p.dy * 640);
             ctx.save();
             ctx.translate(x, y);
@@ -269,17 +342,27 @@ export function Board({
       }
       if (visible) renderInk(ctx, strokes, scale);
     };
-    if (cal.art)
-      getPlan(game.map)
-        .then(render)
-        .catch(() => {
-          if (!disposed) {
-            setFailed(true);
-            render();
-          }
-        });
-    else render();
+    const canvas = ref.current!;
+    canvas.dataset.plan = "loading";
+    const frame = requestAnimationFrame(() => {
+      if (cal.art && !failed)
+        getPlan(cal.url, cal.digest)
+          .then((plan) => {
+            if (!disposed) {
+              setFailed(false);
+              render(plan);
+            }
+          })
+          .catch(() => {
+            if (!disposed) {
+              setFailed(true);
+              render();
+            }
+          });
+      else render();
+    });
     return () => {
+      cancelAnimationFrame(frame);
       disposed = true;
     };
   }, [
@@ -301,6 +384,8 @@ export function Board({
     visible,
     intel,
     alpha,
+    opacity,
+    failed,
   ]);
   function pointer(e: React.PointerEvent<HTMLCanvasElement>): XY {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -561,22 +646,65 @@ export function Board({
             <button onClick={() => persist(false)}>Load board</button>
           </div>
         )}
-        <div className="corner">
+        <div
+          className="corner"
+          style={{
+            top: 5,
+            left: 8,
+            right: 8,
+            lineHeight: "14px",
+            flexWrap: "wrap",
+            gap: 3,
+          }}
+        >
           {visible && strokes.length > 0 ? "Coach annotations · " : ""}
+          {failed ? "Artwork failed · coordinates only" : cal.status}
+          {outside > 0 && " · " + outside + " outside"}
+          {missing > 0 && " · " + missing + " missing"}
           {!cal.art || failed
-            ? "World coordinates · no floor plan"
+            ? " · World coordinates"
             : players
-              ? "Event observations"
-              : dots.length.toLocaleString() +
+              ? " · Event observations"
+              : " · " +
+                dots.length.toLocaleString() +
                 " " +
                 (heading.includes("Utility") || points[0]?.kind === cast
                   ? "cast origins"
                   : "observations")}
         </div>
         {!dots.length && (
-          <div className="no-points">No mapped observations</div>
+          <div className="no-points">
+            {!points.length
+              ? "No observations in selection"
+              : outside
+                ? "No observations in frame"
+                : "Coordinates unavailable"}
+          </div>
         )}
         <div className="zoom">
+          {failed && (
+            <button title="Retry artwork" onClick={() => setFailed(false)}>
+              <RotateCcw />
+            </button>
+          )}
+          {cal.art && full && (
+            <input
+              aria-label="Map opacity"
+              title="Map opacity"
+              style={{
+                width: 26,
+                height: 66,
+                writingMode: "vertical-lr",
+                direction: "rtl",
+              }}
+              type="range"
+              min=".25"
+              max="1"
+              step=".05"
+              value={opacity}
+              onChange={(e) => setOpacity(+e.target.value)}
+            />
+          )}
           <button
             title="Zoom in"
             onClick={() => setZoom(Math.min(5, zoom * 1.3))}
@@ -627,6 +755,10 @@ export function Board({
                 onClick={() => {
                   const c = document.createElement("canvas"),
                     src = ref.current!;
+                  if (src.dataset.plan === "loading") {
+                    status("Map still loading. Retry export.");
+                    return;
+                  }
                   c.width = src.width;
                   c.height = src.height;
                   const ctx = c.getContext("2d")!;
@@ -641,6 +773,8 @@ export function Board({
                       title(game.map) +
                       " · " +
                       heading +
+                      " · " +
+                      (failed ? "Coordinates only" : cal.status) +
                       (visible && strokes.length ? " · Coach annotations" : ""),
                     16,
                     24,

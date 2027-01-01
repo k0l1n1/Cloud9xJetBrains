@@ -1,4 +1,4 @@
-# STRATOS 3.0
+# STRATOS 3.1
 
 **Turn historical VALORANT matches into a coaching plan you can check, rehearse and share with your team during an authorized review.**
 
@@ -19,6 +19,12 @@ With the [managed installation](FULL_DATASET_INTEGRATION.md) running, open [Matc
 5. **Save and present.** Save the board and the preparation separately. Use **Present** and the arrow keys to lead a meeting. Press Esc to exit. Choose **One-page PDF** for a briefing or **Full PDF** to include the current map view and visible annotations.
 
 The demo preset selects filters. Every result comes from the active import. A small sample may lack enough history to reproduce this walkthrough. See [demo setup](DEMO_DATA_SETUP.md) and the [three-minute script](DEMO_SCRIPT.md).
+
+## Maps in 3.1
+
+Open **Data status → Map health** to check artwork, latest matches and coordinate coverage. Expand a row to see excluded points and open the tactical map. Zoom, compare rounds, annotate and print from the same reference frame. Full screen includes map opacity. When a plan fails, retry it from the board. Unknown maps retain event review.
+
+Run `py -3.12 scripts/sync_map_assets.py --check` to verify the local files offline. See [map coverage](MAP_COVERAGE_REPORT.md), [calibration](MAP_CALIBRATION_REPORT.md), [test results](MAP_TEST_REPORT.md), [registry](MAP_REGISTRY.md) and [sources](MAP_ASSET_SOURCES.md).
 
 ## What changed in 3.0
 
@@ -80,7 +86,7 @@ py -3.12 scripts/run.py start
 
 The verified managed release covered **857 indexed series**, of which **815** contained usable games. The resulting sample contained **1,956 games, 40,010 rounds and 3,125,073 replay events**. These figures describe the tested release. Check the selected team’s latest match date before drawing conclusions about its current roster.
 
-- **Spatial evidence.** Ability markers show interpolated caster origins. Aim vectors do not establish where an ability landed. Ten of the 13 map identifiers have reference artwork. Abyss, Corrode and Summit currently use coordinate plots. Exact historical geometry may differ.
+- **Spatial evidence.** Ability markers show interpolated caster origins. Aim vectors do not establish where an ability landed. All 13 maps have reference artwork, including Abyss, Corrode and Summit. Exact historical geometry may differ.
 - **Weapon evidence.** Freeze-end inventory establishes possession at that instant. It cannot establish the purchase, equipped state, transfer or save. Kill markers show event locations.
 - **Pattern evidence.** Repetition may be deliberate. A missing location that could conceal a hit is excluded from confirmed spatial exceptions. Later recurrence is historical evidence, not a forecast.
 - **Assistant scope.** Calculations come from deterministic analytics. The preparation assistant handles bounded questions about the selected evidence. The general Analyst supports optional local topic routing. No hosted AI subscription is required.

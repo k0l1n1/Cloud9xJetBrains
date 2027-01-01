@@ -2,6 +2,7 @@ import { ChevronDown, ChevronRight, X, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { useRef, useEffect, useState } from "react";
 import { title, percent, S, Workspace, Game, opponent } from "./lib";
+import { reference } from "./coords";
 import catalog from "./catalog.json";
 export function Select({
   name,
@@ -152,8 +153,16 @@ export function Agent({ name }: { name: string }) {
   );
 }
 export function Thumb({ name }: { name: string }) {
-  return name in catalog.maps ? (
-    <img className="thumb" src={"/catalog/" + name + "_listview.png"} alt="" />
+  const [failed, fail] = useState("");
+  const url = reference(name)?.thumbnail?.url;
+  return url && failed !== url ? (
+    <img
+      className="thumb"
+      loading="lazy"
+      onError={() => fail(url)}
+      src={url}
+      alt=""
+    />
   ) : (
     <span className="initial">{title(name).slice(0, 2)}</span>
   );

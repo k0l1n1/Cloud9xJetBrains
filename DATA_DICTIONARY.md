@@ -1,5 +1,9 @@
 # STRATOS analytical dictionary
 
+## STRATOS 3.1 map update
+
+`GET /api/v1/data/maps` groups rounds by original map slug. Positions count located freeze-end snapshots. Casts count ability events and origins count the finite subset. Kills count finite killer origins. Located is the sum of these three finite counts. Outside counts located pairs beyond the half-open normalized image. Suppress the rate for unsupported transforms. No deduplication across different observation types is implied.
+
 The private path contract is in [full setup](FULL_DATASET_INTEGRATION.md). Source IDs are opaque strings. The [methodology](METHODOLOGY.md) defines denominators and selection.
 
 |Layer|Keys|Values and null semantics|

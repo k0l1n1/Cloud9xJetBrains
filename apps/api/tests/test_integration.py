@@ -65,3 +65,13 @@ def test_api(client):
 def test_missing_supplement(tmp_path):
     a = fixture(tmp_path / "root", tmp_path / "state", True)
     assert not a["supplement"] and a["quality"] == {"unmatched": 8}
+
+
+def test_map_health(client):
+    response = client.get("/api/v1/data/maps")
+    assert response.status_code == 200
+    row = response.json()[0]
+    assert row["slug"] == "lotus" and row["rounds"] == 4
+    assert 0 <= row["origins"] <= row["casts"]
+    assert row["located"] == row["origins"] + row["positions"] + row["kills"]
+    assert 0 <= row["outside"] <= row["located"]

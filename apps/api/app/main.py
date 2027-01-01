@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from app.analytics import analyze, library, revision
 from app.coach import router as coach_router
 from app.management import router as management_router
+from app.maps import coefficients
 from app.models import Filters
 from app.preparation import router as preparation_router
 from app.routes import router
@@ -17,6 +18,9 @@ from app.routes import router
 
 def warm_home() -> None:
     names = {i: n for g in library(revision()).games for i, n in g.teams.items()}
+    for name in {g.map for g in library(revision()).games}:
+        if not coefficients(name):
+            logging.warning("No reference calibration for %s", name)
     if names:
         home = next(
             (i for i, n in names.items() if n == "Cloud9"),

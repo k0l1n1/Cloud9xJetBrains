@@ -38,6 +38,8 @@ import {
 } from "./brief";
 import { InspectRounds, Difference } from "./inspect";
 import { Modal, Select, Empty, RoundList } from "./shared";
+import { reference, compatible } from "./coords";
+import { MapHealth } from "./map-health";
 import { Board } from "./board";
 import { Dataset } from "./dataset";
 import "./prep.css";
@@ -349,7 +351,9 @@ function Evolution({
   show: Show;
 }) {
   const [mode, view] = useState("Difference");
-  const game = roster(w, p)[0];
+  const current = roster(w, p),
+    earlier = roster(w, prior),
+    game = current[0];
   if (!prior.series.length || !game)
     return (
       <section className="panel pad">
@@ -482,7 +486,12 @@ function Evolution({
               </p>
             ))}
           </div>
-          {mode === "Difference" ? (
+          {mode === "Difference" &&
+          ![...earlier, ...current].every((g) => compatible(game, g)) ? (
+            <p>
+              Coordinate frames differ or are unsupported. Use side by side.
+            </p>
+          ) : mode === "Difference" ? (
             <Difference
               game={game}
               left={prior.points}
@@ -498,7 +507,7 @@ function Evolution({
                   lockMap
                   w={w}
                   heading={i ? "Recent" : "Earlier"}
-                  game={game}
+                  game={i ? game : (earlier[0] ?? game)}
                   points={r.points.filter((x) => x.kind === cast)}
                 />
               ))}
@@ -925,8 +934,8 @@ function Paper({
                 src={capture}
               />
               <figcaption>
-                Current map view · caster origins interpolated · drawings are
-                coach instructions.
+                Current map view · reference geometry may differ by patch ·
+                caster origins interpolated · drawings are coach instructions.
               </figcaption>
             </figure>
           )}
@@ -963,6 +972,7 @@ function Status({ w }: { w: Workspace }) {
   return (
     <>
       <Dataset />
+      <MapHealth w={w} />
       <section className="panel pad stack">
         <h2>Data quality · prep-2.0</h2>
         <p>
@@ -1198,8 +1208,24 @@ export default function Prep({
       status("Save failed. Check browser storage.");
     }
   }
-  function print(one: boolean) {
+  async function print(one: boolean) {
     const canvas = document.querySelector<HTMLCanvasElement>(".pitch canvas");
+    if (!one && canvas) {
+      for (
+        let i = 0;
+        i < 100 && (!canvas.dataset.plan || canvas.dataset.plan === "loading");
+        i++
+      )
+        await new Promise((r) => setTimeout(r, 30));
+      if (
+        !canvas.isConnected ||
+        !canvas.dataset.plan ||
+        canvas.dataset.plan === "loading"
+      ) {
+        status("Map still loading. Retry full PDF.");
+        return;
+      }
+    }
     snap(!one && canvas ? canvas.toDataURL() : "");
     short(one);
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
@@ -1429,21 +1455,10 @@ export default function Prep({
         <div
           className="stage panel"
           style={{
-            backgroundImage: [
-              "lotus",
-              "breeze",
-              "ascent",
-              "split",
-              "pearl",
-              "icebox",
-              "sunset",
-              "haven",
-              "fracture",
-              "bind",
-            ].includes(s.map)
-              ? "linear-gradient(90deg,#151517 28%,#151517b0),url(/catalog/" +
-                s.map +
-                ".png)"
+            backgroundImage: reference(s.map)?.minimap?.url
+              ? "linear-gradient(90deg,#151517 28%,#151517b0),url(" +
+                reference(s.map)?.minimap.url +
+                ")"
               : "none",
           }}
         >

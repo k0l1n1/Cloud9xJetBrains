@@ -4,7 +4,8 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException, Query, WebSocket, WebSocketDisconnect
 
-from app.analytics import analyze, library, replay, revision
+from app.analytics import analyze, library, map_health, replay, revision
+from app.grid import Row
 from app.models import Analysis, Catalog, Coverage, Filters, Game, Replay
 
 router = APIRouter(prefix="/api/v1")
@@ -19,6 +20,11 @@ def catalog() -> Catalog:
 @router.get("/data/coverage")
 def status() -> Coverage:
     return catalog().coverage
+
+
+@router.get("/data/maps")
+def maps() -> list[Row]:
+    return map_health(revision())
 
 
 @router.get("/games")

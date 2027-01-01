@@ -1,5 +1,9 @@
 # STRATOS quality audit
 
+## STRATOS 3.1 map update
+
+See [map regression results](MAP_TEST_REPORT.md) and [calibration methods](MAP_CALIBRATION_REPORT.md) for the 3.1 release. Older test counts and missing-plan observations below describe earlier builds.
+
 ## STRATOS 3.0 · 1 January 2027
 
 **Local coaching demonstration ready.** [Completion assessment](STRATOS_3_COMPLETION_REPORT.md) · [Defect log](BUG_REPORT.md) · [Performance](COACHING_BENCHMARK.md) · [Boundaries](KNOWN_LIMITATIONS.md).

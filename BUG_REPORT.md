@@ -1,5 +1,9 @@
 # Upgrade defect log
 
+## STRATOS 3.1 map update
+
+P1 — The 08.09 catalog predates three standard maps. Missing registry entries and a preparation allowlist forced coordinate fallback. The shared registry now drives all three views. P1 — A grid drawing could move when the projection changed. Load now converts legacy grid marks through world coordinates. P2 — Unbounded bitmap caching, stale board state and cropping were addressed with a bounded cache, keyed board instances and a fitted square. See [verification](MAP_TEST_REPORT.md).
+
 This log covers the changes from 461c114. See [QA history](QA_REPORT.md) for prior import, replay, report and security repairs.
 
 |Severity|Root cause and risk|Repair and regression evidence|

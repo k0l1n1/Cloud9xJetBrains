@@ -1,5 +1,9 @@
 # Evidence matrix
 
+## STRATOS 3.1 map update
+
+All [registered maps](MAP_COVERAGE_REPORT.md) support local plans, approximate site labels, cast density, replay and annotations. Equal-scale world plots remain available for unknown maps. No collision, floor, line-of-sight or projectile model is implied.
+
 ## Version 2 analytical scope
 
 Repeated setup counts reflect observed positions at the instant of casting. Aim vectors do not give impacts, collision points, placements, line of sight or confirmed trap coverage. Treat Cypher Trapwire, Killjoy Alarmbot, Vyse Shear and Chamber Trademark as cast evidence when present under the chosen filters. Search by the recorded skill slug. A two-cast sequence does not establish intent. Avoid naming a cast a flash, recon or smoke based on coordinates alone.

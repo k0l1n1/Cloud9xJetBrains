@@ -1,5 +1,9 @@
 # STRATOS 3.0 boundaries
 
+## STRATOS 3.1 map update
+
+[Reference calibration](MAP_CALIBRATION_REPORT.md) covers every registered map. One catalog version is available. Layouts can change across patches even when coordinate frames agree. Site callouts and painted site centers can differ. A point outside the image remains in event totals. Archived preparation text retains its original interpretation.
+
 - A browser profile holds local preparation reports, practice state and drawings. Ink slots are per map and subject, shared between preparations. Save the board explicitly and load the desired slot before exporting. The printed map captures the visible layer and zoom at print time.
 - A missed observation does not establish intent. A location exception excludes rounds with a relevant unlocated candidate. Feed omissions outside the audit remain possible. A shot or cast cannot establish a held angle or destination.
 - Recommendations apply a small deterministic rule set and descriptive comparisons. The report assistant supports selected topics. Unsupported questions require another selection. No free-form model or third-party inference is required.

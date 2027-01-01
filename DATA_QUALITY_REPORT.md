@@ -48,7 +48,7 @@ All accepted series have a supplement. Link coverage is 99.69% of recorded casts
 
 ## Maps and evidence limits
 
-The 13 map names are Abyss, Ascent, Bind, Breeze, Corrode, Fracture, Haven, Icebox, Lotus, Pearl, Split, Summit and Sunset. Ten have project reference art. Abyss, Corrode and Summit use labeled coordinate plots. Breeze uses the existing reference transform. World Y projects right and world X projects up. Distance uses centimeters. The bounds and alpha checks in the release pass are diagnostics. A point over opaque artwork does not prove walkability or current patch accuracy. No patch-specific geometry was inferred.
+The 13 map names are Abyss, Ascent, Bind, Breeze, Corrode, Fracture, Haven, Icebox, Lotus, Pearl, Split, Summit and Sunset. All thirteen have 13.05 reference art in STRATOS 3.1. Earlier validation snapshots reflect the catalog installed at the time. World Y projects right and world X projects up. Distance uses centimeters. The bounds and alpha checks in the release pass are diagnostics. A point over opaque artwork does not prove walkability or current patch accuracy. No patch-specific geometry was inferred.
 
 All 373,270 freeze observations on maps with art projected into the image. The other 26,830 use fallback coordinates. Of 1,223,693 usable cast origins on reference maps, three project outside the image. The canvas can clip them and heatmap pixels outside the image are skipped. Their coordinates and analytical counts remain unchanged. Another 90,938 origins use the fallback. All 22 site anchors project into the image, including two on transparent pixels. Verify anchors against patch-specific VOD before relying on precise site distances.
 

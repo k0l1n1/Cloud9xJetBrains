@@ -1,6 +1,11 @@
 {
   "maps": {
     "ascent": {
+      "id": "7EAECC1B-4337-BBF6-6AB9-04B8F06B3319",
+      "slug": "ascent",
+      "displayName": "Ascent",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Ascent/Ascent",
       "transform": [
         7.000000186963007e-05,
         0.8138949871063232,
@@ -16,9 +21,56 @@
           -2344,
           -7549
         ]
-      }
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/ascent.png",
+        "sha256": "5f0f11de8d1ceeaeb1746b136a5a1de3ab62d21964e1687ad0de8517308fe75b",
+        "size": [
+          2048,
+          2048
+        ],
+        "offset": 477011529,
+        "length": 30397,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/ascent_listview.png",
+        "sha256": "68fb8248a5eedbc600cb7e1cf52fcfc90ed584feb951e13a5d46df7af1e9bfef",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 477042010,
+        "length": 87681,
+        "method": 0
+      },
+      "labels": {
+        "A": [
+          6068,
+          -7179
+        ],
+        "B": [
+          -3148,
+          -7742
+        ]
+      },
+      "legacyScatter": false
     },
     "split": {
+      "id": "D960549E-485C-E861-8D71-AA9D1AED12A2",
+      "slug": "split",
+      "displayName": "Split",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Bonsai/Bonsai",
       "transform": [
         7.79999973019585e-05,
         0.8421880006790161,
@@ -34,9 +86,56 @@
           -2167,
           -6265
         ]
-      }
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/split.png",
+        "sha256": "c735b024161d5c1663fdeffe35f9590fcc4bcb97ae2034797b42d364d2f54bb8",
+        "size": [
+          2048,
+          2048
+        ],
+        "offset": 519969117,
+        "length": 35417,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/split_listview.png",
+        "sha256": "cb0728ad9e21558c4adf49fd0fd65f84fadb736be3d2eb0d3b1c66c2d7d5e2d9",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 520004618,
+        "length": 91828,
+        "method": 0
+      },
+      "labels": {
+        "A": [
+          7747,
+          -6601
+        ],
+        "B": [
+          -1561,
+          -6676
+        ]
+      },
+      "legacyScatter": false
     },
     "fracture": {
+      "id": "B529448B-4D60-346E-E89E-00A4C527A405",
+      "slug": "fracture",
+      "displayName": "Fracture",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Canyon/Canyon",
       "transform": [
         7.79999973019585e-05,
         0.5569519996643066,
@@ -52,9 +151,56 @@
           8126,
           3374
         ]
-      }
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/fracture.png",
+        "sha256": "e168e282d0db6ff9246f16f5447cfa4b7921a6ffa7ca7cc8aae337943de71307",
+        "size": [
+          2048,
+          2048
+        ],
+        "offset": 514393842,
+        "length": 67074,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/fracture_listview.png",
+        "sha256": "0ac3a02e60026c47979e6fdc1ec8c786d9ad502fe5cea2d6ee4337ea72581afa",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 514461000,
+        "length": 87556,
+        "method": 0
+      },
+      "labels": {
+        "B": [
+          8128,
+          -5870
+        ],
+        "A": [
+          8345,
+          4085
+        ]
+      },
+      "legacyScatter": false
     },
     "bind": {
+      "id": "2C9D57EC-4431-9C5E-2939-8F9EF6DD5CBA",
+      "slug": "bind",
+      "displayName": "Bind",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Duality/Duality",
       "transform": [
         5.900000178371556e-05,
         0.5769410133361816,
@@ -70,9 +216,56 @@
           11108,
           -4831
         ]
-      }
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/bind.png",
+        "sha256": "dcec4ffb1c8cc7a0f5d22c0fcbc24bd446158d1f3cca069ea9a31f051e3832a0",
+        "size": [
+          2048,
+          2048
+        ],
+        "offset": 286032920,
+        "length": 76882,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/bind_listview.png",
+        "sha256": "58a29b950d1ff1fea1cd593105a6f43f9ca778fce139709774a77e9320351034",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 286109886,
+        "length": 98710,
+        "method": 0
+      },
+      "labels": {
+        "A": [
+          10854,
+          2518
+        ],
+        "B": [
+          11761,
+          -4820
+        ]
+      },
+      "legacyScatter": false
     },
     "breeze": {
+      "id": "2FB9A4FD-47B8-4E7D-A969-74B4046EBD53",
+      "slug": "breeze",
+      "displayName": "Breeze",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Foxtrot/Foxtrot",
       "transform": [
         7.000000186963007e-05,
         0.4651229977607727,
@@ -88,9 +281,56 @@
           4825,
           6325
         ]
-      }
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/breeze.png",
+        "sha256": "49d6ab70d2ae733a423e87919a9c47c84b3e3444b68284b9954542f321d382c7",
+        "size": [
+          1024,
+          1024
+        ],
+        "offset": 288870582,
+        "length": 17796,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/breeze_listview.png",
+        "sha256": "82b22baefd1d8020bca8470de6c6855d891164449a67cca20d389633409335d4",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 288888462,
+        "length": 81386,
+        "method": 0
+      },
+      "labels": {
+        "B": [
+          7819,
+          -4669
+        ],
+        "A": [
+          5487,
+          6081
+        ]
+      },
+      "legacyScatter": false
     },
     "lotus": {
+      "id": "2FE4ED3A-450A-948B-6D6B-E89A78E680A9",
+      "slug": "lotus",
+      "displayName": "Lotus",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Jam/Jam",
       "transform": [
         7.200000254670158e-05,
         0.45478901267051697,
@@ -110,9 +350,60 @@
           6677,
           -4266
         ]
-      }
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/lotus.png",
+        "sha256": "bfee27c55236738e13a601326d797fced5def4f9ffeef89608bdaab380c6ca84",
+        "size": [
+          1024,
+          1024
+        ],
+        "offset": 299903027,
+        "length": 13963,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/lotus_listview.png",
+        "sha256": "6b885dff9b06507a6d8b282146c67e8c3f22a5b84c6a98bbcc4269d40e84bfa2",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 299917074,
+        "length": 86474,
+        "method": 0
+      },
+      "labels": {
+        "A": [
+          8358,
+          5995
+        ],
+        "B": [
+          6775,
+          198
+        ],
+        "C": [
+          6312,
+          -4698
+        ]
+      },
+      "legacyScatter": false
     },
     "sunset": {
+      "id": "92584FBE-486A-B1B2-9FAA-39B0F486B498",
+      "slug": "sunset",
+      "displayName": "Sunset",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Juliett/Juliett",
       "transform": [
         7.79999973019585e-05,
         0.5,
@@ -128,9 +419,56 @@
           1000,
           3200
         ]
-      }
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/sunset.png",
+        "sha256": "fb71750028940095d8016572573a1074cc64f868c110890f8dfc865eba7b270d",
+        "size": [
+          2048,
+          2048
+        ],
+        "offset": 480322958,
+        "length": 25151,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/sunset_listview.png",
+        "sha256": "04d83fd648e40ea79f6a87f17cde7bcd795e520c6a32fd048abd7c761502a5db",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 480348193,
+        "length": 88537,
+        "method": 0
+      },
+      "labels": {
+        "B": [
+          1287,
+          -4731
+        ],
+        "A": [
+          1798,
+          4103
+        ]
+      },
+      "legacyScatter": false
     },
     "pearl": {
+      "id": "FD267378-4D1D-484F-FF52-77821ED10DC2",
+      "slug": "pearl",
+      "displayName": "Pearl",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Pitt/Pitt",
       "transform": [
         7.79999973019585e-05,
         0.4804689884185791,
@@ -146,9 +484,56 @@
           5800,
           -2850
         ]
-      }
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/pearl.png",
+        "sha256": "cdd83478f05d608cf8f9c19a8ff6bb93d98efbfc8fc34fe6ac4df7d588978215",
+        "size": [
+          1024,
+          1024
+        ],
+        "offset": 533063072,
+        "length": 16496,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/pearl_listview.png",
+        "sha256": "69d56d84499c4a08f1c027baaa84b2e40571fd157ea7c0e1d539b59e418a8e58",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 533079652,
+        "length": 85005,
+        "method": 0
+      },
+      "labels": {
+        "A": [
+          7707,
+          4723
+        ],
+        "B": [
+          6612,
+          -3781
+        ]
+      },
+      "legacyScatter": false
     },
     "icebox": {
+      "id": "E2AD5C54-4114-A870-9641-8EA21279579A",
+      "slug": "icebox",
+      "displayName": "Icebox",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Port/Port",
       "transform": [
         7.200000254670158e-05,
         0.4602139890193939,
@@ -164,9 +549,56 @@
           1725,
           2575
         ]
-      }
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/icebox.png",
+        "sha256": "b2b8ddebe6da15d2fbc6cf7c56f74c1fdf408583164773815783a350e075235a",
+        "size": [
+          2048,
+          2048
+        ],
+        "offset": 525924834,
+        "length": 48121,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/icebox_listview.png",
+        "sha256": "241f7e880e491d87a1bd2da5536da95c8b9e2103dcbd26d1cbf78f54953b48db",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 525973039,
+        "length": 96738,
+        "method": 0
+      },
+      "labels": {
+        "A": [
+          -6981,
+          3720
+        ],
+        "B": [
+          1230,
+          2132
+        ]
+      },
+      "legacyScatter": false
     },
     "haven": {
+      "id": "2BEE0DC9-4FFE-519B-1CBD-7FBE763A6047",
+      "slug": "haven",
+      "displayName": "Haven",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Triad/Triad",
       "transform": [
         7.500000356230885e-05,
         1.0934499502182007,
@@ -186,7 +618,248 @@
           -2378,
           -9011
         ]
-      }
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/haven.png",
+        "sha256": "8d053a8ca80ab5bc83df37f49530733571afc2c3904033b2061d1174c46ebc42",
+        "size": [
+          2048,
+          2048
+        ],
+        "offset": 279041461,
+        "length": 23450,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/haven_listview.png",
+        "sha256": "e61f022e94f56fb5c14715cffc7ec53b6f90af0a21ba9f1fb17c87039cb892d5",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 279064995,
+        "length": 105877,
+        "method": 0
+      },
+      "labels": {
+        "A": [
+          6704,
+          -9563
+        ],
+        "B": [
+          1924,
+          -9323
+        ],
+        "C": [
+          -2639,
+          -9817
+        ]
+      },
+      "legacyScatter": false
+    },
+    "abyss": {
+      "id": "224B0A95-48B9-F703-1BD8-67ACA101A61F",
+      "slug": "abyss",
+      "displayName": "Abyss",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Infinity/Infinity",
+      "transform": [
+        8.099999831756577e-05,
+        0.5,
+        -8.099999831756577e-05,
+        0.5
+      ],
+      "sites": {
+        "A": [
+          4300,
+          -200
+        ],
+        "B": [
+          -4425,
+          -1175
+        ]
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/abyss.png",
+        "sha256": "35260773058dd35fd443989fc76a0e56250c8aeecc74cc39fcf7007087b2e603",
+        "size": [
+          1024,
+          1024
+        ],
+        "offset": 276421056,
+        "length": 18683,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/abyss_listview.png",
+        "sha256": "618b22812ebb5b35b4fe1acb564af3cef1681d13e38876e278e566444a8a18a6",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 276439823,
+        "length": 81048,
+        "method": 0
+      },
+      "labels": {
+        "A": [
+          4975,
+          -1051
+        ],
+        "B": [
+          -5147,
+          -1543
+        ]
+      },
+      "legacyScatter": true
+    },
+    "summit": {
+      "id": "756DA597-416B-C0F2-F47B-AFBDF28670BC",
+      "slug": "summit",
+      "displayName": "Summit",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Plummet/Plummet",
+      "transform": [
+        7.500000356230885e-05,
+        0.04740099981427193,
+        -7.500000356230885e-05,
+        0.9788910150527954
+      ],
+      "sites": {
+        "A": [
+          7675,
+          11600
+        ],
+        "B": [
+          8550,
+          1375
+        ]
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/summit.png",
+        "sha256": "c397a6c818ee3019390a0e1405b21d51964668601408e7f3a77f2e943b4fdb1d",
+        "size": [
+          2048,
+          2048
+        ],
+        "offset": 467548479,
+        "length": 35684,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/summit_listview.png",
+        "sha256": "e79f432dedd911bd1031a3c2d02886078a1a60b48da86a1bdfcd61f610df5646",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 467584247,
+        "length": 78059,
+        "method": 0
+      },
+      "labels": {
+        "A": [
+          7176,
+          11619
+        ],
+        "B": [
+          9032,
+          1129
+        ]
+      },
+      "legacyScatter": true
+    },
+    "corrode": {
+      "id": "1C18AB1F-420D-0D8B-71D0-77AD3C439115",
+      "slug": "corrode",
+      "displayName": "Corrode",
+      "gridAliases": [],
+      "assetPath": "/Game/Maps/Rook/Rook",
+      "transform": [
+        7.000000186963007e-05,
+        0.5261579751968384,
+        -7.000000186963007e-05,
+        0.5
+      ],
+      "sites": {
+        "A": [
+          3458,
+          -1825
+        ],
+        "B": [
+          -2717,
+          -1175
+        ]
+      },
+      "versions": [
+        "13.05.00.5350494"
+      ],
+      "calibrationStatus": "reference",
+      "orientation": "+Y right, +X up",
+      "bounds": null,
+      "source": "Riot Public Content Catalog 13.05",
+      "license": "Riot developer terms",
+      "lastVerified": "2027-01-01",
+      "minimap": {
+        "url": "/catalog/corrode.png",
+        "sha256": "ab84f3187bc969e8a12b6183133febb7207b2b9d3807951dad25bd672e01c63c",
+        "size": [
+          2048,
+          2048
+        ],
+        "offset": 98436828,
+        "length": 30966,
+        "method": 8
+      },
+      "thumbnail": {
+        "url": "/catalog/corrode_listview.png",
+        "sha256": "ea525dc7526ad5241480109e7b933b6e420af4dedb4966e6e167a3330f21254e",
+        "size": [
+          456,
+          100
+        ],
+        "offset": 98467878,
+        "length": 99549,
+        "method": 0
+      },
+      "labels": {
+        "A": [
+          4371,
+          -1835
+        ],
+        "B": [
+          -3801,
+          -1789
+        ]
+      },
+      "legacyScatter": true
     }
   },
   "agents": [

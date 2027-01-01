@@ -14,9 +14,10 @@ from pipeline import DEST, intact, read
 from source_check import stream
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps/api"))
-from app.analytics import references
 from app.grid import Row, index
 from app.ingestion import SCHEMA, audits, catalog, summary
+from app.maps import inside, references
+from app.maps import project as project_world
 
 
 def require(condition: bool, name: str) -> None:
@@ -64,9 +65,11 @@ def inspect_data() -> Row:
     raw = summary(rows)
     skipped: Counter[str] = Counter()
     masks = {
-        m: (HOME / "temp" / (m + ".alpha")).read_bytes()
+        m: (
+            HOME / "temp" / (references()[m]["minimap"]["sha256"] + ".alpha")
+        ).read_bytes()
         for m in references()
-        if (HOME / "temp" / (m + ".alpha")).exists()
+        if (HOME / "temp" / (references()[m]["minimap"]["sha256"] + ".alpha")).exists()
     }
     spatial: Counter[str] = Counter()
 
@@ -79,9 +82,10 @@ def inspect_data() -> Row:
             return "fallback"
         a, b, c, d = spec["transform"]
         require(a > 0 and c < 0 and abs(a + c) < 1e-7, "Radar orientation")
-        u, v = a * y + b, c * x + d
-        if not (0 <= u <= 1 and 0 <= v <= 1):
+        pair = project_world(area, x, y)
+        if pair is None or not inside(pair):
             return "outside"
+        u, v = pair
         if area in masks:
             opacity = masks[area][
                 min(1023, int(v * 1024)) * 1024 + min(1023, int(u * 1024))

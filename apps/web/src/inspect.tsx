@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Board } from "./board";
-import { calibration } from "./coords";
+import { calibration, compatible, inFrame } from "./coords";
 import {
   type Point,
   type Game,
@@ -37,7 +37,9 @@ export function Difference({
   n: number;
   m: number;
 }) {
-  const { project, art } = calibration(game);
+  const { project, url, status } = calibration(game);
+  const [failed, fail] = useState("");
+  const art = url && failed !== url;
   const bins = new Map<number, number>();
   for (const [set, divisor] of [
     [left, -n],
@@ -46,7 +48,7 @@ export function Difference({
     for (const p of set) {
       if (!divisor || p.x == null || p.y == null || p.kind !== cast) continue;
       const [x, y] = project(p.x, p.y);
-      if (x < 0 || x >= 1 || y < 0 || y >= 1) continue;
+      if (!inFrame([x, y])) continue;
       const k = Math.floor(x * 24) + 24 * Math.floor(y * 24);
       bins.set(k, (bins.get(k) || 0) + 1 / divisor);
     }
@@ -64,7 +66,8 @@ export function Difference({
           <image
             width="240"
             height="240"
-            href={"/catalog/" + game.map + ".png"}
+            href={url}
+            onError={() => fail(url)}
             opacity=".52"
           />
         )}
@@ -86,7 +89,8 @@ export function Difference({
         Cast change per round ·{" "}
         <span className="blue">Blue more in second</span> ·{" "}
         <span className="rose">Rose more in first</span> · peak{" "}
-        {peak.toFixed(2)} · {art ? "reference art" : "coordinate grid"}
+        {peak.toFixed(2)} ·{" "}
+        {art ? status : url ? "Artwork failed · coordinate grid" : status}
       </figcaption>
     </figure>
   );
@@ -115,7 +119,7 @@ export function InspectRounds({
     notes = useData<Record<string, S["Note"]>>("/notes", rev);
   const left = a.data,
     right = b.data;
-  const same = left?.game.map === right?.game.map;
+  const same = left && right && compatible(left.game, right.game);
   const start = Math.floor(
     Math.min(0, left?.events[0]?.sec ?? 0, right?.events[0]?.sec ?? 0),
   );
@@ -270,6 +274,11 @@ export function InspectRounds({
                   <option key={i}>{i}</option>
                 ))}
               </select>
+              {right && !same && (
+                <small>
+                  Different or unsupported coordinate frames · side by side only
+                </small>
+              )}
               {right && same && (
                 <select
                   aria-label="Comparison mode"
