@@ -1,3 +1,5 @@
+import { Agent, Skill } from "./agent-ui";
+import { agentName, skillName } from "./agents";
 import { useState, useEffect } from "react";
 import { Board } from "./board";
 import { calibration, compatible, inFrame } from "./coords";
@@ -241,7 +243,20 @@ export function InspectRounds({
           </div>
           <p>
             {ev.sec.toFixed(3)} s ·{" "}
-            {left.players.find((p) => p.pid === ev.actor)?.agent} ·{" "}
+            {left.players
+              .filter((p) => p.pid === ev.actor)
+              .map((p) => (
+                <span key={p.pid}>
+                  <Agent name={p.agent} /> {agentName(p.agent)}{" "}
+                  {ev.kind === cast && (
+                    <>
+                      <Skill target={ev.target} owner={p.agent} />{" "}
+                      {skillName(ev.target, p.agent)}
+                    </>
+                  )}
+                </span>
+              ))}{" "}
+            ·{" "}
             {ev.kind === cast
               ? ev.quality === "ok"
                 ? "Interpolated caster origin"
@@ -271,7 +286,9 @@ export function InspectRounds({
               >
                 <option value="">All agents</option>
                 {distinct(people.map((p) => p.agent)).map((i) => (
-                  <option key={i}>{i}</option>
+                  <option key={i} value={i}>
+                    {agentName(i)}
+                  </option>
                 ))}
               </select>
               {right && !same && (

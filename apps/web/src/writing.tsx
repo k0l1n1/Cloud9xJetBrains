@@ -1,3 +1,5 @@
+import { agentName, skillName } from "./agents";
+import { Agent, Skill, printReady } from "./agent-ui";
 import { useState } from "react";
 import { FileText, Sparkles, Send, Printer, Save, Trash2 } from "lucide-react";
 import { request, Workspace, S, useData } from "./lib";
@@ -63,7 +65,10 @@ export function Reports({ w }: { w: Workspace }) {
           <FileText size={18} />
           <h2>{doc ? "Saved report" : "New scouting report"}</h2>
           {doc && (
-            <button className="link push" onClick={() => window.print()}>
+            <button
+              className="link push"
+              onClick={() => void printReady(".report")}
+            >
               <Printer size={16} />
               Print / Save PDF
             </button>
@@ -80,6 +85,12 @@ export function Reports({ w }: { w: Workspace }) {
               onChange={(e) => rename(e.target.value)}
             />
           )}
+          {(doc?.filters ?? w.f).agent && (
+            <Agent eager name={(doc?.filters ?? w.f).agent!} />
+          )}
+          {(doc?.filters ?? w.f).ability && (
+            <Skill eager target={(doc?.filters ?? w.f).ability!} />
+          )}
           <small className="reportParams">
             {Object.entries(doc?.filters || w.f)
               .filter(([, v]) => v != null)
@@ -91,17 +102,21 @@ export function Reports({ w }: { w: Workspace }) {
                       ? "trade window"
                       : k) +
                   " " +
-                  (k === "player"
-                    ? w.names[String(v)] || v
-                    : k === "team" || k === "opponent"
-                      ? w.c.games.find((g) => g.teams[String(v)])?.teams[
-                          String(v)
-                        ] || v
-                      : k === "radius"
-                        ? Number(v) / 100 + " m"
-                        : k === "trade"
-                          ? v + "s"
-                          : v),
+                  (k === "agent"
+                    ? agentName(String(v))
+                    : k === "ability"
+                      ? skillName(String(v))
+                      : k === "player"
+                        ? w.names[String(v)] || v
+                        : k === "team" || k === "opponent"
+                          ? w.c.games.find((g) => g.teams[String(v)])?.teams[
+                              String(v)
+                            ] || v
+                          : k === "radius"
+                            ? Number(v) / 100 + " m"
+                            : k === "trade"
+                              ? v + "s"
+                              : v),
               )
               .join(" · ")}
           </small>

@@ -11,6 +11,7 @@ import httpx
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ValidationError
 
+from app.agents import display, identity
 from app.analytics import analyze, library, replay, revision
 from app.config import STATE
 from app.models import Answer, Ask, Draft, Filters, Game, Note, Report
@@ -77,13 +78,15 @@ def scope(games: list[Game], f: Filters, rounds: int) -> str:
         for p in g.roster
         if p.team == f.team
         and (not f.player or f.player == p.pid)
-        and (not f.agent or f.agent == p.agent)
+        and (not f.agent or identity(f.agent) == identity(p.agent))
         and p.agent
     }
     who = ", ".join(sorted(players)) if f.player else games[0].teams[f.team]
     parts = [
         who,
-        ", ".join(sorted(agents)) if f.player or f.agent else "All agents",
+        ", ".join(sorted(display(a) for a in agents))
+        if f.player or f.agent
+        else "All agents",
         ", ".join(sorted({g.tournament for g in games})),
         f"{games[-1].date} to {games[0].date}",
         ", ".join(sorted({g.map.title() for g in games})),
@@ -243,7 +246,13 @@ def ask(data: Ask) -> Answer:
     names = {p.pid: p.name for g in games for p in g.roster if p.team == f.team}
     f.map = next((g.map for g in games if mentioned(g.map)), f.map)
     f.agent = next(
-        (p.agent for g in games for p in g.roster if mentioned(p.agent)), f.agent
+        (
+            p.agent
+            for g in games
+            for p in g.roster
+            if mentioned(p.agent) or mentioned(identity(p.agent))
+        ),
+        f.agent,
     )
     if "defen" in q:
         f.side = "defender"

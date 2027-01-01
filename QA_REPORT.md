@@ -1,5 +1,9 @@
 # STRATOS quality audit
 
+## STRATOS 3.2 agents
+
+See [agent tests](AGENT_TEST_REPORT.md) for version 3.2. Historical checks below retain their original version scope.
+
 ## STRATOS 3.1 map update
 
 See [map regression results](MAP_TEST_REPORT.md) and [calibration methods](MAP_CALIBRATION_REPORT.md) for the 3.1 release. Older test counts and missing-plan observations below describe earlier builds.

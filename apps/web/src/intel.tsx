@@ -1,3 +1,4 @@
+import { Agent } from "./agent-ui";
 import { useState } from "react";
 import {
   Workspace,
@@ -82,6 +83,17 @@ export function Weapons({ w }: { w: Workspace }) {
                   )
                 }
               >
+                {distinct(
+                  w.games
+                    .filter((g) => rounds.some((r) => r.gid === g.gid))
+                    .flatMap((g) =>
+                      g.roster
+                        .filter((p) => p.pid === id && p.team === f.team)
+                        .map((p) => p.agent),
+                    ),
+                ).map((n) => (
+                  <Agent key={n} name={n} />
+                ))}
                 <b>{w.names[id]}</b>
                 <span className="push">
                   {rounds.filter((r) => r.side === "attacker").length} ATK ·{" "}

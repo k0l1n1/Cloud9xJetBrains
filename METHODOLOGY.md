@@ -1,5 +1,9 @@
 # Coaching methodology
 
+## STRATOS 3.2 agents
+
+See [agent denominators](AGENT_ANALYTICS_VALIDATION.md) and [ability mappings](ABILITY_MAPPING_REPORT.md). The displayed lineup uses the latest matching roster for player labels. Selections can span different opponents and patches.
+
 ## Problem
 A coach needs a small set of rounds worth watching before a match. Choose the subject in Team and optionally restrict its opponent, dates, tournament, map, patch, agent, player and side. Click a rate to inspect its positive observations. In patterns, review the source rounds, sample size and late-date recurrence before recommending a counter.
 

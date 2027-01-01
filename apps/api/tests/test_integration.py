@@ -75,3 +75,28 @@ def test_map_health(client):
     assert 0 <= row["origins"] <= row["casts"]
     assert row["located"] == row["origins"] + row["positions"] + row["kills"]
     assert 0 <= row["outside"] <= row["located"]
+
+
+def test_agent_health_and_canonical_filters(client):
+    analytics.agent_health.cache_clear()
+    rows = client.get("/api/v1/data/agents").json()
+    cypher = next(r for r in rows if r["agent"] == "cypher")
+    assert cypher["games"] == 1 and cypher["appearances"] == 2 and cypher["rounds"] == 4
+    assert len(cypher["abilities"]) == 1
+    trap = cypher["abilities"][0]
+    assert trap["target"] == "trapwire" and trap["mapped"]
+    assert trap["casts"] == 8 and trap["origins"] == 8
+    assert next(r for r in rows if r["agent"] == "jett")["abilities"] == []
+    a = client.get(
+        "/api/v1/dashboard/overview", params={"team": "11", "agent": "Cypher"}
+    ).json()
+    assert a["cast_count"] == 4 and len(a["rounds"]) == 4
+    absent = client.get(
+        "/api/v1/dashboard/overview", params={"team": "11", "agent": "unseen"}
+    ).json()
+    assert absent["rounds"] == [] and absent["cast_count"] == 0
+    # Even an empty agent selection retains the team's eligible game for picks.
+    assert absent["agent_metrics"] == a["agent_metrics"]
+    cypher_pick = next(m for m in a["agent_metrics"] if m["label"] == "Cypher")
+    assert cypher_pick["hits"] == cypher_pick["total"] == 1
+    analytics.agent_health.cache_clear()

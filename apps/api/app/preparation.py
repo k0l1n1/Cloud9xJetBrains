@@ -15,6 +15,7 @@ import numpy as np
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
+from app.agents import identity
 from app.analytics import CAST, KILL, anchor, library, phase, query, revision
 from app.config import STATE
 from app.grid import Row
@@ -125,7 +126,7 @@ def choose(
             or any(
                 p.team == team
                 and (not s.player or p.pid == s.player)
-                and (not s.agent or p.agent == s.agent)
+                and (not s.agent or identity(p.agent) == identity(s.agent))
                 for p in g.roster
             )
         )
@@ -204,7 +205,8 @@ def sample(
         if s.side and p["side"] != s.side:
             continue
         if team == s.opponent and (
-            (s.player and p["pid"] != s.player) or (s.agent and p["agent"] != s.agent)
+            (s.player and p["pid"] != s.player)
+            or (s.agent and identity(p["agent"]) != identity(s.agent))
         ):
             continue
         roster[p["rid"]][p["pid"]] = p

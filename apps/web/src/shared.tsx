@@ -1,9 +1,10 @@
+export { Agent } from "./agent-ui";
 import { ChevronDown, ChevronRight, X, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { useRef, useEffect, useState } from "react";
 import { title, percent, S, Workspace, Game, opponent } from "./lib";
 import { reference } from "./coords";
-import catalog from "./catalog.json";
+
 export function Select({
   name,
   value,
@@ -142,14 +143,6 @@ export function Empty({ children }: { children: ReactNode }) {
     <div className="empty" role="status">
       {children}
     </div>
-  );
-}
-export function Agent({ name }: { name: string }) {
-  const key = name.replace(/[^a-z]/gi, "").toLowerCase();
-  return catalog.agents.includes(key) ? (
-    <img className="agent" alt={name} src={"/catalog/" + key + ".png"} />
-  ) : (
-    <span className="initial">{title(key).slice(0, 2)}</span>
   );
 }
 export function Thumb({ name }: { name: string }) {

@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException, Query, WebSocket, WebSocketDisconnect
 
-from app.analytics import analyze, library, map_health, replay, revision
+from app.analytics import agent_health, analyze, library, map_health, replay, revision
 from app.grid import Row
 from app.models import Analysis, Catalog, Coverage, Filters, Game, Replay
 
@@ -20,6 +20,11 @@ def catalog() -> Catalog:
 @router.get("/data/coverage")
 def status() -> Coverage:
     return catalog().coverage
+
+
+@router.get("/data/agents")
+def agents() -> list[Row]:
+    return agent_health(revision())
 
 
 @router.get("/data/maps")

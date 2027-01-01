@@ -8,6 +8,7 @@ from statistics import median
 
 import duckdb
 
+from app.agents import ability, display, identity
 from app.config import STATE
 from app.grid import Row
 from app.ingestion import audits, summary
@@ -311,7 +312,7 @@ def patterns(
                 else:
                     check = f"{len(ids & early)}/{len(early)} earlier, {len(ids & later)}/{len(later)} on {cutoff}."
             label = (
-                f"{area.title()} · {side.title()} · {name} ({agent.title()}) · {skill.replace('-', ' ')}"
+                f"{area.title()} · {side.title()} · {name} ({display(agent)}) · {skill.replace('-', ' ')}"
                 + (
                     " · " + anchor(area, x, y)
                     if x is not None and y is not None
@@ -386,7 +387,7 @@ def compute(version: int, params: str) -> Analysis:
         if (
             p["team"] == f.team
             and (not f.player or p["pid"] == f.player)
-            and (not f.agent or f.agent == p["agent"])
+            and (not f.agent or identity(f.agent) == identity(p["agent"]))
         ):
             roster[p["rid"]].append(p)
     # Resolve the ability's agent from the observed catalogue outside the time filter.
@@ -522,19 +523,34 @@ def compute(version: int, params: str) -> Analysis:
         "Won series / represented complete series with one winner and no game exclusions",
     )
     picks: dict[str, set[str]] = defaultdict(set)
-    for gid in unique:
+    # An agent filter must not condition its own pick denominator.
+    pick_games = unique
+    if f.agent or f.ability:
+        eligible = {
+            p["rid"]
+            for p in players
+            if p["team"] == f.team
+            and (not f.side or p["side"] == f.side)
+            and (not f.player or p["pid"] == f.player)
+        }
+        pick_games = {
+            r["gid"]: r["rid"]
+            for r in rs
+            if r["rid"] in eligible and (not f.number or r["n"] == f.number)
+        }
+    for gid in pick_games:
         for player in games[gid].roster:
             if (
                 player.team == f.team
                 and (not f.player or player.pid == f.player)
                 and player.agent
             ):
-                picks[player.agent].add(gid)
+                picks[identity(player.agent)].add(gid)
     agent_metrics = [
         metric(
-            agent.title(),
-            ((rid, gid in picks[agent]) for gid, rid in unique.items()),
-            "Maps picking this agent / maps represented by the selected team or player",
+            display(agent),
+            ((rid, gid in picks[agent]) for gid, rid in pick_games.items()),
+            "Maps picking this agent / eligible team or player maps before agent and ability filters",
         )
         for agent in sorted(picks, key=lambda k: (-len(picks[k]), k))
     ]
@@ -728,3 +744,64 @@ def map_health(version: int) -> list[Row]:
   """,
             [],
         )
+
+
+@lru_cache(maxsize=1)
+def agent_health(version: int) -> list[Row]:
+    games = library(version).games
+    if not games:
+        return []
+    with duckdb.connect(
+        config={
+            "threads": 2,
+            "memory_limit": "512MB",
+            "temp_directory": tempfile.gettempdir(),
+        }
+    ) as db:
+        db.execute("create table eligible(gid varchar primary key)")
+        db.executemany("insert into eligible values (?)", [(g.gid,) for g in games])
+        for table in ("rounds", "roster", "events"):
+            db.read_parquet(
+                [
+                    str(STATE / sid / f"{table}.parquet")
+                    for sid in sorted({g.sid for g in games})
+                ]
+            ).create_view(table)
+        results = rows(
+            db,
+            """
+        with players as (select agent,gid,rid,pid,team from eligible join rounds using(gid) join roster using(rid)),
+        appearances as (select agent,count(distinct gid) games,count(distinct (gid,team,pid)) appearances,
+        count(distinct rid) rounds from players group by agent),
+        casts as (select agent,target,count(*) casts,count(*) filter(where isfinite(x) and isfinite(y)) origins,
+        list(distinct slot order by slot) filter(where slot is not null) slots
+        from players p join events e on e.rid=p.rid and e.actor=p.pid and e.team=p.team
+        where kind='player-used-ability' group by agent,target)
+        select * from appearances left join casts using(agent) order by agent,target
+        """,
+            [],
+        )
+    out: dict[str, Row] = {}
+    for r in results:
+        a = r["agent"]
+        item = out.setdefault(
+            a,
+            dict(
+                agent=a,
+                games=r["games"],
+                appearances=r["appearances"],
+                rounds=r["rounds"],
+                abilities=[],
+            ),
+        )
+        if r["target"] is not None:
+            item["abilities"].append(
+                dict(
+                    target=r["target"],
+                    casts=r["casts"],
+                    origins=r["origins"],
+                    slots=r["slots"] or [],
+                    mapped=ability(a, r["target"]) is not None,
+                )
+            )
+    return list(out.values())

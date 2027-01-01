@@ -116,7 +116,20 @@ test("coach workflow, whiteboard, contextual evidence and briefing", async ({
   });
   await btn("Full PDF").click();
   await page.waitForFunction(() => document.body.dataset.ready === "true");
-  await expect(page.locator(".paper img")).toHaveCount(1);
+  await expect(
+    page.locator(".paper img[alt='Map and visible coaching annotations']"),
+  ).toHaveCount(1);
+  await expect(page.locator(".paper img.agentIcon").first()).toBeAttached();
+  expect(
+    await page
+      .locator(".paper img")
+      .evaluateAll((images) =>
+        images.every(
+          (i) =>
+            i instanceof HTMLImageElement && i.complete && i.naturalWidth > 0,
+        ),
+      ),
+  ).toBe(true);
   await page.pdf({ path: info.outputPath("annotated.pdf"), format: "A4" });
   expect(issues).toEqual([]);
 });

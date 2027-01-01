@@ -1,3 +1,5 @@
+import { Skill, Compositions } from "./agent-ui";
+import { skillName, options, agentName } from "./agents";
 import { History, Recent } from "./history";
 import { useId, useState } from "react";
 import {
@@ -270,7 +272,10 @@ export function Bars({
     <div className="bars">
       {Object.entries(counts).map(([label, n], i) => (
         <div key={label}>
-          <span>{title(label)}</span>
+          <span>
+            <Skill target={label} />{" "}
+            {skillName(label) === label ? title(label) : skillName(label)}
+          </span>
           <div className="bar">
             <i style={{ width: (100 * n) / max + "%", background: color(i) }} />
           </div>
@@ -311,7 +316,19 @@ export function Roster({ w }: { w: Workspace }) {
             <b>{w.names[id]}</b>
             <span className="push">{agents.length} maps</span>
             {distinct(agents).map((a) => (
-              <Agent key={a} name={a} />
+              <span
+                key={a}
+                title={
+                  agentName(a) +
+                  " · " +
+                  agents.filter((n) => n === a).length +
+                  "/" +
+                  agents.length +
+                  " maps"
+                }
+              >
+                <Agent name={a} />
+              </span>
             ))}
             <ChevronRight size={14} />
           </button>
@@ -330,6 +347,7 @@ export function Overview({ w }: { w: Workspace }) {
     <>
       <Metrics w={w} />
       <History w={w} />
+      <Compositions w={w} />
       <div className="grid">
         <Insights w={w} limit={3} />
         <Recent w={w} />
@@ -418,7 +436,7 @@ export function Utility({
           name="Ability"
           empty="All abilities"
           value={f.ability}
-          options={abilityOptions(a.abilities)}
+          options={options(abilityOptions(a.abilities), (v) => skillName(v))}
           change={(v) => w.update({ ability: v || null })}
         />
         <Select
@@ -475,7 +493,13 @@ export function Utility({
                 >
                   <Agent name={gAgent(w, p.actor, p.rid)} />
                   <div>
-                    <b>{title(p.target)}</b>
+                    <b>
+                      <Skill
+                        target={p.target}
+                        owner={gAgent(w, p.actor, p.rid)}
+                      />{" "}
+                      {skillName(p.target, gAgent(w, p.actor, p.rid))}
+                    </b>
                     <small>
                       {w.names[p.actor]} ·{" "}
                       {p.quality === "ok" ? "Mapped" : p.quality}

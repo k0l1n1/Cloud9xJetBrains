@@ -1,0 +1,2214 @@
+{
+  "roles/controller.png": {
+    "member": "CharacterRoles/4EE40330-ECDD-4F2F-98A8-EB1243428373.png",
+    "version": "13.11",
+    "offset": 992590979,
+    "length": 3930,
+    "method": 0,
+    "sourceHash": "e1844f5bfd723f6ddd4c85485ba48e2f4c643fe48004377902f032578917bb27",
+    "sha256": "f3798175f8b2ccc3d32a0f66701ef8469b5dcde853b60c5478c37506b8d976d5",
+    "size": [
+      48,
+      48
+    ],
+    "limit": 48
+  },
+  "roles/sentinel.png": {
+    "member": "CharacterRoles/5FC02F99-4091-4486-A531-98459A3E95E9.png",
+    "version": "13.11",
+    "offset": 992594994,
+    "length": 3806,
+    "method": 8,
+    "sourceHash": "198ead045a583d9316bc5cafee95a4b9643229afcf6ea993f80689ac2a40f757",
+    "sha256": "f4cdcbb9aa95f315ffa7b422429f3b1448d10a33d6dd4e35837c2cc90e27c454",
+    "size": [
+      48,
+      48
+    ],
+    "limit": 48
+  },
+  "roles/initiator.png": {
+    "member": "CharacterRoles/1B47567F-8F7B-444B-AAE3-B0C634622D10.png",
+    "version": "13.11",
+    "offset": 992586831,
+    "length": 4063,
+    "method": 0,
+    "sourceHash": "49f9e8f64b1eb520903dd8989151a85935f83ac1398ea66c70ef0e8fcc390400",
+    "sha256": "c18b467c5a20fe4f0d81d5eef1c8c056180db9abebec11e5eb1e6993eece79ef",
+    "size": [
+      48,
+      48
+    ],
+    "limit": 48
+  },
+  "roles/duelist.png": {
+    "member": "CharacterRoles/DBE8757E-9E92-4ED4-B39F-9DFC589691D4.png",
+    "version": "13.11",
+    "offset": 992598885,
+    "length": 2411,
+    "method": 0,
+    "sourceHash": "8419f2f97fa26a21ab9e43d8391e8beaa79bb4853a5535127e8e84381a561cbe",
+    "sha256": "6bfbe692a2b6d9d78068a67705a27c6e9116e71d152c425676cd9f9f76d76786",
+    "size": [
+      48,
+      48
+    ],
+    "limit": 48
+  },
+  "abilities/gekko-ability1.png": {
+    "member": "Abilities/E370FA57-4757-3604-3648-499E1F642D3F_Ability1.png",
+    "version": "13.11",
+    "offset": 5041472,
+    "length": 61136,
+    "method": 8,
+    "sourceHash": "d5ab137ac997108a0adfb64e57f4e499168f87b25a9d5d3bd3f37f378af2cb14",
+    "sha256": "0fb00370227b408f254f2f2a1a998483b7523f410b80741443d7be1d4a9bc6a4",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/gekko-ability2.png": {
+    "member": "Abilities/E370FA57-4757-3604-3648-499E1F642D3F_Ability2.png",
+    "version": "13.11",
+    "offset": 5102697,
+    "length": 62711,
+    "method": 8,
+    "sourceHash": "50f119e69562597330a6fc33ce36458b60b0ad6b15bf1ab051a793dea6dbcc69",
+    "sha256": "f9c006c5c600dc898a3b78ceef4d4832d5c59713f72ae822a2508304fd9be685",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/gekko-grenade.png": {
+    "member": "Abilities/E370FA57-4757-3604-3648-499E1F642D3F_Grenade.png",
+    "version": "13.11",
+    "offset": 5165496,
+    "length": 50012,
+    "method": 8,
+    "sourceHash": "159cc96e19ac6136852325747014e63ed7a9c3b2ab9b2bad1194961eb7dc9663",
+    "sha256": "a852bcde47ab2d3f6875e2bb2997afd75da7cd92c824df2ee80c5f4887ddb64b",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/gekko-ultimate.png": {
+    "member": "Abilities/E370FA57-4757-3604-3648-499E1F642D3F_Ultimate.png",
+    "version": "13.11",
+    "offset": 5215597,
+    "length": 57946,
+    "method": 8,
+    "sourceHash": "a96a972ede13ed226dd241a2d6c32f772989b11c6f2ef4619cd03331c6f78710",
+    "sha256": "e0db429e252d4128e2aff492f5d9bb20d729de8e39a214d61bbe36fb474d8012",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "gekko.png": {
+    "member": "Characters/E370FA57-4757-3604-3648-499E1F642D3F_small.png",
+    "version": "13.11",
+    "offset": 1078286533,
+    "length": 1241669,
+    "method": 0,
+    "sourceHash": "b837bc419d00271a1ed2dad1da9ee4312b9096c701c6d1e17010a9550b846c81",
+    "sha256": "d7a02e6e3a83c34ade9c0ecf99357bf7a0bab519777f34968e166153a769ece4",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/fade-ability1.png": {
+    "member": "Abilities/DADE69B4-4F5A-8528-247B-219E5A1FACD6_Ability1.png",
+    "version": "13.11",
+    "offset": 4355109,
+    "length": 48129,
+    "method": 8,
+    "sourceHash": "54264c49ad561ec14fa3ca7fefe1c005830624d90d211699ad0ad60e60d363a0",
+    "sha256": "30bb34e4274ed75b04ec336d8da85a2a753527f8c0246d98ad45568735a1935c",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/fade-ability2.png": {
+    "member": "Abilities/DADE69B4-4F5A-8528-247B-219E5A1FACD6_Ability2.png",
+    "version": "13.11",
+    "offset": 4403327,
+    "length": 48531,
+    "method": 8,
+    "sourceHash": "f559be902ba8422f3afd176b8bcd5fad04bb03733a6b3d90977006100a1e37db",
+    "sha256": "4f198db425e06de0c210bd30616b4daf8716b3a4c58f5e1103a85a6e649937ad",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/fade-grenade.png": {
+    "member": "Abilities/DADE69B4-4F5A-8528-247B-219E5A1FACD6_Grenade.png",
+    "version": "13.11",
+    "offset": 4451946,
+    "length": 42109,
+    "method": 8,
+    "sourceHash": "d3577a86e9b3cdf2d8782d157864c288d1d2fe099773ddd13da35c52fad2c426",
+    "sha256": "4080c8cf5f1a786424592807c6d1a7f036eedb92604de3e3af0546817b58619f",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/fade-ultimate.png": {
+    "member": "Abilities/DADE69B4-4F5A-8528-247B-219E5A1FACD6_Ultimate.png",
+    "version": "13.11",
+    "offset": 4494144,
+    "length": 58599,
+    "method": 8,
+    "sourceHash": "d794c44d6a6e7689aba49d12e2e15bba88789beb9569df11514b02cf8cf6ecab",
+    "sha256": "54c7ab418c0730cb9687325499f17b2a474ec1622eb06029eca20e5dbabd3df1",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "fade.png": {
+    "member": "Characters/DADE69B4-4F5A-8528-247B-219E5A1FACD6_small.png",
+    "version": "13.11",
+    "offset": 1068688836,
+    "length": 1406659,
+    "method": 0,
+    "sourceHash": "f13f93f40da6e2581c0e9b550168fc2e934e5ff3fb55160803d630de11a22e4c",
+    "sha256": "41a874814130e244c936fb1a72f675432505bc793c8e6ff057ac7b9cbb12dcc3",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/breach-ability1.png": {
+    "member": "Abilities/5F8D3A7F-467B-97F3-062C-13ACF203C006_Ability1.png",
+    "version": "13.11",
+    "offset": 1497882,
+    "length": 53285,
+    "method": 8,
+    "sourceHash": "75f2d5bcfadb3a924a8123ae2eef60e016ea64e808cc7756ef24f2bbbc3ac373",
+    "sha256": "53ba62531edfc6d7f856f1dc3c85da161ef80743cb475a5519353e22c8d7d489",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/breach-ability2.png": {
+    "member": "Abilities/5F8D3A7F-467B-97F3-062C-13ACF203C006_Ability2.png",
+    "version": "13.11",
+    "offset": 1551256,
+    "length": 62283,
+    "method": 8,
+    "sourceHash": "e9aa4dade0d79e837dc2280c8c7afce25fd9475e23117e7c1457276f0344b0ca",
+    "sha256": "c19395cf7780cca762e82cf8fa79db023633c54452bd93a06ff2bf73946c8231",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/breach-grenade.png": {
+    "member": "Abilities/5F8D3A7F-467B-97F3-062C-13ACF203C006_Grenade.png",
+    "version": "13.11",
+    "offset": 1613627,
+    "length": 56461,
+    "method": 8,
+    "sourceHash": "6516d66490dac6b7115574d654f78ecf6ace8a08ad2d9b6ac545d86cddd70c2f",
+    "sha256": "041cb1355666c5a204729667087de6085e2e0d64cfd84d43fe38a92c848f34a7",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/breach-ultimate.png": {
+    "member": "Abilities/5F8D3A7F-467B-97F3-062C-13ACF203C006_Ultimate.png",
+    "version": "13.11",
+    "offset": 1670177,
+    "length": 60621,
+    "method": 8,
+    "sourceHash": "75b4debc904d31ced3e4dc549072f36b32aefef0240d2468e2b101d2ee7bd783",
+    "sha256": "3a16709248d36327f6487f7b8327c18ff1f5142460b40951f4c93bc2fd7793e2",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "breach.png": {
+    "member": "Characters/5F8D3A7F-467B-97F3-062C-13ACF203C006_small.png",
+    "version": "13.11",
+    "offset": 1019190930,
+    "length": 834666,
+    "method": 0,
+    "sourceHash": "ad635cdcf49556062d0617ec799f39cbc4cd35c60fae65c54c7e013490630499",
+    "sha256": "0d13e6a47801fea5512e091f372e347e1888dbd2224b85e14fcc9730f9c68cf1",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/deadlock-ability1.png": {
+    "member": "Abilities/CC8B64C8-4B25-4FF9-6E7F-37B4DA43D235_Ability1.png",
+    "version": "13.11",
+    "offset": 4141330,
+    "length": 61502,
+    "method": 8,
+    "sourceHash": "1cb32be458d8b29904e86f05dfc5555ce224175c6175516e97ab1b0bf9261338",
+    "sha256": "c86b797b754206c6cf52724d44aa6c731fd1afeebf8542469bf06728056e9ab9",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/deadlock-grenade.png": {
+    "member": "Abilities/CC8B64C8-4B25-4FF9-6E7F-37B4DA43D235_Grenade.png",
+    "version": "13.11",
+    "offset": 4267172,
+    "length": 40015,
+    "method": 8,
+    "sourceHash": "8a40c0edc58d69db8b4ecdad0f769318c22dc4b8e5cf0edd3bd53bc00cc4e21e",
+    "sha256": "9765575325964bc6e21f40a2228fe00179c853ac60e68f66b131445b21ebcfea",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/deadlock-ability2.png": {
+    "member": "Abilities/CC8B64C8-4B25-4FF9-6E7F-37B4DA43D235_Ability2.png",
+    "version": "13.11",
+    "offset": 4202921,
+    "length": 64163,
+    "method": 8,
+    "sourceHash": "07e8dbd392c2d7c9beac820ecce44f1db67aa2603b48664cf1dd33bcc79fe6d5",
+    "sha256": "331a1be0c461b62fa03008de6511ad6cea5daeea169862867f0332cc2ed270a0",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/deadlock-ultimate.png": {
+    "member": "Abilities/CC8B64C8-4B25-4FF9-6E7F-37B4DA43D235_Ultimate.png",
+    "version": "13.11",
+    "offset": 4307276,
+    "length": 47744,
+    "method": 8,
+    "sourceHash": "d1ba21d2b61915a34ffb2c8c34e7de67de870593b94a011aa5ef253eaa9d6a3d",
+    "sha256": "f3581276a26eb56b40e4c7a3e77d4c3101660c4b291f9f466d89bc5f7176c220",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "deadlock.png": {
+    "member": "Characters/CC8B64C8-4B25-4FF9-6E7F-37B4DA43D235_small.png",
+    "version": "13.11",
+    "offset": 1064807734,
+    "length": 1349271,
+    "method": 0,
+    "sourceHash": "1b66a5b1707a7d97aef189b90ec235dd45a0af14d2f1979154728630a319b5a4",
+    "sha256": "dfc603312a0571b37ec3bd755a3aa3ad32a098efb5e6291476069e68f0355d9a",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/tejo-ability2.png": {
+    "member": "Abilities/B444168C-4E35-8076-DB47-EF9BF368F384_Ability2.png",
+    "version": "13.11",
+    "offset": 3832616,
+    "length": 46648,
+    "method": 8,
+    "sourceHash": "dafeda18d461f29829bd5f08eb6751d97f7063ea63fadb9e2e893c11181ed702",
+    "sha256": "717256f017f35fa24fcb3428c7f88d31164f3afc8fab9926ae421fd9cf49651e",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/tejo-ability1.png": {
+    "member": "Abilities/B444168C-4E35-8076-DB47-EF9BF368F384_Ability1.png",
+    "version": "13.11",
+    "offset": 3776910,
+    "length": 55617,
+    "method": 8,
+    "sourceHash": "0eac899881c5e15b6879e10b532b7b3dbc6778e423c1d26177f46ab783bcdbeb",
+    "sha256": "7d6a6de1d87f7e8d51c64ae2093c273360324bd771e0696705686dbf29c673c0",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/tejo-ultimate.png": {
+    "member": "Abilities/B444168C-4E35-8076-DB47-EF9BF368F384_Ultimate.png",
+    "version": "13.11",
+    "offset": 3921993,
+    "length": 63277,
+    "method": 8,
+    "sourceHash": "ca04d923a41929bef19155a08979e4e7aa5e308d1637fd6b584aa55369cf5e66",
+    "sha256": "7a5fbc905f2df820f45f8206ec78aedb750e46dc71c5f7c8a5a2387f78f94662",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/tejo-grenade.png": {
+    "member": "Abilities/B444168C-4E35-8076-DB47-EF9BF368F384_Grenade.png",
+    "version": "13.11",
+    "offset": 3879352,
+    "length": 42552,
+    "method": 8,
+    "sourceHash": "476785a9f726f845076a7de5ea047e2443e806771b334113949c0de7a1b92535",
+    "sha256": "f2232e5aec7f6f8c9f03f33d567ae4330ddfc7919a062a8ba6dc3c8cebe09e3f",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "tejo.png": {
+    "member": "Characters/B444168C-4E35-8076-DB47-EF9BF368F384_small.png",
+    "version": "13.11",
+    "offset": 1059169736,
+    "length": 969358,
+    "method": 0,
+    "sourceHash": "49dd4a69117b75a12129ea97b843dbb877856b851abe404cecdd739756be895e",
+    "sha256": "8a73701f292d903c62e5c0aa7dff8f8caa97786432ec7edb6ced0c380fa6bd8b",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/raze-ability1.png": {
+    "member": "Abilities/F94C3B30-42BE-E959-889C-5AA313DBA261_Ability1.png",
+    "version": "13.11",
+    "offset": 5613339,
+    "length": 20216,
+    "method": 8,
+    "sourceHash": "d2b856fa3a2d89524cc893cd0923b41745e25803cc52f93082adcc1dc41e693c",
+    "sha256": "d3f5e59ee6f955c1587a5eaa390495466a9f024450a8d409762ed8e35076bd9d",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/raze-ability2.png": {
+    "member": "Abilities/F94C3B30-42BE-E959-889C-5AA313DBA261_Ability2.png",
+    "version": "13.11",
+    "offset": 5633644,
+    "length": 42543,
+    "method": 8,
+    "sourceHash": "7be80b7ff358785cab6387e9e80f16d1d8c124104c858ccb6efaed365f5d2d1f",
+    "sha256": "b1e7e3c5f74688a6b732c99da5b8fda75d903e3fb11fc03f625ade9bf12512e4",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/raze-grenade.png": {
+    "member": "Abilities/F94C3B30-42BE-E959-889C-5AA313DBA261_Grenade.png",
+    "version": "13.11",
+    "offset": 5676275,
+    "length": 47555,
+    "method": 8,
+    "sourceHash": "1b56df9c4adbe42a97e243d4cee587adc0b28ff95e7bab1c4162dec13ea9fe96",
+    "sha256": "fa95641f27d447636c72ad1137c2f149ab13cf661564f34abc88bb1342fe580d",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/raze-ultimate.png": {
+    "member": "Abilities/F94C3B30-42BE-E959-889C-5AA313DBA261_Ultimate.png",
+    "version": "13.11",
+    "offset": 5723919,
+    "length": 54483,
+    "method": 8,
+    "sourceHash": "7da19ccc70460e60344674c7ef05c52ed5e97425c46a1949b4657135514659eb",
+    "sha256": "5014cd531b1506c53248c3c781089739fffbea11f1794ff487b2cccfbb6dcaf2",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "raze.png": {
+    "member": "Characters/F94C3B30-42BE-E959-889C-5AA313DBA261_small.png",
+    "version": "13.11",
+    "offset": 1087525344,
+    "length": 1180991,
+    "method": 0,
+    "sourceHash": "26d69743dad725c52956e0a037b5cda1eab2874356d85ea02e793a760dd5688b",
+    "sha256": "2935bf07b052ffebdcfa77cbf008d3645142db083046f811a08426568792ed53",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/chamber-ability2.png": {
+    "member": "Abilities/22697A3D-45BF-8DD7-4FEC-84A9E28C69D7_Ability2.png",
+    "version": "13.11",
+    "offset": 764762,
+    "length": 40720,
+    "method": 8,
+    "sourceHash": "67ca8d4cff0f911574e0554acdd6d5c2cccd50b20b763be5a8ed7f0def3c084f",
+    "sha256": "94e0ab5465321c80f996e9c2a2f18639773a0fc3f352730d607efe35f48b7022",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/chamber-grenade.png": {
+    "member": "Abilities/22697A3D-45BF-8DD7-4FEC-84A9E28C69D7_Grenade.png",
+    "version": "13.11",
+    "offset": 805570,
+    "length": 53377,
+    "method": 8,
+    "sourceHash": "c416d40d7a7d08ee586a2d2640cefa6f72628d13ccc09b23e451696f59488d1e",
+    "sha256": "73758204e96acb2dc4383329b04d4642566174178ca0b0f6633bfffec6a5aa6e",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/chamber-ability1.png": {
+    "member": "Abilities/22697A3D-45BF-8DD7-4FEC-84A9E28C69D7_Ability1.png",
+    "version": "13.11",
+    "offset": 746481,
+    "length": 18192,
+    "method": 8,
+    "sourceHash": "d735449baf22e1294ebfcfdd56e6661230f2d1133f3cc055c7c303392432c449",
+    "sha256": "31c21fdf79a6d7f90a65e612c67d96e1d07026cce0b3882779deebdee1d69f1c",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/chamber-ultimate.png": {
+    "member": "Abilities/22697A3D-45BF-8DD7-4FEC-84A9E28C69D7_Ultimate.png",
+    "version": "13.11",
+    "offset": 859036,
+    "length": 38960,
+    "method": 8,
+    "sourceHash": "996cc88efb1e82753ec39235a99c78774fccd5644378e04682c2ab0470e597e5",
+    "sha256": "dc28a0a8a67e232589729fd22366041c66db3776af0d81b65aee185720803275",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "chamber.png": {
+    "member": "Characters/22697A3D-45BF-8DD7-4FEC-84A9E28C69D7_small.png",
+    "version": "13.11",
+    "offset": 1006100560,
+    "length": 997849,
+    "method": 0,
+    "sourceHash": "3dcc50580a4879af45e1b7dc8377e1540ff858b22917c051d7094565b3e79f1a",
+    "sha256": "e7e1be4cf5e6b720fce68b4c0b9804caaec13f5f30b53aac82c1f9d2d18fcf27",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/kayo-grenade.png": {
+    "member": "Abilities/601DBBE7-43CE-BE57-2A40-4ABD24953621_Grenade.png",
+    "version": "13.11",
+    "offset": 1813349,
+    "length": 83011,
+    "method": 8,
+    "sourceHash": "f583478d91b56b4cad4433553749f5c416515a0aa893e6188361af70db40a6ab",
+    "sha256": "f6b0918116bd85cd414cbad134fd26224d74e9fdfdbbdd8d5f12e7358a7cc531",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/kayo-ability1.png": {
+    "member": "Abilities/601DBBE7-43CE-BE57-2A40-4ABD24953621_Ability1.png",
+    "version": "13.11",
+    "offset": 1730887,
+    "length": 49645,
+    "method": 8,
+    "sourceHash": "c3dd21284468e99aeaa0c54862e1e1d4eacf020ec620ca20f7c8e8e1c62fa481",
+    "sha256": "d5d0d1039397b3a3f62fa2448dbb9effccae806691db1acb24a12587b95d921f",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/kayo-ability2.png": {
+    "member": "Abilities/601DBBE7-43CE-BE57-2A40-4ABD24953621_Ability2.png",
+    "version": "13.11",
+    "offset": 1780621,
+    "length": 32640,
+    "method": 8,
+    "sourceHash": "a1b265effdfa9855fed8c76475b77f601ef89ed3ed32024f530079077e968221",
+    "sha256": "861a56a8a026f36fa670441773f0120ac1a21e96a8ce74fa9af5fee223e8b88e",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/kayo-ultimate.png": {
+    "member": "Abilities/601DBBE7-43CE-BE57-2A40-4ABD24953621_Ultimate.png",
+    "version": "13.11",
+    "offset": 1896449,
+    "length": 47295,
+    "method": 8,
+    "sourceHash": "d692d086cad0b83f3cc02de80bfb88fdeb11a3b055a519d4e5a1198aa6731adf",
+    "sha256": "31331322a10138dcbb5f66f5b0bc3af2261bbb61be90bc7350f5c3934c81366b",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "kayo.png": {
+    "member": "Characters/601DBBE7-43CE-BE57-2A40-4ABD24953621_small.png",
+    "version": "13.11",
+    "offset": 1022687146,
+    "length": 1195365,
+    "method": 8,
+    "sourceHash": "680a2c5679158ebf5eaac73f8d994f1a4c68574c46ee2191a4ac71bd080da0d2",
+    "sha256": "6f197c57015f3f99ba513e3d7f068a4bae54056dd9246324b1d9ac93b58f0d65",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/skye-ability1.png": {
+    "member": "Abilities/6F2A04CA-43E0-BE17-7F36-B3908627744D_Ability1.png",
+    "version": "13.11",
+    "offset": 1943833,
+    "length": 54432,
+    "method": 8,
+    "sourceHash": "00cd4b5ab8ea65bee6bdef55944d280177451d80d24657c7f114563c71ce6a9e",
+    "sha256": "7b39384eafa560a64316369cc100a1b9ddf8fe53617e9de203837b676d3a922c",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/skye-ability2.png": {
+    "member": "Abilities/6F2A04CA-43E0-BE17-7F36-B3908627744D_Ability2.png",
+    "version": "13.11",
+    "offset": 1998354,
+    "length": 33921,
+    "method": 8,
+    "sourceHash": "1b44c827dd1f8b77da520d532276f53503ca5171f7081d2da2494c5b872ccc76",
+    "sha256": "a3fa899ff647d30100bfc46948ae804769346a52111012d42273f0777769b3c3",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/skye-grenade.png": {
+    "member": "Abilities/6F2A04CA-43E0-BE17-7F36-B3908627744D_Grenade.png",
+    "version": "13.11",
+    "offset": 2032363,
+    "length": 51136,
+    "method": 8,
+    "sourceHash": "4830b7b0a86ea6fd227d2c099a1fc84bb44351bdba8e4c4b04d90d26814f6cd6",
+    "sha256": "3daa00c98e2b107d72e21629f94756f95b21573a821a92cc4f39374382449106",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/skye-ultimate.png": {
+    "member": "Abilities/6F2A04CA-43E0-BE17-7F36-B3908627744D_Ultimate.png",
+    "version": "13.11",
+    "offset": 2083588,
+    "length": 68096,
+    "method": 8,
+    "sourceHash": "338c1ef2cb438b8cef3857e1b5d9fc59c2d309e9897d7475ece5fb8456c442cb",
+    "sha256": "d1f0876698d55889ac25e7be78e89542da0b002928838794d45321de690ac19f",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "skye.png": {
+    "member": "Characters/6F2A04CA-43E0-BE17-7F36-B3908627744D_small.png",
+    "version": "13.11",
+    "offset": 1026243423,
+    "length": 1150274,
+    "method": 0,
+    "sourceHash": "78b329ab7a9f6e6d96289945789dd25eae0842534ae8d71ae4dc65048c7a599b",
+    "sha256": "97c6ca4056eb7216e34572ddb5589c5e29708990543bfefa76f0ca7bf38381b2",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/cypher-ability1.png": {
+    "member": "Abilities/117ED9E3-49F3-6512-3CCF-0CADA7E3823B_Ability1.png",
+    "version": "13.11",
+    "offset": 231304,
+    "length": 49089,
+    "method": 8,
+    "sourceHash": "2ec928b9d4f49581e2f19e45ac59638f5abc9d933cc23995a680a6ad29affacb",
+    "sha256": "e1a4022234bfd910e468b850f46214c9716db3dba964965a0d501323ec1e6878",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/cypher-ability2.png": {
+    "member": "Abilities/117ED9E3-49F3-6512-3CCF-0CADA7E3823B_Ability2.png",
+    "version": "13.11",
+    "offset": 280482,
+    "length": 37818,
+    "method": 8,
+    "sourceHash": "7e73af945a1f73c33a7beb72279047cf493378e71e86325a24336427f99d41db",
+    "sha256": "67cfdfde26d098a49e9b808a8137847c87133c4d6cba91e880b5fc7e40de2391",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/cypher-grenade.png": {
+    "member": "Abilities/117ED9E3-49F3-6512-3CCF-0CADA7E3823B_Grenade.png",
+    "version": "13.11",
+    "offset": 318388,
+    "length": 26070,
+    "method": 8,
+    "sourceHash": "f5fe534b8c25513cd00efff9c89fa779aab33d42386b6074cb6f8dc73bdce6d6",
+    "sha256": "d41d4e531f8c0a74f4aa342c14d43b6353b25de2c45c1e9b6bfe5e7c7f8615cb",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/cypher-ultimate.png": {
+    "member": "Abilities/117ED9E3-49F3-6512-3CCF-0CADA7E3823B_Ultimate.png",
+    "version": "13.11",
+    "offset": 344547,
+    "length": 40125,
+    "method": 8,
+    "sourceHash": "b8f113aeaacb2d9249cf4bcb430ad9d2cfd9e1e6366f8bc86690e068298207fc",
+    "sha256": "69289e297e03adcb868dd935d2265e4c5f54eee45fb9ea04ae68cea5692e5f03",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "cypher.png": {
+    "member": "Characters/117ED9E3-49F3-6512-3CCF-0CADA7E3823B_small.png",
+    "version": "13.11",
+    "offset": 997294334,
+    "length": 974346,
+    "method": 0,
+    "sourceHash": "20d22a4fe2b041f17994d4de7f6baaf0c30c9a9574de69b5071b77023837d69e",
+    "sha256": "828aa978a92cb7f6f2f1b54662406a8db949fb60b14dfeb939ddf7d42f87b539",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/sova-ability1.png": {
+    "member": "Abilities/320B2A48-4D9B-A075-30F1-1F93A9B638FA_Ability1.png",
+    "version": "13.11",
+    "offset": 898085,
+    "length": 41527,
+    "method": 8,
+    "sourceHash": "079fca87b3f3ca2c74d8d418738cb0c5abe7599dc646a37329c161175a10d530",
+    "sha256": "cfd4c9980bae303f3d674dd2d97f22e6861e77418c41771c53c51a656ac3a78e",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/sova-ability2.png": {
+    "member": "Abilities/320B2A48-4D9B-A075-30F1-1F93A9B638FA_Ability2.png",
+    "version": "13.11",
+    "offset": 939701,
+    "length": 50425,
+    "method": 8,
+    "sourceHash": "86bcea0da9f20a7648cd8122ebd6925960c3a4de8ea87e90b2a595a6db2f32ea",
+    "sha256": "de80a22c22e45d06445bdec20faf3b20049e76510826554aa2be7b61b4a6bc69",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/sova-grenade.png": {
+    "member": "Abilities/320B2A48-4D9B-A075-30F1-1F93A9B638FA_Grenade.png",
+    "version": "13.11",
+    "offset": 990214,
+    "length": 22240,
+    "method": 8,
+    "sourceHash": "8e79b6e95c1b5169ed8703f901140423bcc043f0598bc199110ae2b9c61f1ea2",
+    "sha256": "b1c014989c8d236c3ca545bfe29e0453c2e37510f90ede264a72ea2fffc8f963",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/sova-ultimate.png": {
+    "member": "Abilities/320B2A48-4D9B-A075-30F1-1F93A9B638FA_Ultimate.png",
+    "version": "13.11",
+    "offset": 1012543,
+    "length": 49511,
+    "method": 8,
+    "sourceHash": "4a0e8953f710f6b7995fb1b3354cc667a4d66cc1cb65f2fa83df73e9802d6613",
+    "sha256": "003163897a67db27afaf075c449ee85eed0cd94c36da2c4a350936d170b81331",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "sova.png": {
+    "member": "Characters/320B2A48-4D9B-A075-30F1-1F93A9B638FA_small.png",
+    "version": "13.11",
+    "offset": 1009484856,
+    "length": 1033516,
+    "method": 0,
+    "sourceHash": "2526606317bb09026ae50377df0fe29049498ba3bc35d33854529520f3bbe801",
+    "sha256": "4f6ad96d377146150b55e709a3d4566778d1630525bb4c9f19b488e2e5eeaa21",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/miks-grenade.png": {
+    "member": "Abilities/7C8A4701-4DE6-9355-B254-E09BC2A34B72_Grenade.png",
+    "version": "13.11",
+    "offset": 2423104,
+    "length": 60245,
+    "method": 8,
+    "sourceHash": "1cc34c40798a03b3f5957f029e22cf5eff8d572f731552acc1ec50f95398321d",
+    "sha256": "bdca2b041567401ba4ba11311e4b109dbf93d6d4407f56a170f794493af54fa6",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/miks-ability2.png": {
+    "member": "Abilities/7C8A4701-4DE6-9355-B254-E09BC2A34B72_Ability2.png",
+    "version": "13.11",
+    "offset": 2368047,
+    "length": 54969,
+    "method": 8,
+    "sourceHash": "ad64f96539b38dbf60d78f36792d064b06e7d1a7619046ffcef36cdf5c0b8eb4",
+    "sha256": "a7aad357217b60881adf565d29c447976af098c20594d6c27593494dd60d6681",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/miks-ability1.png": {
+    "member": "Abilities/7C8A4701-4DE6-9355-B254-E09BC2A34B72_Ability1.png",
+    "version": "13.11",
+    "offset": 2320084,
+    "length": 47874,
+    "method": 8,
+    "sourceHash": "551d12734970a314c9f3850efeff903020612bff767695506587af9d12913908",
+    "sha256": "84f0ff7b128c330a69218233d88a139a182369c71b12105fc1926292a5d1c396",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/miks-ultimate.png": {
+    "member": "Abilities/7C8A4701-4DE6-9355-B254-E09BC2A34B72_Ultimate.png",
+    "version": "13.11",
+    "offset": 2483438,
+    "length": 49246,
+    "method": 8,
+    "sourceHash": "8b4c81f8b341d4b6d54868706621cb826e92df6e19fdf88ffd48c66cfbda2586",
+    "sha256": "a8411b16f898d86b46d64829b19587d79252d40f7f58b8e1b7071a2edd1721ce",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "miks.png": {
+    "member": "Characters/7C8A4701-4DE6-9355-B254-E09BC2A34B72_small.png",
+    "version": "13.11",
+    "offset": 1035282738,
+    "length": 752513,
+    "method": 0,
+    "sourceHash": "c97dfeee91cea9268389048b6ef99bf3f34863e587cc418aba66613f0244795b",
+    "sha256": "1528f13e29fc6207f4aed49a289d3ee5c25a3937f3f31685f637b54b236cbb28",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/killjoy-grenade.png": {
+    "member": "Abilities/1E58DE9C-4950-5125-93E9-A0AEE9F98746_Grenade.png",
+    "version": "13.11",
+    "offset": 626108,
+    "length": 58362,
+    "method": 8,
+    "sourceHash": "5c096355352fe58ea197488ee35813456cb75e3b1cd299d7eb83d59541584ac6",
+    "sha256": "3607b85beb8c6a309d35a78046ca869b67e84cd72173649c5c78ff2636f56b01",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/killjoy-ability1.png": {
+    "member": "Abilities/1E58DE9C-4950-5125-93E9-A0AEE9F98746_Ability1.png",
+    "version": "13.11",
+    "offset": 537598,
+    "length": 54559,
+    "method": 8,
+    "sourceHash": "b1e79404dfb3b7c79ea832ab268eeca9227665e8c7d3470225cbc4c062bb0aa1",
+    "sha256": "b79e7c398c71559002ee739fef1fc81f34f66a20678142c62ee1ec88da8c9302",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/killjoy-ability2.png": {
+    "member": "Abilities/1E58DE9C-4950-5125-93E9-A0AEE9F98746_Ability2.png",
+    "version": "13.11",
+    "offset": 592246,
+    "length": 33774,
+    "method": 8,
+    "sourceHash": "bc2072b3ca26515b16c6722ef91bfc7d05920204831aeebdd54d24240b2680e8",
+    "sha256": "abe7c1dbc943e28642033533cb6036864fc134ec8e67228b446d3da0d9cee406",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/killjoy-ultimate.png": {
+    "member": "Abilities/1E58DE9C-4950-5125-93E9-A0AEE9F98746_Ultimate.png",
+    "version": "13.11",
+    "offset": 684559,
+    "length": 61833,
+    "method": 8,
+    "sourceHash": "bd067dd1de0df9f82a5163e9f93158532217f35a310737619c47509381cb1804",
+    "sha256": "d362b854957e57dd78f68b13826f4e3cc1111e01622aee2cd878add0f3be9fa4",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "killjoy.png": {
+    "member": "Characters/1E58DE9C-4950-5125-93E9-A0AEE9F98746_small.png",
+    "version": "13.11",
+    "offset": 1003087018,
+    "length": 923672,
+    "method": 0,
+    "sourceHash": "4316f7d97308950ae4374a064716f62437239783b0c323ac7c7abc52f369e7eb",
+    "sha256": "60522a18a65f69c7dd06fa3cc90bd4f23a1ea1d30fb78647a95f1e97f6245ff8",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/harbor-ability1.png": {
+    "member": "Abilities/95B78ED7-4637-86D9-7E41-71BA8C293152_Ability1.png",
+    "version": "13.11",
+    "offset": 3106587,
+    "length": 39217,
+    "method": 8,
+    "sourceHash": "7256a4445dfa390ef43740ab48f2e904429822088311db0c4b8e41061501dc81",
+    "sha256": "75e27adff0c492efea0efe780941d62f7a7a38a1349418ca63d87ba021175d8b",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/harbor-grenade.png": {
+    "member": "Abilities/95B78ED7-4637-86D9-7E41-71BA8C293152_Grenade.png",
+    "version": "13.11",
+    "offset": 3171632,
+    "length": 17904,
+    "method": 8,
+    "sourceHash": "bb5e64a7c26168d0410e4ab7912ea90e77254ea4739727735428111ed17b0e43",
+    "sha256": "dce98d1bfa672cb32ae608bf392a5b58c25399264160c8943ef0f60d34f75ba8",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/harbor-ability2.png": {
+    "member": "Abilities/95B78ED7-4637-86D9-7E41-71BA8C293152_Ability2.png",
+    "version": "13.11",
+    "offset": 3145893,
+    "length": 25651,
+    "method": 8,
+    "sourceHash": "aab1504278b55a45008eb48d3760bdef4343e2d5a1ee9973ff26be865b74a811",
+    "sha256": "69e450ecf136a4b72fc3bb24ff26e4c673b42d3b90d45394bb28cd19b644688d",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/harbor-ultimate.png": {
+    "member": "Abilities/95B78ED7-4637-86D9-7E41-71BA8C293152_Ultimate.png",
+    "version": "13.11",
+    "offset": 3189625,
+    "length": 39138,
+    "method": 8,
+    "sourceHash": "ca4d0e29eaef3c76c61c3a0c902034a9ab9cc94673b6472669f9f3ce7dbe8b24",
+    "sha256": "74fc084ce1982048634b504ccfe9b9874603a76bbae05ab1224496d36d4b909b",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/harbor-cascade.png": {
+    "member": "Abilities/95B78ED7-4637-86D9-7E41-71BA8C293152_Grenade.png",
+    "version": "08.09",
+    "offset": 524122,
+    "length": 39399,
+    "method": 8,
+    "sourceHash": "4dd90d1bb4a062ca3bd6db152cfdc21d67405a567ff1b2b29b6cd39381c59efb",
+    "sha256": "14f448f3b7609128e22d21b4b3c45d4b860814d6528912ba40506dca146d8139",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "harbor.png": {
+    "member": "Characters/95B78ED7-4637-86D9-7E41-71BA8C293152_small.png",
+    "version": "13.11",
+    "offset": 1047479242,
+    "length": 1276084,
+    "method": 0,
+    "sourceHash": "c8f3c25ee3525ca80fe0ca01236a0b77e2891036b662025aeeb0807ffd149864",
+    "sha256": "fd59fad05f404c0f5e1417ba82ce2f6456b3540b2abe70aace16957f1432b8a3",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/vyse-ability1.png": {
+    "member": "Abilities/EFBA5359-4016-A1E5-7626-B1AE76895940_Ability1.png",
+    "version": "13.11",
+    "offset": 5427080,
+    "length": 43256,
+    "method": 8,
+    "sourceHash": "72f3b96a6eff684b777ccc760b4a5545ab434d0b25fced366e7146e2ebb38dea",
+    "sha256": "9398fe91f0cb2490cd1d563a19fbc6f2e7c2d8c6fd2694e7fd06654000e79567",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/vyse-ability2.png": {
+    "member": "Abilities/EFBA5359-4016-A1E5-7626-B1AE76895940_Ability2.png",
+    "version": "13.11",
+    "offset": 5470425,
+    "length": 45101,
+    "method": 8,
+    "sourceHash": "ca63dc6767c2aafb9a409593d6a3515a996384a8cf13b9e97673ba81ba0877a6",
+    "sha256": "e1465344d1efd26a2aeb8483d1f22659de1c40e2cf3b649d7a69ff9f99c438ba",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/vyse-grenade.png": {
+    "member": "Abilities/EFBA5359-4016-A1E5-7626-B1AE76895940_Grenade.png",
+    "version": "13.11",
+    "offset": 5515614,
+    "length": 51975,
+    "method": 8,
+    "sourceHash": "7fff359d9a28693791d84b1ac3d14dc005dcb1d4e2c869ec8f4f18c88a944730",
+    "sha256": "091f094101732bb433bef0b74d5e28f2c709858d1fa5d116cb4809e81bb41672",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/vyse-ultimate.png": {
+    "member": "Abilities/EFBA5359-4016-A1E5-7626-B1AE76895940_Ultimate.png",
+    "version": "13.11",
+    "offset": 5567678,
+    "length": 45572,
+    "method": 8,
+    "sourceHash": "122b81366f9a84a671f113a79732b2af639479fe6abaf6133847a02ee23ff38e",
+    "sha256": "33344e5aa46c834749131dc4ea1799bc560aa2bc47f3a1369d1eb6ea0d31300d",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "vyse.png": {
+    "member": "Characters/EFBA5359-4016-A1E5-7626-B1AE76895940_small.png",
+    "version": "13.11",
+    "offset": 1084550883,
+    "length": 456109,
+    "method": 8,
+    "sourceHash": "672005b2bd7b898f7a2fb908f6bd78503cc68415c39656f925be7e1dbcb7add2",
+    "sha256": "8a65826dcf2615af08781d915e05d9dc8bac5c6ccf5a416ff2ce417efc9a0e3a",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/viper-ability1.png": {
+    "member": "Abilities/707EAB51-4836-F488-046A-CDA6BF494859_Ability1.png",
+    "version": "13.11",
+    "offset": 2151773,
+    "length": 43512,
+    "method": 8,
+    "sourceHash": "745c456b351caa3327a225d67324eb4397337de7e3e65c755796710d30d60677",
+    "sha256": "50352d59e4f7ff6220b3861d94e7b777e9bb29bdfb6be92b449b87729bc9828c",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/viper-ability2.png": {
+    "member": "Abilities/707EAB51-4836-F488-046A-CDA6BF494859_Ability2.png",
+    "version": "13.11",
+    "offset": 2195374,
+    "length": 45940,
+    "method": 8,
+    "sourceHash": "89616d226711165d3e1b10ba1d7cb4218f9865f5f152630bdda66bcf47b39344",
+    "sha256": "341384f705c08dab1f7d243b5d05064a5808685090cc53eb469f4055f585647c",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/viper-grenade.png": {
+    "member": "Abilities/707EAB51-4836-F488-046A-CDA6BF494859_Grenade.png",
+    "version": "13.11",
+    "offset": 2241402,
+    "length": 37887,
+    "method": 8,
+    "sourceHash": "d0238a0193b0dc28ebe16084bd96f5e59dbc6b9ec172df31f4baf9d6ae325fef",
+    "sha256": "3c0ffc7bbd0268a0a5f6537c8f2b06477647a803c76c1bdec9413932e1ca1130",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/viper-ultimate.png": {
+    "member": "Abilities/707EAB51-4836-F488-046A-CDA6BF494859_Ultimate.png",
+    "version": "13.11",
+    "offset": 2279378,
+    "length": 40617,
+    "method": 8,
+    "sourceHash": "6cab18ccfd03ee1c6239c3a639752c2579b38457996865fd265d92206e44f692",
+    "sha256": "e8778f941691ae0494b191684c04d38967ccf4a3f2cdd28cb4e627028b59547f",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "viper.png": {
+    "member": "Characters/707EAB51-4836-F488-046A-CDA6BF494859_small.png",
+    "version": "13.11",
+    "offset": 1029809438,
+    "length": 940095,
+    "method": 0,
+    "sourceHash": "dfc05c80aa1538e34e6d866fbe9f923c3413acc52d2f14d766c1530dabf7ee80",
+    "sha256": "29ad0f026ef0a5ed39eaf3164459dc63ce3675ceef23f9e4fe41607f49312f26",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/hush-ability1.png": {
+    "member": "Abilities/DDD5A15C-4FBE-42FA-3789-11A55CA5EE04_Ability1.png",
+    "version": "13.11",
+    "offset": 4552832,
+    "length": 60092,
+    "method": 8,
+    "sourceHash": "087be2ea0964d67af6d9689b538e8b4d9ab98cc518f9da4e5891517dd939c0ab",
+    "sha256": "bc99cb4ac1e24d16ed46863020a49fee81b892483a360625298541f0a1b5ae08",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/hush-ability2.png": {
+    "member": "Abilities/DDD5A15C-4FBE-42FA-3789-11A55CA5EE04_Ability2.png",
+    "version": "13.11",
+    "offset": 4613013,
+    "length": 54684,
+    "method": 8,
+    "sourceHash": "a1fd1f76358876393316a330f967d022e333f648f45ea632101a33dd0be494a0",
+    "sha256": "ac27fb537bffdf8df53dbb53f5a338234597ff03b325ad98f8c7a08780a3aa5a",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/hush-grenade.png": {
+    "member": "Abilities/DDD5A15C-4FBE-42FA-3789-11A55CA5EE04_Grenade.png",
+    "version": "13.11",
+    "offset": 4667785,
+    "length": 50260,
+    "method": 8,
+    "sourceHash": "4aed26708bd6d94798fc14d3e9dbdadfd39c172e9306d8444d20bf83ff3b20d2",
+    "sha256": "d903a4cf12ce9060e4c2607e7ba8cae35ee03d600beed975d46770cc3b373b73",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/hush-ultimate.png": {
+    "member": "Abilities/DDD5A15C-4FBE-42FA-3789-11A55CA5EE04_Ultimate.png",
+    "version": "13.11",
+    "offset": 4764442,
+    "length": 69437,
+    "method": 8,
+    "sourceHash": "94cafda4ade8d1040eb2b4d56d021f5b8bc7f97a8304ba1b4e74c0d3b8951860",
+    "sha256": "3f7457ecd97cade0848e652cd097154e82f8b9f01300579abb0a3d0e64a6c578",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/hush-passive.png": {
+    "member": "Abilities/DDD5A15C-4FBE-42FA-3789-11A55CA5EE04_Passive.png",
+    "version": "13.11",
+    "offset": 4718133,
+    "length": 46220,
+    "method": 8,
+    "sourceHash": "c26426011fb4c64cfe8f67e1c3946397d427302a668e6d0d2c2c7cac383937d9",
+    "sha256": "edba2ea9cbd4e56dd806f93be6830096bbe423c3b18c2ffe14fc15cab7343d83",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "hush.png": {
+    "member": "Characters/DDD5A15C-4FBE-42FA-3789-11A55CA5EE04_small.png",
+    "version": "13.11",
+    "offset": 1071731848,
+    "length": 794808,
+    "method": 0,
+    "sourceHash": "abed73642656f5ce595ad1bc03473d3c310da30e7a68e4df28b3937fd2bad2eb",
+    "sha256": "ea3140c189242c5fb5b646b8b7bedbd91a300fbe389306189ec27c9da2fdfdd7",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/phoenix-grenade.png": {
+    "member": "Abilities/EB93336A-449B-9C1B-0A54-A891F7921D69_Grenade.png",
+    "version": "13.11",
+    "offset": 5346589,
+    "length": 34508,
+    "method": 8,
+    "sourceHash": "35fc06f0fd08b340ae32bb633dbca5e5857e7dabe3035b486fb58dcc5be9a465",
+    "sha256": "2b6e8b10839cde60d97dc05308cedcfd36c934be7e329e7f23218be1449c5082",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/phoenix-ability1.png": {
+    "member": "Abilities/EB93336A-449B-9C1B-0A54-A891F7921D69_Ability1.png",
+    "version": "13.11",
+    "offset": 5273632,
+    "length": 37385,
+    "method": 8,
+    "sourceHash": "69f8152656e871f7789f52819bb7e168ddbd57c19b425fba579fd7113149537c",
+    "sha256": "5886a5503dcbe114db2a33eb67284f77fad9f5b155eb5cc4fc4490b87fb484d8",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/phoenix-ability2.png": {
+    "member": "Abilities/EB93336A-449B-9C1B-0A54-A891F7921D69_Ability2.png",
+    "version": "13.11",
+    "offset": 5311106,
+    "length": 35395,
+    "method": 8,
+    "sourceHash": "bba0d2ebe1ef4cd48929857a8b0c4d41112062553142d0d50cd1adf98ce5c2b4",
+    "sha256": "cbf810171228feb4689134e3557173ff6cf06a44dcc14e42e3f3dd96ccd4ffd3",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/phoenix-ultimate.png": {
+    "member": "Abilities/EB93336A-449B-9C1B-0A54-A891F7921D69_Ultimate.png",
+    "version": "13.11",
+    "offset": 5381186,
+    "length": 45805,
+    "method": 8,
+    "sourceHash": "9d899b6299c83cbc9d5d44fe3a3950d1199b31e84bc648c8ff91326a0536984f",
+    "sha256": "7a04f7f84c5305c589ce9832e06b3535e9d6c2962bd95aeaef62a7357cf8879f",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "phoenix.png": {
+    "member": "Characters/EB93336A-449B-9C1B-0A54-A891F7921D69_small.png",
+    "version": "13.11",
+    "offset": 1081815927,
+    "length": 991957,
+    "method": 0,
+    "sourceHash": "07434a7d5996a1518c27567852c71ee3d134a0145adbe5d77443ae199fcabab7",
+    "sha256": "1fc78ff1069f44804cdd955b8312c6e6fece5f69a51e8e4ae1539a5ca749ea8d",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/veto-ability2.png": {
+    "member": "Abilities/92EEEF5D-43B5-1D4A-8D03-B3927A09034B_Ability2.png",
+    "version": "13.11",
+    "offset": 2964145,
+    "length": 49809,
+    "method": 8,
+    "sourceHash": "e54f21bce4f7541b7c41d24c1f44913ba86a768c57ca651d82a03ba859a12d6d",
+    "sha256": "d3e07a846d11772aa8582b34172a7b07116941bcaf1c8bdd808e171b39b5a3c1",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/veto-grenade.png": {
+    "member": "Abilities/92EEEF5D-43B5-1D4A-8D03-B3927A09034B_Grenade.png",
+    "version": "13.11",
+    "offset": 3014042,
+    "length": 34884,
+    "method": 8,
+    "sourceHash": "1e823f2d9cf9a7c79b3d2c9d90ed54a773a60bec2bf5f4cd6f1c890d7d6e301b",
+    "sha256": "a5c7eb33207ab9624a4e393bd786a3f391c0055788d8980b95e369fd32f735e9",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/veto-ultimate.png": {
+    "member": "Abilities/92EEEF5D-43B5-1D4A-8D03-B3927A09034B_Ultimate.png",
+    "version": "13.11",
+    "offset": 3049015,
+    "length": 57483,
+    "method": 8,
+    "sourceHash": "ac7b27107b97f9e61c0f4887b3de132ec2524dd433018817294a329c7af63010",
+    "sha256": "07216e2894dfc6e57599c656f17301730eea2dd0056d880ca16c7e67f7ab1ab1",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/veto-ability1.png": {
+    "member": "Abilities/92EEEF5D-43B5-1D4A-8D03-B3927A09034B_Ability1.png",
+    "version": "13.11",
+    "offset": 2915610,
+    "length": 48446,
+    "method": 8,
+    "sourceHash": "166435991cec1af86ba8d0fc7d184d127cea60b13be1aa7d4a182bb178489e98",
+    "sha256": "244e3d9d3f1e3227b9958514d0a4061ee07ae60d4060ee8975f311221c126149",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "veto.png": {
+    "member": "Characters/92EEEF5D-43B5-1D4A-8D03-B3927A09034B_small.png",
+    "version": "13.11",
+    "offset": 1044559766,
+    "length": 587784,
+    "method": 0,
+    "sourceHash": "16ef4b1f5f3e0a29cb442e0daffe5074e0be3151e30c2b344fdb364eb34f779f",
+    "sha256": "06d75f656208b963b767d199952ac39681ed06d0fde65e9798aa76cf0e6ea295",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/astra-ability1.png": {
+    "member": "Abilities/41FB69C1-4189-7B37-F117-BCAF1E96F1BF_Ability1.png",
+    "version": "13.11",
+    "offset": 1062143,
+    "length": 59857,
+    "method": 8,
+    "sourceHash": "a5feb834804b29c43a90919c410f81cc0de7594a4892b98ce467da484fd37a3e",
+    "sha256": "4ba9ba35d1951227a53f994a130b714ab47365ba3d5f7fbf5e7b3b29f9e719e0",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/astra-ability2.png": {
+    "member": "Abilities/41FB69C1-4189-7B37-F117-BCAF1E96F1BF_Ability2.png",
+    "version": "13.11",
+    "offset": 1122089,
+    "length": 49135,
+    "method": 8,
+    "sourceHash": "8b9c6f7bed42888fbbad0cc7d5b3dbff64430f1f9cab413594e00f71f35fc0d1",
+    "sha256": "8ee8ad292249e49c32bb20fc04d02a5a822d149db6059e29c1feb2dcf3e3cb28",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/astra-grenade.png": {
+    "member": "Abilities/41FB69C1-4189-7B37-F117-BCAF1E96F1BF_Grenade.png",
+    "version": "13.11",
+    "offset": 1171312,
+    "length": 59561,
+    "method": 8,
+    "sourceHash": "89bc7bef75791004c235eeb3528503489d991b39429920c650e9c36d5c75428f",
+    "sha256": "80c0da4826d4e3dc000bb396e40cb980d2be6cf3f9c1c8649468d0c079f7fdeb",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/astra-ultimate.png": {
+    "member": "Abilities/41FB69C1-4189-7B37-F117-BCAF1E96F1BF_Ultimate.png",
+    "version": "13.11",
+    "offset": 1270538,
+    "length": 65548,
+    "method": 8,
+    "sourceHash": "55c513c2ce521d296c2c6db1f1a8e0ef20b3de1f89672bb3e3657a33ff962897",
+    "sha256": "015de87d120bca12d597446f6fb991fad19cc1c7a46427da76a4496c2a3a0ec7",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/astra-passive.png": {
+    "member": "Abilities/41FB69C1-4189-7B37-F117-BCAF1E96F1BF_Passive.png",
+    "version": "13.11",
+    "offset": 1230961,
+    "length": 39488,
+    "method": 8,
+    "sourceHash": "5967eb66dcdd151a89719ab9bf8a23125b387c728fc745574e70d86183189c10",
+    "sha256": "6dfc386bdf4501e146a60a26f264963341da4f63291aa57cc917130aefdd1df0",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "astra.png": {
+    "member": "Characters/41FB69C1-4189-7B37-F117-BCAF1E96F1BF_small.png",
+    "version": "13.11",
+    "offset": 1013306949,
+    "length": 995192,
+    "method": 0,
+    "sourceHash": "875572c53d13f47854a121530ff9ded86715153c3a99a83220716309a7cd10ea",
+    "sha256": "6523567e5f91949ff519741c2e3363b5b95ce304003eb1fb72d45c30f8571e08",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/brimstone-grenade.png": {
+    "member": "Abilities/9F0D8BA9-4140-B941-57D3-A7AD57C6B417_Grenade.png",
+    "version": "13.11",
+    "offset": 3291334,
+    "length": 42026,
+    "method": 8,
+    "sourceHash": "fb0563e950c30ade5a3ac1fec8de5283f1bbe0a6b07369449b3660262ad4c1c3",
+    "sha256": "7ae7ab4689d71df3366351a8a8a9a47a1d6aa97660c029ab09c23db2e42f12a1",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/brimstone-ability1.png": {
+    "member": "Abilities/9F0D8BA9-4140-B941-57D3-A7AD57C6B417_Ability1.png",
+    "version": "13.11",
+    "offset": 3228852,
+    "length": 39976,
+    "method": 8,
+    "sourceHash": "302ec42032937be5f0f3a63a3151e6681c926b69c693e43fb73f5e4c1853a811",
+    "sha256": "fca2b8fdb5cf85b71304112020ffac4bc1b44f0426d0efaafd3ee0dfc97efabc",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/brimstone-ability2.png": {
+    "member": "Abilities/9F0D8BA9-4140-B941-57D3-A7AD57C6B417_Ability2.png",
+    "version": "13.11",
+    "offset": 3268917,
+    "length": 22329,
+    "method": 8,
+    "sourceHash": "98f23013914aecc1153eb9b76200cac40c12f7f2d5a6ee601d59fffa9157d7c8",
+    "sha256": "a460f1ab01bb3017f41884eeea02222623a46cedf370fc4813a96df8b94ffb3a",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/brimstone-ultimate.png": {
+    "member": "Abilities/9F0D8BA9-4140-B941-57D3-A7AD57C6B417_Ultimate.png",
+    "version": "13.11",
+    "offset": 3333449,
+    "length": 57108,
+    "method": 8,
+    "sourceHash": "bc22dee52824df60c2baaec4a58f8e95ea6579c24c36e6aae2ca39cf8311a84a",
+    "sha256": "c4a363c39c52f5588636bd4e40e75e16685030aa37641604588105f8a346d07e",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "brimstone.png": {
+    "member": "Characters/9F0D8BA9-4140-B941-57D3-A7AD57C6B417_small.png",
+    "version": "13.11",
+    "offset": 1050653925,
+    "length": 836685,
+    "method": 8,
+    "sourceHash": "8db510e44d8a367efbc2c23856af13a38a9293970d93d40a1d65877ff5f9a3a0",
+    "sha256": "4f96f5095add198cfc0d633510aff6999432b3b90c8c6996f5373bb89acac69f",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/iso-ability1.png": {
+    "member": "Abilities/0E38B510-41A8-5780-5E8F-568B2A4F2D6C_Ability1.png",
+    "version": "13.11",
+    "offset": 129,
+    "length": 63371,
+    "method": 8,
+    "sourceHash": "0458833d3f63237b61b9aa01bf6f25963e6addf731764044a9de47b0a3b0e372",
+    "sha256": "244587dbdd9c010e07a86fc3832f90c6d7cfb070429c217ce6478297ef207baf",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/iso-ultimate.png": {
+    "member": "Abilities/0E38B510-41A8-5780-5E8F-568B2A4F2D6C_Ultimate.png",
+    "version": "13.11",
+    "offset": 174232,
+    "length": 56983,
+    "method": 8,
+    "sourceHash": "14b29bb772cefed9b5bb888de34cd23a0cb6882a94add9418275ae59e8e40bd3",
+    "sha256": "8d8365d22ef9043f9d28616e57d0dd33524ee370352e5bcb985320efb222ad27",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/iso-ability2.png": {
+    "member": "Abilities/0E38B510-41A8-5780-5E8F-568B2A4F2D6C_Ability2.png",
+    "version": "13.11",
+    "offset": 63589,
+    "length": 43512,
+    "method": 8,
+    "sourceHash": "8fe420c4f3707558deefbeadd40a1b8fe1e4608d2be1f882da59f0626c8258de",
+    "sha256": "8a9b4f3f0282c35e88dc2cd62fa76333322766ba0649586a903a3acbebf31b3c",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/iso-grenade.png": {
+    "member": "Abilities/0E38B510-41A8-5780-5E8F-568B2A4F2D6C_Grenade.png",
+    "version": "13.11",
+    "offset": 107189,
+    "length": 66954,
+    "method": 8,
+    "sourceHash": "8907bc451fb354559421b9b06441d6021a553e1796613a67c03fe90dcf978272",
+    "sha256": "f75eacd3a3155dc28e677182f52dbc4e4381abe56468eeba76e3742f2128c855",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "iso.png": {
+    "member": "Characters/0E38B510-41A8-5780-5E8F-568B2A4F2D6C_small.png",
+    "version": "13.11",
+    "offset": 994530654,
+    "length": 701167,
+    "method": 0,
+    "sourceHash": "7ab108b22ad7161c29028c2c2ceb6e7abb5a756429a90f9e0ab43c087d61c32f",
+    "sha256": "29bab6a0dea09d42732050a5c80d316826d255d8deacf333654cfffd4d463e6c",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/clove-grenade.png": {
+    "member": "Abilities/1DBF2EDD-4729-0984-3115-DAA5EED44993_Grenade.png",
+    "version": "13.11",
+    "offset": 461299,
+    "length": 38944,
+    "method": 8,
+    "sourceHash": "b7abb09731a5504c23255bdfdb7fe08ba3f550bc8fa6e5e10f144e0b0485f283",
+    "sha256": "14da28623de34976d4ce6352d7c02402336e8d70e0d51b3fb8946741acca610e",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/clove-ability2.png": {
+    "member": "Abilities/1DBF2EDD-4729-0984-3115-DAA5EED44993_Ability2.png",
+    "version": "13.11",
+    "offset": 425107,
+    "length": 36104,
+    "method": 8,
+    "sourceHash": "736a6e454a0d25adc281af2c0dde4509ae498b7205ad837b042e39031a1f33fc",
+    "sha256": "278eddd6103bfc98b08f33f8946ef411d1c19d769e683ecdd957c9847bfce28f",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/clove-ultimate.png": {
+    "member": "Abilities/1DBF2EDD-4729-0984-3115-DAA5EED44993_Ultimate.png",
+    "version": "13.11",
+    "offset": 500332,
+    "length": 37177,
+    "method": 8,
+    "sourceHash": "c283c3afde07b3999b2f7c9ab46df871d192dd3912242d165ef1e50591ee2a20",
+    "sha256": "505b0ca3402dddad1640248d7e2471459ff4e7b12a6e6c885307b41688a78b72",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/clove-ability1.png": {
+    "member": "Abilities/1DBF2EDD-4729-0984-3115-DAA5EED44993_Ability1.png",
+    "version": "13.11",
+    "offset": 384761,
+    "length": 40257,
+    "method": 8,
+    "sourceHash": "c2e54da42c073861f99422cbc4a50ae8154ad624325ebdc2f721580dd70e8430",
+    "sha256": "caedd880199f19bfdd1a3a6fc3e2ad5916426c4e3a991e97319851d553213536",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "clove.png": {
+    "member": "Characters/1DBF2EDD-4729-0984-3115-DAA5EED44993_small.png",
+    "version": "13.11",
+    "offset": 1000044136,
+    "length": 770459,
+    "method": 8,
+    "sourceHash": "743591717a49b0faa5d28bab76f247afcc383c648fa2fd828e1c329b43859ffc",
+    "sha256": "6971d5e1232e76bae0fca8ef305c71df495670b585844cba6437d90e5d78efa3",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/neon-ability2.png": {
+    "member": "Abilities/BB2A4828-46EB-8CD1-E765-15848195D751_Ability2.png",
+    "version": "13.11",
+    "offset": 4028768,
+    "length": 51115,
+    "method": 8,
+    "sourceHash": "fa0b4a1ac383d3f0c589b704b8cd838b48b7ef75b2ce12bc7fbc5de54ad35a79",
+    "sha256": "e77169d8f402201047e426816bc96f297005ac4df8e2f5db479491da7827afb4",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/neon-ability1.png": {
+    "member": "Abilities/BB2A4828-46EB-8CD1-E765-15848195D751_Ability1.png",
+    "version": "13.11",
+    "offset": 3985359,
+    "length": 43320,
+    "method": 8,
+    "sourceHash": "b641aa6f06d64852dcc94e542413f444a6188580891bdbee5e4e68c93c124bf0",
+    "sha256": "976e1b195974dfa3c41673a23320dd5a931d78ceb380f24f342d7b9480654113",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/neon-grenade.png": {
+    "member": "Abilities/BB2A4828-46EB-8CD1-E765-15848195D751_Grenade.png",
+    "version": "13.11",
+    "offset": 4079971,
+    "length": 42691,
+    "method": 8,
+    "sourceHash": "f4472199af44b3daab1ed7b926dcd7b56f45cdd794378e28f67ff2b5bd9909e9",
+    "sha256": "8654b0028b02469492a1e664921a42eab743ec33c3f1861c66f3e6e2d1aa6cc9",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/neon-ultimate.png": {
+    "member": "Abilities/BB2A4828-46EB-8CD1-E765-15848195D751_Ultimate.png",
+    "version": "13.11",
+    "offset": 4122751,
+    "length": 18490,
+    "method": 8,
+    "sourceHash": "cffa8a6dfa97185c997fb47425fd15d5169dd6775dfee79a14d5e89b353fc702",
+    "sha256": "eae143877073b8732e069684ab3bac7c5cec3d9a2b7a4217c41da6561389ba79",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "neon.png": {
+    "member": "Characters/BB2A4828-46EB-8CD1-E765-15848195D751_small.png",
+    "version": "13.11",
+    "offset": 1061922656,
+    "length": 417392,
+    "method": 0,
+    "sourceHash": "bc2c970eb4327d2639d69c3a60c7d8bf2f7ca779a6d719c0f1e92ef85d52d2d4",
+    "sha256": "ad4f8163ad2824bfd39e9a18c08864751399caef58ffd0b10fb5b0c9219bf933",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/yoru-grenade.png": {
+    "member": "Abilities/7F94D92C-4234-0A36-9646-3A87EB8B5C89_Grenade.png",
+    "version": "13.11",
+    "offset": 2639354,
+    "length": 44665,
+    "method": 8,
+    "sourceHash": "ea4abe62479f95ada898b09edd9be7179ee6e73467cd2f80ae247f321092dd33",
+    "sha256": "bf8437883182a058fe59f5db6a7406746e04495da1d4ae624955b32f7d653f9f",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/yoru-ability1.png": {
+    "member": "Abilities/7F94D92C-4234-0A36-9646-3A87EB8B5C89_Ability1.png",
+    "version": "13.11",
+    "offset": 2532773,
+    "length": 58021,
+    "method": 8,
+    "sourceHash": "2df1143dc7b245f564b62d9b756aff08a46cbe275599cc92e5a73c83b7cbbbed",
+    "sha256": "3beb338afbf46cfffd6f7e6753f00cb6fe701a4b5e67ceb8815f72c79f3248b0",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/yoru-ability2.png": {
+    "member": "Abilities/7F94D92C-4234-0A36-9646-3A87EB8B5C89_Ability2.png",
+    "version": "13.11",
+    "offset": 2590883,
+    "length": 48383,
+    "method": 8,
+    "sourceHash": "78c0fa57ce3d5329bc7eb0ff88bc47736a6444de12464abe6e5f4419aee67d52",
+    "sha256": "2de01e5744151d123e78ae3aadf07032d2dd307cef9c28a5a2ca3fb499045f36",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/yoru-ultimate.png": {
+    "member": "Abilities/7F94D92C-4234-0A36-9646-3A87EB8B5C89_Ultimate.png",
+    "version": "13.11",
+    "offset": 2684108,
+    "length": 64321,
+    "method": 8,
+    "sourceHash": "04624c1a76cb85ccf508bc56ddb18724c231493a4c37141be0942f6b52c20ec5",
+    "sha256": "a9edf6af0bd2f3e9ab23ead849699cc218c2ed1f2fa43f1f0d68d70776400b7a",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "yoru.png": {
+    "member": "Characters/7F94D92C-4234-0A36-9646-3A87EB8B5C89_small.png",
+    "version": "13.11",
+    "offset": 1038385941,
+    "length": 1127168,
+    "method": 0,
+    "sourceHash": "5454b06367637ba9c6fae1fd3a36eddc1cdd7d53758c4d3c2c31fe18bd36b846",
+    "sha256": "90bfa387e9dc12b83617329568fa1a13731e98142d12f0cbf7c6b8797b05845c",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/waylay-ability2.png": {
+    "member": "Abilities/DF1CB487-4902-002E-5C17-D28E83E78588_Ability2.png",
+    "version": "13.11",
+    "offset": 4879202,
+    "length": 46784,
+    "method": 8,
+    "sourceHash": "45e8ed5e7b65025ef47d8f4156eabead4dbe6a7f7d87d7541dd4c2b611c55f8c",
+    "sha256": "49b8863b22abdbbbe0fea137a2d0ad385955711cd1487bc24228f5b7e8140227",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/waylay-grenade.png": {
+    "member": "Abilities/DF1CB487-4902-002E-5C17-D28E83E78588_Grenade.png",
+    "version": "13.11",
+    "offset": 4926074,
+    "length": 60971,
+    "method": 8,
+    "sourceHash": "13ba50a20b6e3b7e452e03e4e3cb5ba692c01edc073e72bb90bca8d6164a12ec",
+    "sha256": "8301e0421b2fa1744a7309e9f96805670ff5162efed3052c7be0c507a0b174ef",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/waylay-ability1.png": {
+    "member": "Abilities/DF1CB487-4902-002E-5C17-D28E83E78588_Ability1.png",
+    "version": "13.11",
+    "offset": 4833968,
+    "length": 45145,
+    "method": 8,
+    "sourceHash": "77e2db1db920903327fa1bf263a69b8ee941c691293a2f8aa4cc5aed18769de6",
+    "sha256": "4488bf5b076a75997c667469f2dd97dcddebf95b7b8ab830911352884736f93e",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/waylay-ultimate.png": {
+    "member": "Abilities/DF1CB487-4902-002E-5C17-D28E83E78588_Ultimate.png",
+    "version": "13.11",
+    "offset": 4987134,
+    "length": 54249,
+    "method": 8,
+    "sourceHash": "9e39c9d428cabed6886995aac350e39b9235b02ae929ea88bd86d2412b7739ae",
+    "sha256": "3196edeabb2ee55ba4b956b07261f80ac9f756b3708043aa7e9a188fc21bafdf",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "waylay.png": {
+    "member": "Characters/DF1CB487-4902-002E-5C17-D28E83E78588_small.png",
+    "version": "13.11",
+    "offset": 1075133123,
+    "length": 815932,
+    "method": 0,
+    "sourceHash": "3ffcd87e74a8ed29796243bce68a138a5a2441da402745d27e9db6bd84ee7506",
+    "sha256": "0869459191a76ad699ef60e31f9fe05e0607980213462ff331fef9d6b825f186",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/sage-ability1.png": {
+    "member": "Abilities/569FDD95-4D10-43AB-CA70-79BECC718B46_Ability1.png",
+    "version": "13.11",
+    "offset": 1336175,
+    "length": 65633,
+    "method": 8,
+    "sourceHash": "375aeace262bc9065c4c539ca9a50cf77d09ac32d377eb409685e17b202fbe43",
+    "sha256": "2d5d2f68dc893cff35b1e6c93cdf1c3cea7738139dfb0174a39046b5fc1c8fc8",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/sage-ability2.png": {
+    "member": "Abilities/569FDD95-4D10-43AB-CA70-79BECC718B46_Ability2.png",
+    "version": "13.11",
+    "offset": 1401897,
+    "length": 29951,
+    "method": 8,
+    "sourceHash": "56bdc6163ffcc9fd78d98d50b83b05177ed704dca649bb36dd210e2c30b8e7b6",
+    "sha256": "31a4f642725739bf506a86ee34669868024391a43f9b8695693e3ba6a4275aeb",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/sage-grenade.png": {
+    "member": "Abilities/569FDD95-4D10-43AB-CA70-79BECC718B46_Grenade.png",
+    "version": "13.11",
+    "offset": 1431936,
+    "length": 16167,
+    "method": 8,
+    "sourceHash": "c15685c3ef3aa2d09c0e3d5c3fc268e7c388fa8ad59aa419a7c4eb217e648ed0",
+    "sha256": "41c6420741bed109830bbb2d87f097c20dbb5bfd8a82b618e697060d97c16f0c",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/sage-ultimate.png": {
+    "member": "Abilities/569FDD95-4D10-43AB-CA70-79BECC718B46_Ultimate.png",
+    "version": "13.11",
+    "offset": 1448192,
+    "length": 49601,
+    "method": 8,
+    "sourceHash": "a8c0cdda404348376e9681fbb9a9e0fd9463bd56d16c44602073189db2be9d0a",
+    "sha256": "77f78bfa97d442babc484a7845a20d02b99f1108b9a0f6af7f4b980d405ac98e",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "sage.png": {
+    "member": "Characters/569FDD95-4D10-43AB-CA70-79BECC718B46_small.png",
+    "version": "13.11",
+    "offset": 1016120110,
+    "length": 736741,
+    "method": 0,
+    "sourceHash": "b3ce07d2b76468466020f8daece19a553584dd92c198ceb147df0387cf81b696",
+    "sha256": "5c38db670205146b98b985580dfd0ed9c95bbb072b266ebdc4be8171aba09fc1",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/reyna-ability1.png": {
+    "member": "Abilities/A3BFB853-43B2-7238-A4F1-AD90E9E46BCC_Ability1.png",
+    "version": "13.11",
+    "offset": 3390646,
+    "length": 42602,
+    "method": 8,
+    "sourceHash": "eba902518bc05f26f6f3a9b7df45d4bab27d35b82c05aae0b889f70a33db082d",
+    "sha256": "ff761aa5cee264b00b5fa34f62add9dba049fe75de42b027187125f6cfae6367",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/reyna-ability2.png": {
+    "member": "Abilities/A3BFB853-43B2-7238-A4F1-AD90E9E46BCC_Ability2.png",
+    "version": "13.11",
+    "offset": 3433337,
+    "length": 55928,
+    "method": 8,
+    "sourceHash": "8c4bf9b6b0f32cb8984457eea45caa44bbb7e768b11930af6065ca5af509564d",
+    "sha256": "c1d6a592ff6c33a01359ee93efb4e4cdd00d7684108544d5a38e970c95c15847",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/reyna-grenade.png": {
+    "member": "Abilities/A3BFB853-43B2-7238-A4F1-AD90E9E46BCC_Grenade.png",
+    "version": "13.11",
+    "offset": 3489353,
+    "length": 39893,
+    "method": 8,
+    "sourceHash": "46f91c3b0366b62e4f6efe8c3386f95f1d9c442fcde430c322a562ad4c6a4dc2",
+    "sha256": "747e3cec01f759eea98fb0959b08e90740987467dcbc58c88fcd165cfda2bd39",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/reyna-ultimate.png": {
+    "member": "Abilities/A3BFB853-43B2-7238-A4F1-AD90E9E46BCC_Ultimate.png",
+    "version": "13.11",
+    "offset": 3529335,
+    "length": 64664,
+    "method": 8,
+    "sourceHash": "8c922eb91d92b45e22bf1720805a91f940661fa8de5a6cc1ed5517e5af433bbb",
+    "sha256": "a3f33ad1dcde180697cc16849c857382e8f1d8c5eee2c36cf15d67f403f8a26a",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "reyna.png": {
+    "member": "Characters/A3BFB853-43B2-7238-A4F1-AD90E9E46BCC_small.png",
+    "version": "13.11",
+    "offset": 1053355415,
+    "length": 745229,
+    "method": 0,
+    "sourceHash": "372fb8a01e0f331dd8017d07562e339da6487d5e9d90e2fce527c61563b14f60",
+    "sha256": "09babac15eadd407c0f4ae2f314632386c7e7863123ef3a6fb3c4283b991ad37",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/omen-ability1.png": {
+    "member": "Abilities/8E253930-4C05-31DD-1B6C-968525494517_Ability1.png",
+    "version": "13.11",
+    "offset": 2748518,
+    "length": 37998,
+    "method": 8,
+    "sourceHash": "e7c5c1973fa01b9a33d7d1bad34d3691e430d6088c53a22a04db0a515ed193b4",
+    "sha256": "46de8ad08de4fcd88ae5e897b1b3a9dfecbd58250242dfaac1153f9f5705978c",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/omen-ability2.png": {
+    "member": "Abilities/8E253930-4C05-31DD-1B6C-968525494517_Ability2.png",
+    "version": "13.11",
+    "offset": 2786605,
+    "length": 37972,
+    "method": 8,
+    "sourceHash": "7ca95574d4976826d240885bc7d3f31edbf3756a600b5bae78480ab28633cde1",
+    "sha256": "6d413a2ca1545472018e2138afa125d10b1c7cbe85ea67b6ae78bdf0d0177639",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/omen-grenade.png": {
+    "member": "Abilities/8E253930-4C05-31DD-1B6C-968525494517_Grenade.png",
+    "version": "13.11",
+    "offset": 2824665,
+    "length": 42121,
+    "method": 8,
+    "sourceHash": "f3eb8574135a01c668b090075de5c3e5d7f34a8a63cb620273bed8c54129283e",
+    "sha256": "d358d291bf58311bd8977b4bfe0d677b4ed49050a85e2973e75a5f67347fa4f2",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/omen-ultimate.png": {
+    "member": "Abilities/8E253930-4C05-31DD-1B6C-968525494517_Ultimate.png",
+    "version": "13.11",
+    "offset": 2866875,
+    "length": 48646,
+    "method": 8,
+    "sourceHash": "b598783f0ab6058961e0b2acaf2ea1b7b7b2ea55c9a0722e8edf8c34fa5431c4",
+    "sha256": "ee0df3943bcf0ae64ff4bf2d4b8ee646eca8fd761e78923ca71ee6d00921c56a",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "omen.png": {
+    "member": "Characters/8E253930-4C05-31DD-1B6C-968525494517_small.png",
+    "version": "13.11",
+    "offset": 1041936471,
+    "length": 1049964,
+    "method": 0,
+    "sourceHash": "15a3a62d16299064dbbd3fab4e71bc96bc28603158c3d09a3f19a48123081723",
+    "sha256": "c36022fdea26938bdd5204eab1fe7870c627260fb59c51a978275618c44d8a4b",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  },
+  "abilities/jett-ability1.png": {
+    "member": "Abilities/ADD6443A-41BD-E414-F6AD-E58D267F4E95_Ability1.png",
+    "version": "13.11",
+    "offset": 3594088,
+    "length": 36507,
+    "method": 8,
+    "sourceHash": "98b2e5f3356914bbc99e64919aa5669ade6eec66be2b682a2cbbc8a0d54406f1",
+    "sha256": "d96bdb3d8ac0e848d242c4ffffa79c05f2c9a86d138982ac4e5f71267cce0187",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/jett-ability2.png": {
+    "member": "Abilities/ADD6443A-41BD-E414-F6AD-E58D267F4E95_Ability2.png",
+    "version": "13.11",
+    "offset": 3630684,
+    "length": 27883,
+    "method": 8,
+    "sourceHash": "99b1a52c3b168dc485ffff9a4d66b6a2f5bd82dce9764edbb34d6b6adfef308a",
+    "sha256": "35eb7aeff4f35bfa845f1d9e5b1490c1fa08467a8dedfa9e9d491aa78c230d98",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/jett-grenade.png": {
+    "member": "Abilities/ADD6443A-41BD-E414-F6AD-E58D267F4E95_Grenade.png",
+    "version": "13.11",
+    "offset": 3658655,
+    "length": 39721,
+    "method": 8,
+    "sourceHash": "1c192cf0e29f1aaf997d112b7430f304a3ac3533e3759d0159515a9f5bc8764e",
+    "sha256": "5c28ba58da8a38b73f30a81123fbdd4b9caf2c027e7dec24cb26f46e6e276652",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/jett-ultimate.png": {
+    "member": "Abilities/ADD6443A-41BD-E414-F6AD-E58D267F4E95_Ultimate.png",
+    "version": "13.11",
+    "offset": 3730592,
+    "length": 46229,
+    "method": 8,
+    "sourceHash": "aecd0340e2594da10fa08562dfd8390c198cb0058ace524cc6f7176d0d747a0d",
+    "sha256": "1cbe515834416671145b3204c3d26bb1c4d62c7bdb11d6c492e93c8bb9583c36",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "abilities/jett-passive.png": {
+    "member": "Abilities/ADD6443A-41BD-E414-F6AD-E58D267F4E95_Passive.png",
+    "version": "13.11",
+    "offset": 3698464,
+    "length": 32039,
+    "method": 8,
+    "sourceHash": "09d1a9020a0711d49572021e2a7ba5c1a681b17be56b50ba60a70ca021233618",
+    "sha256": "0c0204dcebfbd61929435b5bbc09ba6842d1c56bd48bd7aee9dff6006412a098",
+    "size": [
+      64,
+      64
+    ],
+    "limit": 64
+  },
+  "jett.png": {
+    "member": "Characters/ADD6443A-41BD-E414-F6AD-E58D267F4E95_small.png",
+    "version": "13.11",
+    "offset": 1056208584,
+    "length": 1020512,
+    "method": 0,
+    "sourceHash": "4c73f5e9a7d8a4a82c59f104e5644deb80035771bb11a43a822c6829d0964aed",
+    "sha256": "a2963eda763641257b7368fc8c401e4b316e50cbc6251c66238a834088bff290",
+    "size": [
+      144,
+      144
+    ],
+    "limit": 144
+  }
+}

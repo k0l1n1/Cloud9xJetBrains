@@ -1,3 +1,5 @@
+import { Skill } from "./agent-ui";
+import { skillName } from "./agents";
 import { useEffect, useState, useMemo } from "react";
 import {
   Play,
@@ -299,14 +301,22 @@ function Player({
                         : "Round"}
                   </b>
                   <small>
-                    {e.kind === cast
-                      ? title(e.target)
-                      : e.kind === kill
-                        ? "Killed " +
-                          w.names[e.target] +
-                          " · " +
-                          (e.weapon || "Unknown weapon")
-                        : title(e.kind)}{" "}
+                    {e.kind === cast ? (
+                      <>
+                        <Skill
+                          target={e.target}
+                          owner={players.find((p) => p.pid === e.actor)?.agent}
+                        />{" "}
+                        {skillName(e.target)}
+                      </>
+                    ) : e.kind === kill ? (
+                      "Killed " +
+                      w.names[e.target] +
+                      " · " +
+                      (e.weapon || "Unknown weapon")
+                    ) : (
+                      title(e.kind)
+                    )}{" "}
                   </small>
                 </div>
               </button>

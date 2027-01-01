@@ -1,4 +1,4 @@
-# STRATOS 3.1
+# STRATOS 3.2
 
 **Turn historical VALORANT matches into a coaching plan you can check, rehearse and share with your team during an authorized review.**
 
@@ -19,6 +19,12 @@ With the [managed installation](FULL_DATASET_INTEGRATION.md) running, open [Matc
 5. **Save and present.** Save the board and the preparation separately. Use **Present** and the arrow keys to lead a meeting. Press Esc to exit. Choose **One-page PDF** for a briefing or **Full PDF** to include the current map view and visible annotations.
 
 The demo preset selects filters. Every result comes from the active import. A small sample may lack enough history to reproduce this walkthrough. See [demo setup](DEMO_DATA_SETUP.md) and the [three-minute script](DEMO_SCRIPT.md).
+
+## Agents in 3.2
+
+Open **Team compositions** to see lineup frequency, wins, recent player names and role filters. Select a portrait for utility analysis. **Data status → Agent health** shows identity, assets, ability coverage and links to observed events. The drawing tools now include agent and ability tokens. Use Move to reposition a token.
+
+See [coverage](AGENT_COVERAGE_REPORT.md), [installation and repair](AGENT_REGISTRY.md), [ability mappings](ABILITY_MAPPING_REPORT.md), [sources](AGENT_ASSET_SOURCES.md) and [verification](AGENT_TEST_REPORT.md).
 
 ## Maps in 3.1
 

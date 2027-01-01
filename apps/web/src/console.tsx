@@ -1,4 +1,7 @@
 "use client";
+import { agent, agentName, options } from "./agents";
+import { Agent, Compositions } from "./agent-ui";
+
 import { useState, useEffect, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { Board } from "./board";
@@ -167,6 +170,7 @@ export default function Console() {
   const [rev, retry] = useState(0),
     [collapsed, collapse] = useState(false),
     [open, setOpen] = useState(false);
+  const [role, setRole] = useState("");
   const [more, setMore] = useState(false),
     [bookmarks, showBookmarks] = useState(false),
     [search, setSearch] = useState(false),
@@ -486,10 +490,14 @@ export default function Console() {
                 <h2>Series &amp; agent selection</h2>
               </header>
               <Summary w={w} m={w.a.series_metric} />
+              <Compositions w={w} />
               <details className="pad">
                 <summary>Agent picks across represented maps</summary>
                 {w.a.agent_metrics.map((m) => (
-                  <Summary key={m.label} w={w} m={m} />
+                  <div key={m.label} className="agentMetric">
+                    <Agent name={m.label} />
+                    <Summary w={w} m={m} />
+                  </div>
                 ))}
               </details>
             </section>
@@ -688,6 +696,7 @@ export default function Console() {
                   value={f.team}
                   options={teams}
                   change={(v) => {
+                    setRole("");
                     set(initial(v));
                     select("");
                     focus("");
@@ -756,8 +765,33 @@ export default function Console() {
                     change={(v) => update({ player: v || null, ability: null })}
                   />
                   <Select
+                    name="Agent role"
+                    value={role}
+                    empty="All roles"
+                    options={distinct(
+                      agents.map((p) => agent(p.agent)?.role ?? "Unknown"),
+                    )}
+                    change={(v) => {
+                      setRole(v);
+                      if (f.agent && v && agent(f.agent)?.role !== v)
+                        update({ agent: null, ability: null });
+                    }}
+                  />
+                  <Select
                     name="Agent"
-                    options={distinct(agents.map((p) => p.agent))}
+                    options={options(
+                      distinct(
+                        agents
+                          .filter(
+                            (p) =>
+                              !role ||
+                              p.agent === f.agent ||
+                              (agent(p.agent)?.role ?? "Unknown") === role,
+                          )
+                          .map((p) => p.agent),
+                      ),
+                      agentName,
+                    )}
                     empty="All agents"
                     value={f.agent}
                     change={(v) => update({ agent: v || null, ability: null })}

@@ -1,3 +1,6 @@
+import { AgentHealth } from "./agent-health";
+import { Agent, Skill, printReady } from "./agent-ui";
+import { agentName, skillName, options } from "./agents";
 import { useState, useEffect, useRef, useEffectEvent } from "react";
 import {
   ArrowUpRight,
@@ -518,7 +521,7 @@ function Evolution({
     </section>
   );
 }
-function Personnel({ p, show }: { p: Profile; show: Show }) {
+function Personnel({ p, show, w }: { p: Profile; show: Show; w: Workspace }) {
   return (
     <div className="twins">
       <section data-part className="panel opSlot">
@@ -532,6 +535,15 @@ function Personnel({ p, show }: { p: Profile; show: Show }) {
         {p.players.map((a) => (
           <div className="row" key={a.id}>
             <span>
+              {distinct(
+                roster(w, p).flatMap((g) =>
+                  g.roster
+                    .filter((pl) => pl.team === p.team && pl.pid === a.id)
+                    .map((pl) => pl.agent),
+                ),
+              ).map((n) => (
+                <Agent name={n} key={n} size={20} />
+              ))}{" "}
               {a.name} <small>#{a.id}</small>
             </span>
             <button
@@ -621,7 +633,7 @@ function Personnel({ p, show }: { p: Profile; show: Show }) {
                   })
                 }
               >
-                {title(name)}
+                <Skill target={name} /> {skillName(name)}
                 <span className="push">
                   {ids.length} casts · {uniq(ids).length} rounds
                 </span>
@@ -670,7 +682,7 @@ function strategy(f: Finding, self: boolean, other: Profile, s: Scope) {
       " · " +
       side +
       " against " +
-      title(f.agent) +
+      agentName(f.agent) +
       ". " +
       base.action,
     drill: "Use " + cue + " as the review cue. " + base.drill + " " + context,
@@ -757,7 +769,7 @@ function Practice({
       {items.map((t) => (
         <section className="panel pad stack" key={t.finding.pattern_id}>
           <h2>
-            {t.name} · {title(t.finding.map)} · {t.finding.agent} ·{" "}
+            {t.name} · {title(t.finding.map)} · {agentName(t.finding.agent)} ·{" "}
             {w.names[t.finding.player]}
           </h2>
           <p>
@@ -870,13 +882,20 @@ function Paper({
           ))}
         </div>
       </div>
+      <div>
+        {Object.keys(p.agents).map((n) => (
+          <Agent key={n} name={n} size={22} eager />
+        ))}{" "}
+        · Agents across selected maps
+      </div>
       <h2>Review & practice</h2>
       {!q.length && <p>No patterns clear the threshold.</p>}
       {q.slice(0, brief ? 3 : 5).map((f) => (
         <article key={f.pattern_id}>
           <b>
-            {w.names[f.player]} · {f.agent} · {f.side} · {f.title} {f.location}{" "}
-            · {value(f)}
+            <Agent name={f.agent} eager size={18} /> {w.names[f.player]} ·{" "}
+            {agentName(f.agent)} · {f.side} · {f.title} {f.location} ·{" "}
+            {value(f)}
           </b>
           <p>
             □ {strategy(f, self, o, scope).action}{" "}
@@ -899,8 +918,12 @@ function Paper({
         {Object.entries(p.abilities)
           .sort((a, b) => b[1].length - a[1].length)
           .slice(0, 5)
-          .map(([n, r]) => n + " ×" + r.length)
-          .join(" / ")}
+          .map(([n, r]) => (
+            <span key={n}>
+              {" "}
+              <Skill target={n} eager /> {skillName(n)} ×{r.length}{" "}
+            </span>
+          ))}
       </p>
       <p>
         Operator holders ·{" "}
@@ -973,6 +996,7 @@ function Status({ w }: { w: Workspace }) {
     <>
       <Dataset />
       <MapHealth w={w} />
+      <AgentHealth w={w} />
       <section className="panel pad stack">
         <h2>Data quality · prep-2.0</h2>
         <p>
@@ -1228,7 +1252,7 @@ export default function Prep({
     }
     snap(!one && canvas ? canvas.toDataURL() : "");
     short(one);
-    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+    await printReady(".paper");
   }
   const drawer = proof && (
     <Modal heading={proof.name} close={() => show(undefined)}>
@@ -1385,7 +1409,10 @@ export default function Prep({
                 />
                 <Select
                   name="Opponent agent"
-                  options={distinct(people.map((p) => p.agent))}
+                  options={options(
+                    distinct(people.map((p) => p.agent)),
+                    agentName,
+                  )}
                   empty="All agents"
                   value={s.agent}
                   change={(agent) => update({ agent })}
@@ -1911,10 +1938,11 @@ function Results({
           {self ? "Self review" : "Observation"} / {f.strength}
         </span>
         <h2>
-          {w.names[f.player]} · {title(f.title)}
+          <Agent name={f.agent} /> {w.names[f.player]} ·{" "}
+          <Skill target={f.title} owner={f.agent} /> {title(f.title)}
         </h2>
         <p>
-          {title(f.agent)} · {f.side} · {f.location || title(s.map)} ·{" "}
+          {agentName(f.agent)} · {f.side} · {f.location || title(s.map)} ·{" "}
           {f.median == null
             ? "freeze end"
             : "median " + f.median.toFixed(1) + " s"}{" "}
@@ -2158,7 +2186,9 @@ function Results({
               <div className="flex">
                 <Select
                   name="Map ability"
-                  options={Object.keys(p.abilities)}
+                  options={options(Object.keys(p.abilities), (n) =>
+                    skillName(n),
+                  )}
                   empty="All abilities"
                   value={skill}
                   change={skillSet}
@@ -2174,7 +2204,7 @@ function Results({
                 />
                 <Select
                   name="Map agent"
-                  options={Object.keys(p.agents)}
+                  options={options(Object.keys(p.agents), agentName)}
                   empty="All agents"
                   value={role}
                   change={agentSet}
@@ -2386,7 +2416,7 @@ function Results({
           );
         })}
       </section>
-      <Personnel p={p} show={show} />
+      <Personnel p={p} show={show} w={w} />
       {section !== "evolution" && evolution}
       <p>
         {data.version} · Last {s.recent} eligible series per team · 5 m cells ·

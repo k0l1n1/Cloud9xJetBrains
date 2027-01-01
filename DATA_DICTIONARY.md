@@ -1,5 +1,9 @@
 # STRATOS analytical dictionary
 
+## STRATOS 3.2 agents
+
+The local GET /api/v1/data/agents endpoint returns raw agent keys, distinct games, distinct rounds and roster appearances. Each observed target includes casts, located origins, distinct recorded slots and mapping status. See [validation](AGENT_ANALYTICS_VALIDATION.md).
+
 ## STRATOS 3.1 map update
 
 `GET /api/v1/data/maps` groups rounds by original map slug. Positions count located freeze-end snapshots. Casts count ability events and origins count the finite subset. Kills count finite killer origins. Located is the sum of these three finite counts. Outside counts located pairs beyond the half-open normalized image. Suppress the rate for unsupported transforms. No deduplication across different observation types is implied.

@@ -1,5 +1,13 @@
 # Upgrade defect log
 
+## STRATOS 3.2 agents
+
+P1 — Filtering by agent could condition the pick-rate denominator on that same agent. Pick eligibility now precedes agent and ability selection. A nullable SQL aggregate returned null for abilities without a located cast. A filtered count now reports zero located casts while retaining every recorded use.
+
+P2 — The 08.09 portrait allowlist excluded later agents. The new UUID registry provides local portraits, transparent role and skill icons, fallbacks and diagnostics.
+
+P2 — Expanding agent details on a narrow screen left the text in a compressed table cell. The mobile layout now spans the screen width and labels each status field. The browser test checks expanded width and overflow.
+
 ## STRATOS 3.1 map update
 
 P1 — The 08.09 catalog predates three standard maps. Missing registry entries and a preparation allowlist forced coordinate fallback. The shared registry now drives all three views. P1 — A grid drawing could move when the projection changed. Load now converts legacy grid marks through world coordinates. P2 — Unbounded bitmap caching, stale board state and cropping were addressed with a bounded cache, keyed board instances and a fitted square. See [verification](MAP_TEST_REPORT.md).

@@ -1,5 +1,9 @@
 # Evidence matrix
 
+## STRATOS 3.2 agents
+
+[Agent coverage](AGENT_COVERAGE_REPORT.md) includes portraits, roles, utility identities and lineup summaries. The tactical board supports coach-authored agent and ability tokens. These are instructions, separate from event observations.
+
 ## STRATOS 3.1 map update
 
 All [registered maps](MAP_COVERAGE_REPORT.md) support local plans, approximate site labels, cast density, replay and annotations. Equal-scale world plots remain available for unknown maps. No collision, floor, line-of-sight or projectile model is implied.

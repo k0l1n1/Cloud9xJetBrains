@@ -1,3 +1,12 @@
+import { Agent, Skill } from "./agent-ui";
+import {
+  agent,
+  agentName,
+  ability,
+  registry,
+  version,
+  skillName,
+} from "./agents";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Crosshair,
@@ -26,6 +35,20 @@ import {
 } from "./lib";
 import { Select } from "./shared";
 
+const tokens = new Map<string, Promise<HTMLImageElement>>();
+function token(label: string) {
+  const url = agent(label)?.portrait ?? ability(label)?.icon;
+  if (!url) return;
+  const cached = tokens.get(url);
+  if (cached) return cached;
+  const img = new Image();
+  img.src = url + "?v=" + version;
+  const pending = img.decode().then(() => img);
+  tokens.set(url, pending);
+  if (tokens.size > 32) tokens.delete(tokens.keys().next().value!);
+  void pending.catch(() => tokens.delete(url));
+  return pending;
+}
 const images = new Map<string, Promise<HTMLCanvasElement>>();
 function getPlan(url: string, digest: string) {
   const map = url + "#" + digest;
@@ -157,6 +180,10 @@ function MapBoard({
     [message, status] = useState(""),
     [slot, choose] = useState("Plan A");
   const cal = useMemo(() => calibration(game), [game]);
+  const [unit, unitSet] = useState(registry[0].name);
+  const [power, powerSet] = useState("");
+  const powers = agent(unit)?.abilities.filter((a) => a.icon) ?? [];
+  const selectedPower = power || powers[0]?.name || "";
   const moving = useRef(-1);
   const name = "stratos-ink:" + game.map + ":" + w.f.team + ":" + slot;
   function edit(next: Mark[]) {
@@ -262,6 +289,7 @@ function MapBoard({
   }, []);
   useEffect(() => {
     let disposed = false;
+    const icons = new Map<string, HTMLImageElement>();
     const render = (plan?: HTMLCanvasElement) => {
       if (disposed || !ref.current) return;
       const canvas = ref.current,
@@ -340,11 +368,23 @@ function MapBoard({
         ctx.fillStyle = "#fff";
         ctx.fillText(site, a * scale, b * scale + 5);
       }
-      if (visible) renderInk(ctx, strokes, scale);
+      if (visible) renderInk(ctx, strokes, scale, icons);
     };
     const canvas = ref.current!;
     canvas.dataset.plan = "loading";
-    const frame = requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(async () => {
+      const labels = new Set(
+        strokes
+          .filter((m) => m.tool === "Agent" || m.tool === "Ability")
+          .map((m) => m.label),
+      );
+      await Promise.allSettled(
+        [...labels].map(async (label) => {
+          const img = await token(label);
+          if (img) icons.set(label, img);
+        }),
+      );
+      if (disposed) return;
       if (cal.art && !failed)
         getPlan(cal.url, cal.digest)
           .then((plan) => {
@@ -407,6 +447,11 @@ function MapBoard({
     setPan([0, 0]);
     setZoom(1);
   }
+  const owner = hover
+    ? w.c.games
+        .find((g) => g.gid === hover.p.rid.split(".")[0])
+        ?.roster.find((p) => p.pid === hover.p.actor)?.agent
+    : undefined;
   const maps = distinct(w.games.map((g) => g.map));
   return (
     <div
@@ -488,11 +533,17 @@ function MapBoard({
                     tool,
                     color: ink,
                     label:
-                      tool === "Step"
-                        ? String(
-                            1 + strokes.filter((m) => m.tool === "Step").length,
-                          )
-                        : label,
+                      tool === "Agent"
+                        ? unit
+                        : tool === "Ability"
+                          ? selectedPower
+                          : tool === "Step"
+                            ? String(
+                                1 +
+                                  strokes.filter((m) => m.tool === "Step")
+                                    .length,
+                              )
+                            : label,
                     path: [pt],
                   },
                 ]);
@@ -514,7 +565,16 @@ function MapBoard({
                   setStrokes((s) =>
                     s.map((m, i) => (idx === i ? translate(m, dx, dy) : m)),
                   );
-                } else if (!["Move", "Delete", "Text", "Step"].includes(tool))
+                } else if (
+                  ![
+                    "Move",
+                    "Delete",
+                    "Text",
+                    "Step",
+                    "Agent",
+                    "Ability",
+                  ].includes(tool)
+                )
                   setStrokes((s) =>
                     s.map((m, i) =>
                       i === s.length - 1
@@ -571,12 +631,42 @@ function MapBoard({
                 "Text",
                 "Step",
                 "Pen",
+                "Agent",
+                "Ability",
                 "Move",
                 "Delete",
               ].map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </select>
+            {(tool === "Agent" || tool === "Ability") && (
+              <>
+                <Agent name={unit} />
+                <select
+                  aria-label="Token agent"
+                  value={unit}
+                  onChange={(e) => {
+                    unitSet(e.target.value);
+                    powerSet("");
+                  }}
+                >
+                  {registry.map((a) => (
+                    <option key={a.id}>{a.name}</option>
+                  ))}
+                </select>
+              </>
+            )}
+            {tool === "Ability" && (
+              <select
+                aria-label="Token ability"
+                value={selectedPower}
+                onChange={(e) => powerSet(e.target.value)}
+              >
+                {powers.map((a) => (
+                  <option key={a.name}>{a.name}</option>
+                ))}
+              </select>
+            )}
             <select
               aria-label="Ink color"
               value={ink}
@@ -800,7 +890,20 @@ function MapBoard({
           >
             <b>
               {w.names[hover.p.actor]} ·{" "}
-              {title(hover.p.weapon || hover.p.target)}
+              {owner && (
+                <>
+                  <Agent name={owner} size={20} />
+                  {agentName(owner)}{" "}
+                </>
+              )}
+              {hover.p.kind === cast ? (
+                <>
+                  <Skill target={hover.p.target} owner={owner} />
+                  {skillName(hover.p.target, owner)}
+                </>
+              ) : (
+                title(hover.p.weapon || hover.p.target)
+              )}
             </b>
             <br />R{hover.p.rid.split(".")[1]} · {splitTime(hover.p.sec)} ·{" "}
             {hover.p.quality === "ok" ? "Interpolated" : "Recorded"}

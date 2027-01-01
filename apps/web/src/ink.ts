@@ -7,6 +7,7 @@ export function renderInk(
   ctx: CanvasRenderingContext2D,
   marks: Mark[],
   s: number,
+  icons: Map<string, HTMLImageElement>,
 ) {
   ctx.save();
   ctx.lineWidth = 3;
@@ -23,6 +24,20 @@ export function renderInk(
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.beginPath();
+    if (tool === "Agent" || tool === "Ability") {
+      const img = icons.get(label);
+      ctx.beginPath();
+      ctx.arc(u, v, 16, 0, Math.PI * 2);
+      ctx.fillStyle = "#18181d";
+      ctx.fill();
+      ctx.stroke();
+      if (img) ctx.drawImage(img, u - 12, v - 12, 24, 24);
+      else {
+        ctx.fillStyle = color;
+        ctx.fillText(label.slice(0, 2), u, v + 5);
+      }
+      continue;
+    }
     if (tool === "Text" || tool === "Step") {
       if (tool === "Step") {
         ctx.arc(u, v, 14, 0, 2 * Math.PI);

@@ -1,4 +1,8 @@
-# STRATOS 3.0 boundaries
+# STRATOS boundaries
+
+## STRATOS 3.2 agents
+
+Only public reference art is used. Seven passives have no separate catalog icon. Historical slot changes require name-based matching. Unmatched abilities keep their original text. Partial coordinate coverage and short samples limit inference.
 
 ## STRATOS 3.1 map update
 

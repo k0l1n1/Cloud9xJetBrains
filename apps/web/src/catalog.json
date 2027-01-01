@@ -861,31 +861,5 @@
       },
       "legacyScatter": true
     }
-  },
-  "agents": [
-    "gekko",
-    "fade",
-    "breach",
-    "deadlock",
-    "raze",
-    "chamber",
-    "kayo",
-    "skye",
-    "cypher",
-    "sova",
-    "killjoy",
-    "harbor",
-    "viper",
-    "phoenix",
-    "astra",
-    "brimstone",
-    "iso",
-    "clove",
-    "neon",
-    "yoru",
-    "sage",
-    "reyna",
-    "omen",
-    "jett"
-  ]
+  }
 }

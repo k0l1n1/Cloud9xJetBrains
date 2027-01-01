@@ -1,0 +1,7 @@
+# Agent assets and usage
+
+The [Riot developer portal](https://developer.riotgames.com/docs/valorant#assets) describes the Public Content Catalog as free to use. STRATOS uses the [13.11 Riot CDN catalog](https://valorant.dyn.riotcdn.net/x/content-catalog/PublicContentCatalog-release-13.11.zip) for small character portraits, roles, names, slots and available ability images. The retired Cascade icon comes from [08.09](https://valorant.dyn.riotcdn.net/x/content-catalog/PublicContentCatalog-release-08.09.zip). Playable UUIDs and role assignments were cross-checked against [Valorant-API](https://valorant-api.com/v1/agents?isPlayableCharacter=true). Riot lists [Hush](https://playvalorant.com/en-us/agents/hush/) as a separate playable character. The duplicate KAY/O record with no ability metadata is excluded.
+
+The installer uses reviewed compressed member ranges and hashes. Runtime images are transparent, aspect-preserving PNGs at up to 144 pixels for portraits, 64 for abilities and 48 for roles. Full character splashes were unnecessary. No external runtime requests are required.
+
+Riot owns the underlying art. The project MIT license excludes it. See [NOTICE](NOTICE.md), [developer policies](https://developer.riotgames.com/policies/general) and [usage terms](https://www.riotgames.com/en/legal). Asset availability does not grant commercial or deployment approval. Keep historical player data, outputs and screenshots private under the [starter license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md).
