@@ -16,3 +16,11 @@ $env:PYTHONPATH = "$PWD\apps\api"
 The machine-local transcripts are in the ignored .stratos-pycharm.log and .stratos-community.log. They contain machine-specific paths. Capture a fresh run for the submission. No interactive IDE session, Air, Junie, plugin authorship or sponsor approval is claimed.
 
 The final helper run included an eleventh regression test checking cardinal directions and the unsupported-map fallback for cluster descriptions.
+
+## Preparation upgrade
+
+On 1 January 2027 the PyCharm command-line pytest helper ran `apps/api/tests/test_preparation.py` and reported all three tests passed in 2.63 seconds. Its TeamCity output covered blocked series splits, eligibility and evidence through the API, percentile suppression and series permutation comparisons. One Starlette test-client warning was recorded. This was a command-line helper run. No interactive IDE session or AI completion is claimed.
+
+## 3.0 regression workflow
+
+The PyCharm pytest helper can run the updated synthetic preparation tests. The reproducible native verification command remains `py -3.12 scripts/run.py verify`. The project makes no claim of an AI workflow bonus, IDE recording or Junie usage.

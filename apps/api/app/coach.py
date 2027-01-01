@@ -335,6 +335,29 @@ def ask(data: Ask) -> Answer:
         answer += " " + scope([g for g in games if g.gid in game_ids], f, len(a.rounds))
         if topic in ("utility", "pattern", "trend") and a.summary[-1] not in answer:
             answer += " " + a.summary[-1]
+    measures = []
+    step = "Check the filters and widen the historical sample."
+    if refs and len(ids) < 2:
+        measures = [
+            a.metrics[i]
+            for i in {"weapon": (3, 7, 8), "opening": (2, 9), "trend": (6, 1)}.get(
+                topic, (6, 2, 3)
+            )
+        ]
+        step = {
+            "weapon": "Compare first contact with the freeze-end holder in replay.",
+            "opening": "Review opening deaths and rehearse trade spacing.",
+            "trend": "Compare two non-overlapping series windows in Strategy evolution.",
+        }.get(
+            topic,
+            "Compare two supporting rounds, then rehearse an alternative opening.",
+        )
     return Answer(
-        text=answer, refs=list(dict.fromkeys(refs))[:12], mode=mode, filters=f
+        measures=measures,
+        next_action=step,
+        limitations="Historical selection only. Cast origins are interpolated. Weapon purchases and future behavior are unknown.",
+        text=answer,
+        refs=list(dict.fromkeys(refs))[:12],
+        mode=mode,
+        filters=f,
     )

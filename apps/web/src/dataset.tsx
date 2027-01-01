@@ -59,7 +59,7 @@ export function Dataset() {
     retain(d);
     setVersion((v) => v + 1);
   }
-  async function job(action: "validate" | "retry" | "resume") {
+  async function job(action: "validate" | "retry" | "resume" | "release") {
     setBusy(true);
     setMessage("");
     try {
@@ -69,6 +69,20 @@ export function Dataset() {
         signal: AbortSignal.timeout(20000),
       });
       if (!res.ok) throw Error((await res.json()).detail || "Operation failed");
+      if (action === "release") {
+        const result = await res.json();
+        setMessage(
+          (result.current
+            ? "Installed revision matches. "
+            : "Release review required before importing. ") +
+            result.new +
+            " new series · " +
+            result.absent +
+            " absent · " +
+            result.revision.slice(0, 10),
+        );
+        return;
+      }
       setMessage("Job started. Refresh imports when it finishes.");
       refresh();
     } catch (err) {
@@ -100,6 +114,15 @@ export function Dataset() {
         </button>
       </header>
       <div className="pad stack">
+        {d?.managed && (
+          <button
+            className="btn"
+            disabled={busy || d.running}
+            onClick={() => job("release")}
+          >
+            Check official GRID release
+          </button>
+        )}
         {error && <span role="alert">{error}</span>}
         {!d && !error && <span role="status">Reading local checkpoints…</span>}
         {d && (

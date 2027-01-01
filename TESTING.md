@@ -37,3 +37,22 @@ Windows, Intel Core i5-1235U, 12 logical processors, 8 GB installed memory, Pyth
 
 ## Limitations
 No exhaustive fault injection, load test, long replay memory profile, screen reader audit, continuous movement reconstruction, live feed, cross-browser certification or map-by-patch alignment guarantee. The UI clips analytical point responses to the first 30,000 when applicable and surfaces a warning. Rates use the complete selected set. Round history, materialized analyses and the roster catalog are intended for a local coach. The browser uses the HTTP replay endpoint, so it has no live WebSocket reconnection loop. The optional model routes intents only, and free-form dialogue and arbitrary queries are outside its scope. Some aggregates share one versioned analysis endpoint. A dedicated endpoint for every suggested view was unnecessary for the local UI.
+
+## STRATOS 2.0 preparation checks
+
+The isolated verify command uses synthetic data and includes the original coaching workflow, preparation and error recovery. The latter two specs check date and scope round trips, navigation, stale selections, an injected HTTP 503, retry, comparison, keyboard radar controls, saved snapshots, exports and tasks. Keep real-data Playwright output private.
+
+With the managed environment configured, the production services up and the licensed release available, run the following separately from isolated tests.
+
+```powershell
+$env:STRATOS_FULL="1"
+py -3.12 scripts/run.py e2e
+./.venv/Scripts/python.exe scripts/check_preparation.py
+Remove-Item Env:STRATOS_FULL
+```
+
+The private script expects ten eligible opponent series on the reference map. It compares catalog membership, SQL counts and all five finding families, checks hit identities and split arithmetic, then reconciles all included feed files with the independent decoder. The reference scope is described in [demo setup](DEMO_DATA_SETUP.md). Use an authorized browser profile. Inspect the two A4 PDFs, including chart labels, dates, exercise checkboxes, context and notes. A byte-length assertion alone cannot check pagination.
+
+## Studio regression
+
+The additional studio spec opens historical evidence, prepares a report, inspects an observed exception when using the full import, queries the selected profile, saves a task and note, draws and restores a board, uses meeting controls and exports an annotated A4 report. The edge spec intercepts one evidence GET to test recovery. The dashboard workflow opens Analyst mode to access the retained specialist tools. The completion report distinguishes workflow assertions from manual and private checks.

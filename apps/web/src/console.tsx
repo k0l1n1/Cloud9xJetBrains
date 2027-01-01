@@ -2,7 +2,19 @@
 import { useState, useEffect, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { Board } from "./board";
+import dynamic from "next/dynamic";
+import { InspectRounds } from "./inspect";
+const Prep = dynamic(() => import("./prep"), {
+  loading: () => <div role="status">Loading preparation tools…</div>,
+});
 import {
+  ClipboardList,
+  Radar,
+  Fingerprint,
+  TrendingUp,
+  Swords,
+  ListChecks,
+  Bookmark,
   LayoutDashboard,
   ScanSearch,
   Waypoints,
@@ -57,6 +69,12 @@ import { Reports, Assistant } from "./writing";
 
 const nav: [string, string, LucideIcon, string][] = [
   ["dashboard", "Dashboard", LayoutDashboard, "Team overview"],
+  [
+    "match-preparation",
+    "Match preparation",
+    ClipboardList,
+    "Match preparation",
+  ],
   ["scouting", "Scouting", ScanSearch, "Opponent scouting"],
   ["tactical-map", "Tactical map", MapIcon, "Tactical map"],
   ["replay", "Match replay", Clapperboard, "Historical match replay"],
@@ -67,15 +85,39 @@ const nav: [string, string, LucideIcon, string][] = [
   ["self-scouting", "Self-scouting", ShieldCheck, "Self-scouting"],
   ["assistant", "Analyst", Sparkles, "STRATOS Analyst"],
   ["reports", "Reports", FileText, "Scouting reports"],
+  ["tactical-dna", "Tactical DNA", Radar, "Tactical DNA"],
+  ["predictability", "Predictability", Fingerprint, "Predictability"],
+  ["counter-strategy", "Counter-strategy", Swords, "Counter-strategy"],
+  ["evolution", "Strategy evolution", TrendingUp, "Strategy evolution"],
+  ["practice-planner", "Practice planner", ListChecks, "Practice planner"],
+  ["bookmarks", "Bookmarks", Bookmark, "Bookmarks"],
+  ["data-status", "Data status", Database, "Data status"],
   ["settings", "Settings", Settings, "Settings"],
 ];
+const groups: Record<string, string[]> = {
+  Workspace: ["dashboard", "match-preparation", "scouting"],
+  Analysis: ["tactical-map", "replay", "compare"],
+  Coaching: ["assistant", "practice-planner", "reports"],
+  "More tools": [
+    "self-scouting",
+    "utility",
+    "operator",
+    "patterns",
+    "tactical-dna",
+    "predictability",
+    "counter-strategy",
+    "evolution",
+    "bookmarks",
+  ],
+  System: ["data-status", "settings"],
+};
 function Logo() {
   return (
     <div className="brand">
       <svg width="34" height="33" viewBox="0 0 40 34" aria-hidden>
-        <path fill="#38bdf8" d="M1 24 16 1h22l-5 7H20L10 24Z" />
-        <path fill="#a0e5ff" d="M14 23 22 11h9l-8 12Z" />
-        <path fill="#119ce6" d="M39 10 24 33H2l5-7h13l10-16Z" />
+        <path fill="#f5f5f5" d="M1 24 16 1h22l-5 7H20L10 24Z" />
+        <path fill="#a1a1aa" d="M14 23 22 11h9l-8 12Z" />
+        <path fill="#dddde1" d="M39 10 24 33H2l5-7h13l10-16Z" />
       </svg>
       <b>STRATOS</b>
     </div>
@@ -99,7 +141,28 @@ function keyMap(pairs: string[][]): Record<string, string> {
   return Object.fromEntries(pairs.sort((a, b) => a[1].localeCompare(b[1])));
 }
 export default function Console() {
-  const path = usePathname().slice(1);
+  const [path, profileId] = usePathname().slice(1).split("/");
+  const [fold, foldGroup] = useState<string[]>(
+    groups["More tools"].includes(path) ? [] : ["More tools"],
+  );
+  const [analyst, mode] = useState(false);
+  function remember(key: string, v: boolean) {
+    try {
+      localStorage.setItem(key, String(v));
+    } catch {}
+  }
+
+  const special = [
+    "match-preparation",
+    "self-scouting",
+    "tactical-dna",
+    "predictability",
+    "counter-strategy",
+    "evolution",
+    "practice-planner",
+    "bookmarks",
+    "data-status",
+  ].includes(path);
   const [section, label, , heading] = nav.find((r) => r[0] === path) || nav[0];
   const [rev, retry] = useState(0),
     [collapsed, collapse] = useState(false),
@@ -133,6 +196,65 @@ export default function Console() {
     Object.keys(teams).find((id) => teams[id] === "Cloud9") ||
     Object.keys(teams)[0];
   const f = custom || initial(def);
+  const [restored, restore] = useState(false);
+  useEffect(() => {
+    function load() {
+      const params = new URLSearchParams(location.search);
+      const team = params.get("team");
+      if (team) {
+        const value: Record<string, string | number> = { team };
+        for (const k of [
+          "map",
+          "side",
+          "opponent",
+          "tournament",
+          "player",
+          "agent",
+          "ability",
+          "weapon",
+          "patch",
+          "since",
+          "until",
+          "phase",
+          "number",
+          "start",
+          "stop",
+          "radius",
+          "trade",
+        ]) {
+          const v = params.get(k);
+          if (v)
+            value[k] = ["number", "start", "stop", "radius", "trade"].includes(
+              k,
+            )
+              ? Number(v)
+              : v;
+        }
+        set({ ...initial(team), ...value });
+      } else set(undefined);
+      select(params.get("round") || "");
+      restore(true);
+    }
+    load();
+    try {
+      collapse(localStorage.getItem("slim") === "true" && innerWidth > 1000);
+      const on = localStorage.getItem("analyst") === "true";
+      mode(on);
+      if (on) foldGroup([]);
+    } catch {}
+    window.addEventListener("popstate", load);
+    return () => window.removeEventListener("popstate", load);
+  }, []);
+  useEffect(() => {
+    if (restored && f.team) {
+      const params = new URLSearchParams(query(f).split("?")[1]);
+      const draft = new URLSearchParams(location.search).get("prep");
+      if (draft && (special || section === "replay")) params.set("prep", draft);
+      if (rid && section === "replay") params.set("round", rid);
+      if (location.search !== "?" + params.toString())
+        window.history.replaceState(null, "", location.pathname + "?" + params);
+    }
+  }, [f, rid, section, restored, special]);
   const { data: a, error: issue } = useData<S["Analysis"]>(
     c && f.team ? query(f) : "",
     rev,
@@ -158,7 +280,9 @@ export default function Console() {
   const matching = new Set(a?.rounds.map((r) => r.gid)),
     games = all.filter((g) => matching.has(g.gid));
   const go = (s: string) => {
-    window.history.pushState(null, "", "/" + s);
+    window.history.pushState(null, "", "/" + s + location.search);
+    if (groups["More tools"].includes(s))
+      foldGroup((old) => old.filter((x) => x !== "More tools"));
     setOpen(false);
     setSearch(false);
     showBookmarks(false);
@@ -200,6 +324,7 @@ export default function Console() {
     c && a
       ? {
           c,
+          analyst,
           a,
           f,
           update,
@@ -232,7 +357,27 @@ export default function Console() {
     f.stop != null ? "Until " + f.stop + "s" : null,
   ].filter(Boolean);
   function body(w: Workspace) {
-    if (section === "reports") return <Reports w={w} />;
+    if (special)
+      return (
+        <>
+          <Prep w={w} section={section} profileId={profileId} />
+          {section === "self-scouting" && w.games.length > 0 && (
+            <details>
+              <summary>Original self-scouting patterns</summary>
+              <Patterns w={w} self />
+            </details>
+          )}
+        </>
+      );
+    if (section === "reports")
+      return (
+        <>
+          <button className="btn" onClick={() => go("match-preparation")}>
+            Open saved preparations
+          </button>
+          <Reports w={w} />
+        </>
+      );
     if (section === "settings")
       return (
         <div className="stack">
@@ -367,7 +512,7 @@ export default function Console() {
           <Review w={w} rid={rid || w.a.rounds.at(-1)!.rid} set={select} />
         );
       case "assistant":
-        return <Assistant w={w} />;
+        return <Assistant key={query(f)} w={w} />;
     }
   }
   return (
@@ -383,23 +528,48 @@ export default function Console() {
       )}
       <aside>
         <Logo />
+        <button
+          className="sideSearch"
+          title="Search workspace"
+          onClick={() => setSearch(true)}
+        >
+          <Search size={15} />
+          Search…<kbd>Ctrl K</kbd>
+        </button>
         <nav>
-          {nav.map(([id, name, Icon], i) => (
-            <div key={id}>
-              {[0, 4, 9].includes(i) && (
-                <h4>
-                  {i === 0 ? "Workspace" : i === 4 ? "Intelligence" : "Tools"}
-                </h4>
-              )}
+          {Object.entries(groups).map(([title, items]) => (
+            <div key={title}>
               <button
-                className={section === id ? "active" : ""}
-                title={name}
-                aria-current={section === id ? "page" : undefined}
-                onClick={() => go(id)}
+                className="groupLabel"
+                aria-expanded={!fold.includes(title)}
+                onClick={() =>
+                  foldGroup(
+                    fold.includes(title)
+                      ? fold.filter((n) => n !== title)
+                      : [...fold, title],
+                  )
+                }
               >
-                <Icon />
-                {name}
+                {title}
+                <ChevronRight size={12} />
               </button>
+              {!fold.includes(title) &&
+                items.map((key) => {
+                  const [id, name, Icon] = nav.find((n) => n[0] === key)!;
+                  return (
+                    <button
+                      className={section === id ? "active" : ""}
+                      title={name}
+                      aria-label={name}
+                      key={id}
+                      aria-current={section === id ? "page" : undefined}
+                      onClick={() => go(id)}
+                    >
+                      <Icon />
+                      {name}
+                    </button>
+                  );
+                })}
             </div>
           ))}
         </nav>
@@ -421,7 +591,10 @@ export default function Console() {
           <button
             className="desktop"
             title="Toggle navigation"
-            onClick={() => collapse(!collapsed)}
+            onClick={() => {
+              collapse(!collapsed);
+              remember("slim", !collapsed);
+            }}
           >
             <PanelLeft />
           </button>
@@ -436,8 +609,24 @@ export default function Console() {
           <span>Workspace</span>
           <ChevronRight size={14} />
           <b>{label}</b>
+          <div className="push modes">
+            {["Coach", "Analyst"].map((v, i) => (
+              <button
+                key={v}
+                aria-label={v + " mode"}
+                aria-pressed={analyst === !!i}
+                onClick={() => {
+                  mode(!!i);
+                  remember("analyst", !!i);
+                  foldGroup(i ? [] : ["More tools"]);
+                }}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
           <button
-            className="push search"
+            className="search"
             title="Search"
             onClick={() => setSearch(true)}
           >
@@ -463,27 +652,34 @@ export default function Console() {
         <main>
           <div className="heading">
             <div>
-              <h1>{heading}</h1>
-              {c && a && (
+              <h1>{section === "dashboard" ? "Overview" : heading}</h1>
+              {c && a && !special && (
                 <span>
                   {distinct(games.map((g) => g.sid)).length} matches <i />{" "}
                   {games.length} maps <i /> {a.rounds.length.toLocaleString()}{" "}
-                  rounds
+                  rounds{" "}
+                  {section === "dashboard" &&
+                    games.length > 0 &&
+                    " · Latest " + games[0].date}
                 </span>
               )}
             </div>
-            {section !== "reports" && section !== "settings" && (
+            {!special && section !== "reports" && section !== "settings" && (
               <button
                 className="primary push"
-                disabled={!games.length}
-                onClick={() => go("reports")}
+                disabled={!games.length && section !== "dashboard"}
+                onClick={() =>
+                  go(section === "dashboard" ? "match-preparation" : "reports")
+                }
               >
                 <Plus size={17} />
-                Create report
+                {section === "dashboard"
+                  ? "Prepare for a match"
+                  : "Create report"}
               </button>
             )}
           </div>
-          {team && (
+          {team && !special && (
             <>
               <div className="filters flex">
                 <Select
@@ -643,7 +839,7 @@ export default function Console() {
             </>
           ) : w ? (
             <>
-              {a?.clipped && (
+              {!special && a?.clipped && (
                 <small>
                   Showing first 30,000 events. Narrow the date or map selection
                   for full point coverage.
@@ -742,6 +938,13 @@ export default function Console() {
                 />
               )}
             </>
+          )}
+          {!!proof.refs.length && (
+            <InspectRounds
+              w={w}
+              refs={proof.refs}
+              events={pattern?.event_ids}
+            />
           )}
           <RoundList
             w={{ ...w, play: (id) => play(id, proof.scope) }}

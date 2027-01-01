@@ -1,0 +1,686 @@
+"""Historical preparation. The unit of evidence is a round, grouped by series."""
+
+import hashlib
+import json
+import math
+import tempfile
+from collections import Counter, defaultdict
+from datetime import date
+from functools import lru_cache
+from statistics import median
+from typing import Literal
+
+import duckdb
+import numpy as np
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field, model_validator
+
+from app.analytics import CAST, KILL, anchor, library, phase, query, revision
+from app.config import STATE
+from app.grid import Row
+from app.models import ID, Game
+
+router = APIRouter(prefix="/api/v1")
+VERSION = "prep-2.0"
+
+
+class Scope(BaseModel):
+    team: ID
+    opponent: ID
+    map: ID
+    side: Literal["attacker", "defender", ""] = ""
+    tournament: str = ""
+    since: date | None = None
+    until: date | None = None
+    patch: str = ""
+    player: str = ""
+    agent: str = ""
+    recent: int = Field(default=10, ge=1, le=30)
+    minimum: int = Field(default=10, ge=3, le=100)
+    previous_start: date | None = None
+    previous_end: date | None = None
+    previous_event: str = ""
+    previous_patch: str = ""
+
+    @model_validator(mode="after")
+    def check_dates(self) -> "Scope":
+        if self.team == self.opponent:
+            raise ValueError("Select different teams")
+        for start, end in [
+            (self.since, self.until),
+            (self.previous_start, self.previous_end),
+        ]:
+            if start and end and start > end:
+                raise ValueError("Check date order")
+        return self
+
+
+DEFINITIONS = {
+    "Early utility": "Rounds with a selected cast in [0,20) seconds / eligible rounds.",
+    "Buy phase": "Rounds with a selected cast before freeze end / eligible rounds.",
+    "Layered utility": "Rounds with at least two selected casts in [0,20) seconds / eligible rounds.",
+    "Late utility": "Rounds with a selected cast at or after 60 seconds / eligible rounds including short rounds.",
+    "Opening win": "First opposing kill credited to selection / opening duels involving selection.",
+    "Operator": "Rounds holding an Operator at freeze end / rounds with complete selected inventories.",
+    "Round win": "Rounds won by the team / eligible rounds.",
+}
+TACTICS = {
+    "Origin": (
+        "A recurring origin can cue a familiar utility routine.",
+        "Scout the caster’s approach before committing.",
+        "Delay the entry and probe elsewhere.",
+        "Waiting can give up space.",
+        "Run a clear and a delayed re-hit from the same opening.",
+    ),
+    "Sequence": (
+        "Successive casts may leave a timing window.",
+        "Call the second cue before crossing.",
+        "Change the entry timing.",
+        "The second cast may be held back.",
+        "Rehearse a fake followed by a regroup.",
+    ),
+    "Opening": (
+        "First contact often begins from this area.",
+        "Pair the first peek with a trade.",
+        "Use a different approach.",
+        "A paired peek exposes two players.",
+        "Practice a flash and a spaced trade.",
+    ),
+    "Operator": (
+        "A freeze-end holder can shape first contact.",
+        "Deny the initial long sightline.",
+        "Probe with a shoulder peek.",
+        "Utility spent early may be needed later.",
+        "Practice crossing after a smoke and clearing a second angle.",
+    ),
+    "Timing": (
+        "A repeated cast window may be readable.",
+        "Wait for the utility cue before contact.",
+        "Take space before that window.",
+        "Timing changes can isolate the entry.",
+        "Repeat the entry with two timings and compare trade spacing.",
+    ),
+}
+
+
+def choose(
+    games: list[Game], s: Scope, team: str, previous: bool = False
+) -> list[Game]:
+    event, patch, start, end = (
+        (s.previous_event, s.previous_patch, s.previous_start, s.previous_end)
+        if previous
+        else (s.tournament, s.patch, s.since, s.until)
+    )
+    return [
+        g
+        for g in games
+        if team in g.teams
+        and g.map == s.map
+        and (not event or g.tournament == event)
+        and (not patch or g.patch == patch)
+        and (not start or g.date >= str(start))
+        and (not end or g.date <= str(end))
+        and (
+            team != s.opponent
+            or any(
+                p.team == team
+                and (not s.player or p.pid == s.player)
+                and (not s.agent or p.agent == s.agent)
+                for p in g.roster
+            )
+        )
+    ]
+
+
+def take(gs: list[Game], limit: int, skip: int = 0) -> list[Game]:
+    keys = list(dict.fromkeys(g.sid for g in gs))[skip : skip + limit]
+    return [g for g in gs if g.sid in keys]
+
+
+def stats(pool: dict[str, str], hits: set[str]) -> Row:
+    """Series bootstrap of a ratio of sums. No interval for boundary samples."""
+    counts = Counter(pool.values())
+    yes = Counter(pool[r] for r in hits)
+    ci = None
+    if len(counts) >= 6 and 0 < len(hits) < len(pool):
+        pairs = np.array([(yes[k], counts[k]) for k in sorted(counts)])
+        samples = pairs[
+            np.random.default_rng(42).integers(len(pairs), size=(1000, len(pairs)))
+        ].sum(axis=1)
+        spread = np.quantile(samples[:, 0] / samples[:, 1], [0.025, 0.975])
+        if spread[0] < spread[1]:
+            ci = spread.tolist()
+    return dict(
+        hits=len(hits),
+        total=len(pool),
+        series=len(counts),
+        rate=len(hits) / len(pool) if pool else None,
+        ci=ci,
+        refs=sorted(hits),
+        eligible=list(pool),
+    )
+
+
+def evidence_label(summary: Row) -> str:
+    if summary["total"] < 10:
+        return "Limited evidence"
+    if (
+        summary["total"] < 30
+        or not summary["ci"]
+        or summary["ci"][1] - summary["ci"][0] > 0.3
+    ):
+        return "Exploratory"
+    return "Narrower interval"
+
+
+def screen(pool: dict[str, str], hits: dict[str, list[Row]], split: set[str]) -> Row:
+    before = {r: k for r, k in pool.items() if k not in split}
+    after = {r: k for r, k in pool.items() if k in split}
+    return dict(
+        discovery=stats(before, before.keys() & hits.keys()),
+        validation=stats(after, after.keys() & hits.keys()),
+    )
+
+
+def exceptions(
+    pool: dict[str, str], hits: dict[str, list[Row]], missing: set[str]
+) -> list[str]:
+    """Recorded non-hits only. An unlocated candidate cannot disprove a cell hit."""
+    return [rid for rid in pool if rid not in hits and rid not in missing]
+
+
+def sample(
+    gs: list[Game],
+    team: str,
+    s: Scope,
+    prior: bool = False,
+    reference: Row | None = None,
+) -> Row:
+    games = {g.gid: g for g in gs}
+    rs, people, events = query(gs, subject=team)
+    roster: dict[str, dict[str, Row]] = defaultdict(dict)
+    byround: dict[str, list[Row]] = defaultdict(list)
+    for p in people:
+        if s.side and p["side"] != s.side:
+            continue
+        if team == s.opponent and (
+            (s.player and p["pid"] != s.player) or (s.agent and p["agent"] != s.agent)
+        ):
+            continue
+        roster[p["rid"]][p["pid"]] = p
+    for e in events:
+        byround[e["rid"]].append(e)
+    pools: dict[tuple[str, ...], dict[str, str]] = defaultdict(dict)
+    groups: dict[tuple[str, ...], dict[str, list[Row]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    samples: dict[str, dict[str, str]] = defaultdict(dict)
+    positives: dict[str, set[str]] = defaultdict(set)
+    rounds: dict[str, Row] = {}
+    points: list[Row] = []
+    players: dict[str, Row] = {}
+    abilities: dict[str, list[str]] = defaultdict(list)
+    weapons: Counter[str] = Counter()
+    timing: Counter[str] = Counter()
+    gaps: dict[tuple[str, ...], set[str]] = defaultdict(set)
+    covered: Counter[tuple[str, ...]] = Counter()
+    available: Counter[tuple[str, ...]] = Counter()
+    picked: dict[str, set[str]] = defaultdict(set)
+    for r in rs:
+        rid, gid, sid = r["rid"], r["gid"], r["sid"]
+        persons = roster.get(rid)
+        if not persons:
+            continue
+        side = next(iter(persons.values()))["side"]
+        casts = [e for e in byround[rid] if e["kind"] == CAST and e["actor"] in persons]
+        kills = [e for e in byround[rid] if e["kind"] == KILL]
+        first = kills[0] if kills else None
+        opener = None
+        if first and (first["actor"] in persons or first["target"] in persons):
+            opener = first["actor"] in persons
+        known = all(p["items"] is not None for p in persons.values())
+        owners = (
+            [pid for pid, p in persons.items() if "operator" in (p["items"] or [])]
+            if known
+            else None
+        )
+        loadout = (
+            sum(p["value"] for p in persons.values())
+            if all(p["value"] is not None for p in persons.values())
+            else None
+        )
+        win = r["winner"] == team
+        rounds[rid] = dict(
+            sid=sid,
+            gid=gid,
+            n=r["n"],
+            date=games[gid].date,
+            side=side,
+            win=win,
+            owners=owners,
+            loadout=loadout,
+        )
+        early = sum(0 <= e["sec"] < 20 for e in casts)
+        flags = [
+            early > 0,
+            any(e["sec"] < 0 for e in casts),
+            early >= 2,
+            any(e["sec"] >= 60 for e in casts),
+            opener,
+            None if owners is None else bool(owners),
+            win,
+        ]
+        for label, flag in zip(DEFINITIONS, flags, strict=True):
+            if flag is not None:
+                samples[label][rid] = sid
+                if flag:
+                    positives[label].add(rid)
+        for pid, p in persons.items():
+            agent = p["agent"]
+            base = (side, pid, agent)
+            pools[base][rid] = sid
+            picked[agent].add(gid)
+            player = players.setdefault(
+                pid,
+                dict(
+                    id=pid,
+                    name=p["name"],
+                    rounds=0,
+                    held=[],
+                    known=0,
+                    casts=0,
+                    openings=[],
+                    deaths=[],
+                    operator_kills=[],
+                ),
+            )
+            player["rounds"] += 1
+            if p["items"] is not None:
+                player["known"] += 1
+                pools[(*base, "Operator")][rid] = sid
+                if "operator" in p["items"]:
+                    player["held"].append(rid)
+                    groups[(*base, "Operator", "Freeze-end possession")][rid] = []
+            seq = [e for e in casts if e["actor"] == pid and e["sec"] < 20][:2]
+            if len(seq) == 2:
+                groups[
+                    (*base, "Sequence", seq[0]["target"] + " → " + seq[1]["target"])
+                ][rid] = seq
+        for e in casts + kills:
+            if e["actor"] not in persons:
+                if e is first and e["target"] in persons:
+                    players[e["target"]]["deaths"].append(rid)
+                continue
+            pid = e["actor"]
+            base = (side, pid, persons[pid]["agent"])
+            is_cast = e["kind"] == CAST
+            band = phase(e["sec"])
+            if is_cast:
+                players[pid]["casts"] += 1
+                abilities[e["target"]].append(rid)
+                timing[band] += 1
+                available[(*base, e["target"])] += 1
+                groups[(*base, "Timing", e["target"] + " · " + band)][rid].append(e)
+            else:
+                weapons[e["weapon"] or "unknown"] += 1
+                if e["weapon"] == "operator":
+                    players[pid]["operator_kills"].append(rid)
+                if e is first:
+                    players[pid]["openings"].append(rid)
+                if e is not first and e["weapon"] != "operator":
+                    continue
+            points.append({**e, "opening": e is first, "agent": base[2]})
+            if (is_cast or e is first) and (e["x"] is None or e["y"] is None):
+                gaps[(*base, e["target"] if is_cast else "First kill")].add(rid)
+            if e["x"] is not None and e["y"] is not None and (is_cast or e is first):
+                kind = "Origin" if is_cast else "Opening"
+                skill = e["target"] if is_cast else "First kill"
+                covered[(*base, skill)] += 1
+                cell = f"{math.floor(e['x'] / 500)},{math.floor(e['y'] / 500)}"
+                groups[(*base, kind, skill, cell)][rid].append(e)
+            if e is first:
+                available[(*base, "First kill")] += 1
+    dna = []
+    series = list(dict.fromkeys(r["sid"] for r in rounds.values()))
+    for label, formula in DEFINITIONS.items():
+        metric = stats(samples[label], positives[label])
+        history = []
+        for sid in series:
+            ids = [rid for rid, k in samples[label].items() if k == sid]
+            history.append(
+                dict(
+                    sid=sid,
+                    hits=len(set(ids) & positives[label]),
+                    total=len(ids),
+                    refs=[i for i in ids if i in positives[label]],
+                    eligible=ids,
+                )
+            )
+        dna.append(
+            dict(
+                **metric,
+                name=label,
+                formula=formula,
+                strength=evidence_label(metric),
+                history=history,
+            )
+        )
+    if prior:
+        reference_counts = {
+            key: (len(h), len(pools[key[:3]])) for key, h in groups.items()
+        }
+    else:
+        reference_counts = {}
+    findings = []
+    split = set(series[-max(1, len(series) // 3) :]) if len(series) >= 4 else set()
+    family = sum(
+        any(pool_sid not in split for pool_sid in (rounds[r]["sid"] for r in h))
+        for h in groups.values()
+    )
+    for key, hits in groups.items():
+        if prior or len(hits) < 3:
+            continue
+        side, pid, agent, kind, skill, *cell_key = key
+        base = (side, pid, agent)
+        pool = pools[(*base, "Operator") if kind == "Operator" else base]
+        if len(pool) < s.minimum:
+            continue
+        windows = screen(pool, hits, split)
+        discovery = windows["discovery"]
+        if discovery["hits"] < 3:
+            continue
+        metric = stats(pool, set(hits))
+        observations = [e for batch in hits.values() for e in batch]
+        place = ""
+        if cell_key:
+            x, y = map(int, cell_key[0].split(","))
+            place = anchor(s.map, x * 500 + 250, y * 500 + 250)
+        coverage = (
+            covered[(*base, skill)] / available[(*base, skill)]
+            if cell_key
+            else len(pool) / len(pools[base])
+        )
+        # Rank using the discovery window only. Validation never gates inclusion.
+        n = discovery["total"]
+        rate = discovery["rate"]
+        support = len({pool[i] for i in discovery["refs"]})
+        last = max(series.index(pool[i]) for i in discovery["refs"])
+        score = (
+            rate
+            * math.sqrt(n / (n + 20))
+            * min(support / 3, 1)
+            * (0.8 + 0.2 * (last + 1) / len(series))
+            * (1.25 if kind in ("Opening", "Origin", "Operator") else 1)
+        )
+        baseline = None
+        if reference is not None:
+            before_pool = reference["pool"].get(
+                (*base, "Operator") if kind == "Operator" else base, {}
+            )
+            if before_pool:
+                baseline = reference["counts"].get(key, (0, 0))[0] / len(before_pool)
+        # Quality of recorded spatial observations in discovery only.
+        if cell_key:
+            observed = [
+                e
+                for r in discovery["eligible"]
+                for e in byround[r]
+                if e["actor"] == pid
+                and (
+                    (kind == "Origin" and e["kind"] == CAST and e["target"] == skill)
+                    or (
+                        kind == "Opening"
+                        and e["kind"] == KILL
+                        and e
+                        is next((j for j in byround[r] if j["kind"] == KILL), None)
+                    )
+                )
+            ]
+            quality = sum(
+                e["x"] is not None and e["y"] is not None for e in observed
+            ) / len(observed)
+        else:
+            quality = n / sum(k not in split for k in pools[base].values())
+        score *= quality * (1 + abs(rate - baseline) if baseline is not None else 1)
+        validation = windows["validation"]
+        held = validation["series"]
+        repeats = len({pool[r] for r in validation["refs"]})
+        adjusted = (
+            min(
+                1.0,
+                family
+                * sum(math.comb(held, i) for i in range(repeats, held + 1))
+                / 2**held,
+            )
+            if held >= 6
+            else None
+        )
+        interpretation, action, alternative, risk, drill = TACTICS[kind]
+        seconds = [e["sec"] for e in observations]
+        findings.append(
+            dict(
+                **metric,
+                **windows,
+                exceptions=exceptions(
+                    pool, hits, gaps.get((*base, skill), set()) if cell_key else set()
+                ),
+                baseline=baseline,
+                adjusted=adjusted,
+                repeats=repeats,
+                pattern_id=hashlib.sha256(
+                    json.dumps((VERSION, team, s.map, key)).encode()
+                ).hexdigest()[:20],
+                team_id=team,
+                map=s.map,
+                kind=kind,
+                side=side,
+                agent=agent,
+                player=pid,
+                title=skill,
+                location=place,
+                median=median(seconds) if seconds else None,
+                distinct_games=len({rounds[r]["gid"] for r in hits}),
+                distinct_series=len({pool[r] for r in hits}),
+                wins=sum(rounds[r]["win"] for r in hits),
+                coverage=coverage,
+                events=[e["eid"] for e in observations],
+                strength="Limited evidence"
+                if metric["total"] < 10 or coverage < 0.9
+                else "Exploratory",
+                score=score,
+                reason=f"{discovery['hits']}/{n} discovery rounds · {support} supporting series · last seen in series {last + 1} · {kind.lower()} evidence · {quality:.0%} complete",
+                interpretation=interpretation,
+                action=action,
+                alternative=alternative,
+                risk=risk,
+                drill=drill,
+            )
+        )
+    findings.sort(key=lambda p: (-p["score"], p["pattern_id"]))
+    # Keep top-ranked results while giving uncommon categories space.
+    reserved = {
+        entry["pattern_id"]
+        for kind in TACTICS
+        for entry in [f for f in findings if f["kind"] == kind][:5]
+    }
+    keep = set(reserved)
+    for entry in findings:
+        if len(keep) >= 80:
+            break
+        keep.add(entry["pattern_id"])
+    findings = [f for f in findings if f["pattern_id"] in keep]
+    costs = [
+        r["loadout"]
+        for r in rounds.values()
+        if r["loadout"] is not None and r["owners"] is not None
+    ]
+    pivot = median(costs) if costs else None
+    economy = []
+    if pivot is not None:
+        for low in (True, False):
+            eligible = {
+                i: r["sid"]
+                for i, r in rounds.items()
+                if r["owners"] is not None
+                and r["loadout"] is not None
+                and (r["loadout"] < pivot) == low
+            }
+            economy.append(
+                stats(eligible, {i for i in eligible if rounds[i]["owners"]})
+            )
+    return dict(
+        pool=dict(pools) if prior else {},
+        counts=reference_counts,
+        team=team,
+        dna=dna,
+        rounds=rounds,
+        series=series,
+        players=sorted(players.values(), key=lambda p: -len(p["held"])),
+        points=points,
+        findings=findings[:80],
+        screened=family,
+        timing=timing,
+        abilities=abilities,
+        weapons=weapons,
+        median=pivot,
+        economy=economy,
+        agents={k: len(v) for k, v in picked.items()},
+        mapped=sum(covered[k] for k in covered if k[-1] != "First kill"),
+        casts=sum(timing.values()),
+    )
+
+
+def compare_windows(before: Row, after: Row) -> Row:
+    """Series-block permutation sensitivity test for a difference in pooled rates."""
+    if min(before["total"], after["total"]) < 10:
+        return dict(status="Insufficient", adjusted=None)
+    delta = after["rate"] - before["rate"]
+    blocks = [
+        [(r["hits"], r["total"]) for r in m["history"] if r["total"]]
+        for m in (before, after)
+    ]
+    if min(map(len, blocks)) < 6 or min(before["total"], after["total"]) < 30:
+        return dict(status="Descriptive only", adjusted=None)
+    arr = np.array(blocks[0] + blocks[1], dtype=float)
+    rng = np.random.default_rng(71)
+    order = rng.random((4999, len(arr))).argsort(axis=1)
+    a = arr[order[:, : len(blocks[0])]].sum(axis=1)
+    b = arr.sum(axis=0) - a
+    extreme = int(
+        np.sum(np.abs(a[:, 0] / a[:, 1] - b[:, 0] / b[:, 1]) >= abs(delta) - 1e-12)
+    )
+    adjusted = min(1.0, len(DEFINITIONS) * (extreme + 1) / 5000)
+    return dict(
+        status="Review shift" if adjusted < 0.05 else "Inconclusive", adjusted=adjusted
+    )
+
+
+@lru_cache(maxsize=4)
+def prepare(version: int, params: str) -> Row:
+    s = Scope.model_validate_json(params)
+    games = library(version).games
+    recent = choose(games, s, s.opponent)
+    target = take(recent, s.recent)
+    if any((s.previous_start, s.previous_end, s.previous_event, s.previous_patch)):
+        old = take(choose(games, s, s.opponent, True), s.recent)
+        if (
+            target
+            and old
+            and (
+                max(g.date for g in old) >= min(g.date for g in target)
+                or {g.sid for g in target} & {g.sid for g in old}
+            )
+        ):
+            raise HTTPException(
+                422, "Use an earlier comparison period with no overlapping series."
+            )
+    else:
+        old = take(recent, s.recent, s.recent)
+    past = sample(old, s.opponent, s, True)
+    rival = sample(target, s.opponent, s, reference=past)
+    past.pop("pool")
+    past.pop("counts")
+    ours = sample(take(choose(games, s, s.team), s.recent), s.team, s)
+    changes = []
+    for now, then in zip(rival["dna"], past["dna"], strict=True):
+        changes.append(compare_windows(then, now))
+    return dict(version=VERSION, ours=ours, rival=rival, past=past, changes=changes)
+
+
+@router.post("/preparation")
+def preparation(scope: Scope) -> Row:
+    return prepare(revision(), scope.model_dump_json())
+
+
+def percentile(value: float | None, population: list[float]) -> float | None:
+    if value is None or len(population) < 5:
+        return None
+    return sum(
+        (1 if x < value else 0.5 if x == value else 0) for x in population
+    ) / len(population)
+
+
+@lru_cache(maxsize=5)
+def peers(version: int, params: str) -> list[Row]:
+    s = Scope.model_validate_json(params)
+    if s.player or s.agent:
+        return []
+    games = library(version).games
+    teams = {t for g in games if g.map == s.map for t in g.teams}
+    pairs = [
+        (g.gid, t)
+        for t in teams
+        if t != s.opponent
+        for g in take(choose(games, s, t), s.recent)
+    ]
+    if not pairs:
+        return []
+    gids = {p[0] for p in pairs}
+    paths = {g.sid for g in games if g.gid in gids}
+    with duckdb.connect(
+        config={
+            "threads": 2,
+            "memory_limit": "256MB",
+            "temp_directory": tempfile.gettempdir(),
+        }
+    ) as db:
+        for table in ("events", "rounds", "roster"):
+            db.read_parquet(
+                [str(STATE / sid / (table + ".parquet")) for sid in sorted(paths)]
+            ).create_view(table)
+        db.execute(
+            "create temp table selected as select unnest(?) gid,unnest(?) team",
+            [[x[0] for x in pairs], [x[1] for x in pairs]],
+        )
+        data = db.execute(
+            """with players as (
+        select rid,team,sid,winner,if(count(items)=5,bool_or(list_contains(items,'operator')),null) held
+        from roster join rounds using(rid) join selected using(gid,team)
+        where (?='' or side=?) group by all),
+        casts as (select rid,team,countif(sec>=0 and sec<20) early,countif(sec<0) buy,countif(sec>=60) late
+        from events where kind='player-used-ability' group by all),
+        firsts as (select rid,team first_team from events where kind='player-killed-player' qualify row_number() over(partition by rid order by stamp,seq,ordinal)=1)
+        select team,avg((coalesce(early,0)>0)::int),avg((coalesce(buy,0)>0)::int),avg((coalesce(early,0)>=2)::int),avg((coalesce(late,0)>0)::int),
+        if(count(first_team)>=30 and count(distinct sid) filter(where first_team is not null)>=3,avg((first_team=team)::int),null),if(count(held)>=30 and count(distinct sid) filter(where held is not null)>=3,avg((held)::int),null),avg((winner=team)::int)
+        from players left join casts using(rid,team) left join firsts using(rid)
+        group by team having count(*)>=30 and count(distinct sid)>=3""",
+            [s.side, s.side],
+        ).fetchall()
+    metrics = prepare(version, params)["rival"]["dna"]
+    result = []
+    for i, m in enumerate(metrics, 1):
+        pop = [r[i] for r in data if r[i] is not None]
+        result.append(
+            dict(
+                n=len(pop),
+                value=percentile(m["rate"], pop)
+                if m["total"] >= 30 and m["series"] >= 3
+                else None,
+            )
+        )
+    return result
+
+
+@router.post("/preparation/peers")
+def cohort(scope: Scope) -> list[Row]:
+    return peers(revision(), scope.model_dump_json())

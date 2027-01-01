@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dataset/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Release
+         * @description Compare only the public upstream revision and series index, never local records.
+         */
+        post: operations["release_api_v1_dataset_release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dataset/{action}": {
         parameters: {
             query?: never;
@@ -32,6 +52,40 @@ export interface paths {
         put?: never;
         /** Launch */
         post: operations["launch_api_v1_dataset__action__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/preparation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preparation */
+        post: operations["preparation_api_v1_preparation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/preparation/peers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cohort */
+        post: operations["cohort_api_v1_preparation_peers_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -336,6 +390,18 @@ export interface components {
         };
         /** Answer */
         Answer: {
+            /** Measures */
+            measures?: components["schemas"]["Metric"][];
+            /**
+             * Next Action
+             * @default
+             */
+            next_action: string;
+            /**
+             * Limitations
+             * @default
+             */
+            limitations: string;
             /** Text */
             text: string;
             /** Refs */
@@ -628,6 +694,66 @@ export interface components {
         Row: {
             [key: string]: unknown;
         };
+        /** Scope */
+        Scope: {
+            team: components["schemas"]["ID"];
+            opponent: components["schemas"]["ID"];
+            map: components["schemas"]["ID"];
+            /**
+             * Side
+             * @default
+             * @enum {string}
+             */
+            side: "attacker" | "defender" | "";
+            /**
+             * Tournament
+             * @default
+             */
+            tournament: string;
+            /** Since */
+            since?: string | null;
+            /** Until */
+            until?: string | null;
+            /**
+             * Patch
+             * @default
+             */
+            patch: string;
+            /**
+             * Player
+             * @default
+             */
+            player: string;
+            /**
+             * Agent
+             * @default
+             */
+            agent: string;
+            /**
+             * Recent
+             * @default 10
+             */
+            recent: number;
+            /**
+             * Minimum
+             * @default 10
+             */
+            minimum: number;
+            /** Previous Start */
+            previous_start?: string | null;
+            /** Previous End */
+            previous_end?: string | null;
+            /**
+             * Previous Event
+             * @default
+             */
+            previous_event: string;
+            /**
+             * Previous Patch
+             * @default
+             */
+            previous_patch: string;
+        };
         /** Snapshot */
         Snapshot: {
             /** Pid */
@@ -693,6 +819,26 @@ export interface operations {
             };
         };
     };
+    release_api_v1_dataset_release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Row"];
+                };
+            };
+        };
+    };
     launch_api_v1_dataset__action__post: {
         parameters: {
             query?: never;
@@ -713,6 +859,72 @@ export interface operations {
                     "application/json": {
                         [key: string]: boolean;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preparation_api_v1_preparation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Scope"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Row"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cohort_api_v1_preparation_peers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Scope"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Row"][];
                 };
             };
             /** @description Validation Error */

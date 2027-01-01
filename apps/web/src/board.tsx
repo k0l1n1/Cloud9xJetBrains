@@ -13,6 +13,7 @@ import {
   Map as MapIcon,
   X,
 } from "lucide-react";
+import { renderInk, translate, type Mark } from "./ink";
 import { calibration, XY } from "./coords";
 import {
   Game,
@@ -102,6 +103,7 @@ export function Board({
   game,
   points,
   heading,
+  lockMap = false,
   compact = false,
   players = false,
   detail = false,
@@ -110,6 +112,7 @@ export function Board({
   game: Game;
   points: Point[];
   heading: string;
+  lockMap?: boolean;
   compact?: boolean;
   players?: boolean;
   detail?: boolean;
@@ -117,7 +120,44 @@ export function Board({
   const ref = useRef<HTMLCanvasElement>(null),
     container = useRef<HTMLDivElement>(null);
   const [draw, setDraw] = useState(false),
-    [strokes, setStrokes] = useState<XY[][]>([]);
+    [strokes, setStrokes] = useState<Mark[]>([]),
+    [undo, back] = useState<Mark[][]>([]),
+    [redo, forward] = useState<Mark[][]>([]),
+    [tool, pickTool] = useState("Arrow"),
+    [label, write] = useState("Entry"),
+    [ink, color] = useState("#fbbf24"),
+    [visible, toggle] = useState(true),
+    [intel, plot] = useState(true),
+    [alpha, intensity] = useState(0.85),
+    [message, status] = useState(""),
+    [slot, choose] = useState("Plan A");
+  const moving = useRef(-1);
+  const name = "stratos-ink:" + game.map + ":" + w.f.team + ":" + slot;
+  function edit(next: Mark[]) {
+    back((prev) => [...prev.slice(-39), strokes]);
+    forward([]);
+    setStrokes(next);
+    status("Unsaved changes");
+  }
+  function persist(save: boolean) {
+    try {
+      if (save) {
+        localStorage.setItem(name, JSON.stringify(strokes));
+        status("Board saved locally");
+      } else {
+        const raw = localStorage.getItem(name);
+        if (!raw) {
+          status("No board in this slot");
+          return;
+        }
+        edit(JSON.parse(raw));
+        toggle(true);
+        status("Board restored");
+      }
+    } catch {
+      status("Board storage unavailable");
+    }
+  }
   const [heat, setHeat] = useState(!players),
     [aim, setAim] = useState(false);
   const [zoom, setZoom] = useState(1),
@@ -160,8 +200,8 @@ export function Board({
   useEffect(() => {
     let disposed = false;
     const render = (plan?: HTMLCanvasElement) => {
-      if (disposed) return;
-      const canvas = ref.current!,
+      if (disposed || !ref.current) return;
+      const canvas = ref.current,
         ctx = canvas.getContext("2d")!,
         ratio = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = width * ratio;
@@ -169,11 +209,19 @@ export function Board({
       ctx.scale(ratio, ratio);
       ctx.translate(left, top);
       if (plan) ctx.drawImage(plan, 0, 0, scale, scale);
-      if (overlay) ctx.drawImage(overlay, 0, 0, scale, scale);
-      if (!heat || aim)
+      if (overlay && intel) {
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(overlay, 0, 0, scale, scale);
+        ctx.globalAlpha = 1;
+      }
+      const bins = new Set<string>();
+      if (intel && (!heat || aim))
         for (const { p, pos } of dots) {
           const x = pos[0] * scale,
             y = pos[1] * scale;
+          const key = Math.floor(x / 6) + ":" + Math.floor(y / 6) + p.team;
+          if (!players && !aim && bins.has(key)) continue;
+          bins.add(key);
           const col = p.team === w.f.team ? "#42c9ff" : "#fb7185";
           ctx.fillStyle = col;
           ctx.strokeStyle = "#0e1c28";
@@ -219,13 +267,7 @@ export function Board({
         ctx.fillStyle = "#fff";
         ctx.fillText(site, a * scale, b * scale + 5);
       }
-      for (const line of strokes) {
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        for (const [x, y] of line) ctx.lineTo(x * scale, y * scale);
-        ctx.stroke();
-      }
+      if (visible) renderInk(ctx, strokes, scale);
     };
     if (cal.art)
       getPlan(game.map)
@@ -256,6 +298,9 @@ export function Board({
     w.f.team,
     w.names,
     strokes,
+    visible,
+    intel,
+    alpha,
   ]);
   function pointer(e: React.PointerEvent<HTMLCanvasElement>): XY {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -291,7 +336,7 @@ export function Board({
       <header>
         <h2>{heading}</h2>
         <div className="push tools">
-          {!players && !compact && (
+          {!players && !compact && !lockMap && (
             <Select
               name="Displayed map"
               icon={<MapIcon size={15} />}
@@ -333,38 +378,89 @@ export function Board({
             e.currentTarget.setPointerCapture(e.pointerId);
             const [x, y] = pointer(e);
             drag.current = { x, y, pan };
-            if (draw)
-              setStrokes([
-                ...strokes,
-                [[(x - left) / scale, (y - top) / scale]],
-              ]);
+            if (draw && visible) {
+              const pt: XY = [(x - left) / scale, (y - top) / scale];
+              if (tool === "Move" || tool === "Delete") {
+                const idx = strokes.findLastIndex((m) =>
+                  m.path.some(
+                    ([a, b]) => Math.hypot(a - pt[0], b - pt[1]) * scale < 24,
+                  ),
+                );
+                if (idx < 0) {
+                  status("Select an endpoint or text center");
+                  return;
+                }
+                if (tool === "Delete")
+                  edit(strokes.filter((_, i) => i !== idx));
+                else {
+                  moving.current = idx;
+                  edit(strokes);
+                }
+              } else
+                edit([
+                  ...strokes,
+                  {
+                    tool,
+                    color: ink,
+                    label:
+                      tool === "Step"
+                        ? String(
+                            1 + strokes.filter((m) => m.tool === "Step").length,
+                          )
+                        : label,
+                    path: [pt],
+                  },
+                ]);
+            }
           }}
           onPointerMove={(e) => {
             const [x, y] = pointer(e);
             const d = drag.current;
             if (d) {
               setHover(undefined);
-              if (draw)
-                setStrokes((s) => [
-                  ...s.slice(0, -1),
-                  [...s.at(-1)!, [(x - left) / scale, (y - top) / scale]],
-                ]);
-              else setPan([d.pan[0] + x - d.x, d.pan[1] + y - d.y]);
+              if (draw && visible) {
+                const pt: XY = [(x - left) / scale, (y - top) / scale];
+                const idx = moving.current;
+                if (tool === "Move" && idx >= 0) {
+                  const dx = (x - d.x) / scale,
+                    dy = (y - d.y) / scale;
+                  d.x = x;
+                  d.y = y;
+                  setStrokes((s) =>
+                    s.map((m, i) => (idx === i ? translate(m, dx, dy) : m)),
+                  );
+                } else if (!["Move", "Delete", "Text", "Step"].includes(tool))
+                  setStrokes((s) =>
+                    s.map((m, i) =>
+                      i === s.length - 1
+                        ? {
+                            ...m,
+                            path:
+                              tool === "Pen"
+                                ? [...m.path, pt]
+                                : [m.path[0], pt],
+                          }
+                        : m,
+                    ),
+                  );
+              } else setPan([d.pan[0] + x - d.x, d.pan[1] + y - d.y]);
               return;
             }
-            const p = nearest(x, y);
+            const p = intel && !draw ? nearest(x, y) : undefined;
             setHover(p ? { x, y, p } : undefined);
           }}
           onPointerLeave={() => setHover(undefined)}
           onPointerCancel={() => {
+            moving.current = -1;
             drag.current = null;
           }}
           onPointerUp={(e) => {
             const [x, y] = pointer(e),
               d = drag.current;
+            moving.current = -1;
             drag.current = null;
             if (!players && d && !draw && Math.hypot(d.x - x, d.y - y) < 5) {
-              const p = nearest(x, y);
+              const p = intel && !draw ? nearest(x, y) : undefined;
               if (p) {
                 setFull(false);
                 w.play(p.rid);
@@ -372,7 +468,101 @@ export function Board({
             }
           }}
         />
+        {draw && (
+          <div className="inkbox">
+            <small>
+              Coach annotations · {title(game.map)} · {w.team} · {message}
+            </small>
+            <select
+              aria-label="Drawing tool"
+              value={tool}
+              onChange={(e) => pickTool(e.target.value)}
+            >
+              {[
+                "Arrow",
+                "Line",
+                "Circle",
+                "Zone",
+                "Text",
+                "Step",
+                "Pen",
+                "Move",
+                "Delete",
+              ].map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+            <select
+              aria-label="Ink color"
+              value={ink}
+              onChange={(e) => color(e.target.value)}
+            >
+              <option value="#fbbf24">Gold</option>
+              <option value="#60a5fa">Blue</option>
+              <option value="#fb7185">Rose</option>
+              <option value="#ffffff">White</option>
+            </select>
+            {tool === "Text" && (
+              <input
+                aria-label="Drawing label"
+                value={label}
+                maxLength={48}
+                onChange={(e) => write(e.target.value)}
+              />
+            )}
+            <button
+              disabled={!redo.length}
+              onClick={() => {
+                back([...undo, strokes]);
+                setStrokes(redo.at(-1)!);
+                forward(redo.slice(0, -1));
+                status("Unsaved changes");
+              }}
+            >
+              Redo
+            </button>
+            <button
+              onClick={() => {
+                if (confirm("Clear these annotations?")) edit([]);
+              }}
+            >
+              Clear
+            </button>
+            <button aria-pressed={visible} onClick={() => toggle(!visible)}>
+              Ink
+            </button>
+            <button aria-pressed={intel} onClick={() => plot(!intel)}>
+              Evidence
+            </button>
+            {heat && (
+              <input
+                aria-label="Heat intensity"
+                type="range"
+                min=".1"
+                max="1"
+                step=".05"
+                value={alpha}
+                onChange={(e) => intensity(+e.target.value)}
+              />
+            )}
+            <select
+              aria-label="Board slot"
+              value={slot}
+              onChange={(e) => {
+                choose(e.target.value);
+                status("Load or save this slot");
+              }}
+            >
+              <option>Plan A</option>
+              <option>Plan B</option>
+              <option>Plan C</option>
+            </select>
+            <button onClick={() => persist(true)}>Save board</button>
+            <button onClick={() => persist(false)}>Load board</button>
+          </div>
+        )}
         <div className="corner">
+          {visible && strokes.length > 0 ? "Coach annotations · " : ""}
           {!cal.art || failed
             ? "World coordinates · no floor plan"
             : players
@@ -413,8 +603,13 @@ export function Board({
               </button>
               <button
                 title="Undo drawing"
-                disabled={!strokes.length}
-                onClick={() => setStrokes(strokes.slice(0, -1))}
+                disabled={!undo.length}
+                onClick={() => {
+                  forward([...redo, strokes]);
+                  setStrokes(undo.at(-1)!);
+                  back(undo.slice(0, -1));
+                  status("Unsaved changes");
+                }}
               >
                 <Undo2 />
               </button>
@@ -441,7 +636,12 @@ export function Board({
                   ctx.fillStyle = "white";
                   ctx.font = "14px sans-serif";
                   ctx.fillText(
-                    w.team + " · " + title(game.map) + " · " + heading,
+                    w.team +
+                      " · " +
+                      title(game.map) +
+                      " · " +
+                      heading +
+                      (visible && strokes.length ? " · Coach annotations" : ""),
                     16,
                     24,
                   );

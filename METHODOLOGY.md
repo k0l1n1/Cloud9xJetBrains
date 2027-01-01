@@ -35,3 +35,47 @@ Group by map, side, player, agent and skill. Eligible rounds include the same co
 The browser requests one historical round at a time. Immutable event prefixes have checkpoints every 32 events. Seeking reconstructs the same prefix as stepping. Positions remain visible for four seconds and then disappear. The separate WebSocket supports an offset and speed for clients that stream historical events. The browser uses the HTTP snapshot for deterministic seeking.
 
 STRATOS Analyst resolves known filters and selects a bounded intent. An optional loopback model receives the question only. Pydantic validates the intent. Server code constructs the explanation, numerical claims and links from the same calculations as the dashboard. Rules are the fallback for missing configuration, bad responses or outages. This is scoped question answering with a visible history. It does not learn or predict a future strategy.
+
+## Preparation methods · prep-2.0
+
+Use accepted games only. The two teams are independent samples against all opponents, with the same selected map, tournament, patch, calendar period, side and recent-series cap. Apply the optional player and agent selection only to the opponent. A filtered player comparison with a full team is contextual. It cannot establish superiority. The scope does not filter on whether the selected ability was used. An absent player or agent excludes the map. Historical metadata does not establish which agents were available to pick.
+
+### DNA
+
+The first four dimensions count distinct eligible selected rounds with the following ability events, divided by all eligible rounds. The reference time is freeze end. Negative times are buy phase. Early is [0,20) seconds, mid [20,60), late [60,∞). Short rounds remain in the denominator.
+
+|Dimension|Numerator|Denominator and source|
+|---|---|---|
+|Early utility|At least one early cast|All selected rounds from player-used-ability|
+|Buy phase|At least one negative-time cast|All selected rounds from player-used-ability|
+|Layered utility|At least two early casts across the selection|All selected rounds. This measures volume and cannot establish coordination|
+|Late utility|At least one late cast|All selected rounds, sensitive to round length|
+|Opening win|Selected actor made the first opposing kill|Rounds where selection made or received first opposing kill by timestamp, sequence and ordinal. Exclude rounds without a qualifying duel|
+|Operator|At least one selected holder|Rounds with complete selected inventories at freeze end|
+|Round win|Official winner is the selected team|All selected rounds including player profiles. This is team context|
+
+Show raw fractions for any positive denominator and a missing state otherwise. Labels below ten observations are limited. A narrower interval needs 30 observations, six series and a nondegenerate 95% interval no wider than 30 percentage points. Each interval resamples entire series with replacement 1,000 times using seed 42, taking the 2.5th and 97.5th percentiles of pooled hit rates. Boundary, degenerate or sparse samples have no interval. Selected patterns suffer selection bias. Series can share opponents and rosters.
+
+Peer mode uses 100 × (count below + half of ties) / number of other teams. Eligible peers use the same constraints and their own most recent N matching series. Require at least 30 eligible rounds, three represented series and five peers. A mixed-side filter retains the observed side mix. No player percentiles, probability interpretation or overall score. The raw subject and comparison traces use the same 0–100% scale.
+
+### Discovery, replication and ranking
+
+Group by team, map, side, player ID and agent. A hit is a distinct round. Search fixed 500 cm square cells anchored at world zero for each named cast and first-kill actor position. The displayed location describes the cell center. Adjacent cells split some clusters. The original Patterns tool still supports radius-based DBSCAN. Other groups use cast plus phase, first two casts before 20 seconds including buy time, or individual freeze-end Operator possession. Missing origins reduce spatial support. The denominator includes the corresponding player-agent-side rounds even without a cast. For holdings require known inventory. Coverage for cells uses located / recorded casts of that ability or located / recorded first kills. Timing and sequence coverage concerns the recorded feed only.
+
+With at least four selected series, reserve the latest floor(N / 3) series. Discover using earlier series only. Otherwise show descriptive findings without later validation. Require at least three discovery hits and the requested overall eligible sample. Each observation is attached to an original round and, when event-derived, the contributing event IDs. An inventory snapshot uses the round ID. The pooled frequency includes later data and is distinct from discovery and replication rates.
+
+Priority is a heuristic for review. Multiply discovery rate by sqrt(n / (n + 20)), min(supporting series / 3, 1), 0.8 + 0.2 × latest discovery hit index / N, observed completeness, and 1.25 for spatial, opening or holding evidence. With an earlier same-key baseline multiply by 1 + absolute discovery rate difference. Later hit rates never determine rank. Keep up to 80 results, reserving up to five per category. The executive queue removes duplicate player, side and skill combinations before taking five. A frequent pattern may be intentional.
+
+For six or more eligible later series, test whether the pattern occurs at least once in more than half of series, using an upper binomial tail at 0.5. Multiply by all discovery group counts, capped at one. This is a stringent Bonferroni screen conditional on the discovery family. Unequal exposure and dependent series limit interpretation. No posterior prediction or success guarantee follows.
+
+### Evolution and comparison
+
+Compare the selected window with the preceding N eligible series or an explicitly earlier, nonoverlapping period. Subtract earlier rate from recent rate and multiply by 100 for percentage points. Below ten observations in either window show insufficient evidence. With at least six series and 30 observations per window, shuffle whole series between periods 4,999 times with seed 71. Compare absolute pooled rate differences, adding one to numerator and denominator and applying a seven-dimension Bonferroni adjustment. Flag adjusted values below 0.05 for review. The test assumes exchangeable series. Rosters, opponent strength, patches and selection can violate this. A flag cannot establish a strategic cause. Heatmap differences use a 24 × 24 grid of in-bounds interpolated origins per selected round, second minus first, with square-root opacity relative to the largest absolute difference.
+
+## Counterexamples and coaching rules
+
+For each selected finding let E be its eligible round keys, H the observed hits and U the rounds with incomplete locations for the same actor and skill or first kill. Report exceptions as E minus the union of H and U. A known hit still counts if another cast in the same round has no position. Timing and sequence exceptions rely on the observed event feed. Inventory denominators already require known snapshots.
+
+The first distinct active priority with adequate support can be highlighted for review. A candidate with fewer than two supporting series, under 90% location coverage or no later hits is marked for monitoring in the practice plan. Other priorities are alternatives. These are editorial coaching rules. They estimate neither strategic intent nor tactical success. The drill uses the opposing side, observed agent, median timing and comparison opening results. A side-specific selection cannot establish the opposing side's behavior.
+
+The dashboard trend uses the last five represented games ending at each selected game or fewer when the history starts. Cast volume is total recorded selected casts divided by represented rounds. All dates are historical. Dashboard deltas compare two consecutive sets of five maps.

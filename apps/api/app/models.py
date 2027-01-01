@@ -169,6 +169,9 @@ class Ask(BaseModel):
 
 
 class Answer(BaseModel):
+    measures: list[Metric] = Field(default_factory=list)
+    next_action: str = ""
+    limitations: str = ""
     text: str
     refs: list[str]
     mode: str

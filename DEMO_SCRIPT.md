@@ -1,16 +1,16 @@
-# A coach's two-minute-fifty-second walkthrough
+# Three-minute Category 1 demo
 
-Use an eligible private import including Cloud9 and Sentinels. Rehearse against the actual sample. Read the numbers currently displayed. Capture only the small excerpts necessary for judging and avoid unrelated tabs, credentials, music or sponsor marks.
-
-|Time|Action and narration|
+|Time|Show and say|
 |---|---|
-|0:00–0:15|Open Dashboard. “We have a short prep window before facing Sentinels. Which rounds should we put in front of the players?”|
-|0:15–0:36|Choose Sentinels as Team and filter to a frequently played map. Read the round denominator and opening-duel rate. “This is the sample the rest of the analysis uses.”|
-|0:36–1:02|Open Utility, pick a supported Sentinel ability with observations, and switch between Heatmap and Points. Enable aim direction. “These are caster origins and recorded directions. We still need to verify the final setup in VOD.”|
-|1:02–1:24|Open a spatial finding, read its hits and eligible rounds, then select a round. Play, pause and step to a cast. “The reference leads directly to the evidence. Markers are short-lived observations.”|
-|1:24–1:50|Clear the ability filter, return to the same team, open Operator and select a map with observations. Read the top holder and freeze-end denominator, then compare outcomes. “This tells us when to prepare an alternate opening. It does not establish a purchase or prove a win advantage.”|
-|1:50–2:12|Open Patterns and show a recurring action with multiple games of evidence. Check the later-date row if available. Switch to Cloud9 in Self-scouting to show an observable habit opponents could discover.|
-|2:12–2:35|Return to Sentinels. Ask Analyst who holds the Operator. Open Create report, add a practice note and select Generate & save. Show the evidence links and print view.|
-|2:35–2:50|“We have a review list, a question to verify in VOD and a preparation drill. The analysis runs locally on licensed GRID feeds. We used PyCharm's test runner for the ingestion and coaching workflow.”|
+|0:00–0:15|“Before a match, the hard part is deciding which rounds are worth watching. A Cloud9 coach needs an opponent plan and evidence the team can check.” Show the match setup.|
+|0:15–0:35|Load demonstration filters for Cloud9 against Sentinels on Lotus. Generate and save. Explain that each side uses its own recent games. Point out actual coverage.|
+|0:35–0:55|Scroll to Tactical DNA. Select opening win and show its eligible denominator, series history and peer mode. Explain that rank describes historical teams.|
+|0:55–1:20|Select a defensive utility origin. Read the displayed discovery and later counts. “We saw this caster start in the same five-meter cell. We cannot see where the ability landed.”|
+|1:20–1:40|Select a timing with observed exceptions. Open Show exceptions, then inspect a supporting round. Compare two rounds at freeze end.|
+|1:40–2:00|Return to the saved preparation. Inspect the Operator holder with most observed rounds and open kill evidence. Distinguish inventory from location at the kill.|
+|2:00–2:20|Open Strategy evolution. Read the earlier and recent rates and percentage-point change. Show roster differences and explain the limits of this comparison.|
+|2:20–2:40|Draw a proposed route and save the board. Open Practice plan, read one trade-off and plan a drill. Mention the PyCharm test helper.|
+|2:40–2:55|Save the preparation and choose One-page PDF. Show the review checklist and notes.|
+|2:55–3:00|“Now the coach has a drill, a briefing and the rounds to challenge our interpretation.”|
 
-Use an English voiceover or captions. The Devpost rules require public YouTube footage of the working app under three minutes. Confirm asset rights before publishing.
+Use the [demo setup](DEMO_DATA_SETUP.md) before recording. Never recite stale figures. Show only permitted excerpts.

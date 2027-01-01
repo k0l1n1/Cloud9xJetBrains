@@ -6,6 +6,7 @@ export type Analysis = S["Analysis"];
 export type Game = S["Game"];
 export type Point = S["Event"];
 export type Workspace = {
+  analyst?: boolean;
   a: Analysis;
   c: S["Catalog"];
   f: Filter;
@@ -45,12 +46,24 @@ export async function request<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   const timeout = AbortSignal.timeout(30000);
-  const r = await fetch("/api/v1" + path, {
-    method,
-    signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const send = () =>
+    fetch("/api/v1" + path, {
+      method,
+      signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  let r = await send();
+  // Retry a single idempotent read after a dropped proxy connection.
+  if (
+    method === "GET" &&
+    !signal?.aborted &&
+    ([502, 503, 504].includes(r.status) ||
+      (r.status === 500 && !r.headers.get("content-type")?.includes("json")))
+  ) {
+    await r.body?.cancel();
+    r = await send();
+  }
   if (!r.ok) {
     const error = await r.json().catch(() => null);
     throw Error(

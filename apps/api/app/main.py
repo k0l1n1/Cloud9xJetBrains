@@ -11,6 +11,7 @@ from app.analytics import analyze, library, revision
 from app.coach import router as coach_router
 from app.management import router as management_router
 from app.models import Filters
+from app.preparation import router as preparation_router
 from app.routes import router
 
 
@@ -49,6 +50,7 @@ def ready() -> dict[str, bool]:
 
 app.add_middleware(GZipMiddleware, minimum_size=8192, compresslevel=2)
 app.include_router(management_router)
+app.include_router(preparation_router)
 app.include_router(api)
 app.include_router(router)
 app.include_router(coach_router)

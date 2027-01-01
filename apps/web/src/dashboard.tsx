@@ -1,3 +1,4 @@
+import { History, Recent } from "./history";
 import { useId, useState } from "react";
 import {
   Map as MapIcon,
@@ -91,7 +92,11 @@ export function Metrics({ w }: { w: Workspace }) {
             <Spark line={line.filter((v) => v !== null)} stroke={color(i)} />
             <small>
               {change !== null && (
-                <em className={change >= 0 ? "positive" : "negative"}>
+                <em
+                  className={
+                    i === 3 ? "neutral" : change >= 0 ? "positive" : "negative"
+                  }
+                >
                   {change >= 0 ? (
                     <MoveUpRight size={12} />
                   ) : (
@@ -210,7 +215,13 @@ export function Insights({ w, limit = 4 }: { w: Workspace; limit?: number }) {
     <section className="panel insights">
       <header>
         <Sparkles size={17} className="blue" />
-        <h2>{limit === 4 ? "Scouting insights" : "Repeated tendencies"}</h2>
+        <h2>
+          {limit === 3
+            ? "Things to review"
+            : limit === 4
+              ? "Scouting insights"
+              : "Repeated tendencies"}
+        </h2>
         {limit === 4 && (
           <button className="push link" onClick={() => w.go("patterns")}>
             Explore <ArrowUpRight size={15} />
@@ -318,6 +329,11 @@ export function Overview({ w }: { w: Workspace }) {
   return (
     <>
       <Metrics w={w} />
+      <History w={w} />
+      <div className="grid">
+        <Insights w={w} limit={3} />
+        <Recent w={w} />
+      </div>
       <div className="grid">
         <section className="panel boardcard">
           <Board
@@ -338,7 +354,7 @@ export function Overview({ w }: { w: Workspace }) {
       </div>
       <div className="grid">
         <Matches w={w} />
-        <Insights w={w} />
+        <Roster w={w} />
       </div>
       <div className="grid">
         <section className="panel">

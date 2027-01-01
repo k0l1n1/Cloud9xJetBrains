@@ -1,7 +1,10 @@
 """Loopback controls for the fixed local importer. No user-specified files or commands."""
 
+import csv
+import io
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -10,6 +13,7 @@ from pathlib import Path
 from threading import Lock
 from typing import Literal
 
+import httpx
 import psutil
 from fastapi import APIRouter, HTTPException, Request
 
@@ -159,6 +163,72 @@ def get_status(request: Request) -> Row:
         if not _cached or time.monotonic() - _cached[0] > 4:
             _cached = (time.monotonic(), snapshot())
         return _cached[1]
+
+
+def compare_index(body: str, local_ids: set[str]) -> Row:
+    remote = {row["series_id"] for row in csv.DictReader(io.StringIO(body))}
+    if not remote or any(not k or not k.isdecimal() for k in remote):
+        raise ValueError("Unexpected series index")
+    return {
+        "indexed": len(remote),
+        "new": len(remote - local_ids),
+        "absent": len(local_ids - remote),
+    }
+
+
+@router.post("/release")
+def release(request: Request) -> Row:
+    """Compare only the public upstream revision and series index, never local records."""
+    local(request)
+    if request.headers.get("x-stratos-local") != "1" or request.headers.get(
+        "origin"
+    ) not in (
+        "http://127.0.0.1:3127",
+        "http://localhost:3127",
+        "http://127.0.0.1:8127",
+    ):
+        raise HTTPException(403, "Local confirmation required")
+    if not managed() or HOME is None:
+        raise HTTPException(409, "Configure the managed dataset first")
+    repo = "cloud9esports/stl-hackathon-2026-grid-starter"
+    try:
+        head = subprocess.run(
+            ["git", "ls-remote", "https://github.com/" + repo + ".git", "HEAD"],
+            timeout=9,
+            capture_output=True,
+            text=True,
+            check=True,
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        ).stdout.split()[0]
+        if not re.fullmatch("[0-9a-f]{40}", head):
+            raise ValueError("Invalid revision")
+        ids = {r["series_id"] for r in index(DATA, "val/series")}
+        revisions = {
+            read(HOME / "checkpoints" / "inputs" / (sid + ".json")).get("revision")
+            for sid in ids
+        }
+        if revisions == {head}:
+            return dict(indexed=len(ids), new=0, absent=0, current=True, revision=head)
+        response = httpx.get(
+            "https://raw.githubusercontent.com/"
+            + repo
+            + "/"
+            + head
+            + "/val/series.csv",
+            timeout=8,
+        ).raise_for_status()
+        return dict(**compare_index(response.text, ids), current=False, revision=head)
+    except (
+        OSError,
+        httpx.HTTPError,
+        subprocess.SubprocessError,
+        KeyError,
+        IndexError,
+        ValueError,
+    ) as exc:
+        raise HTTPException(
+            503, "Unable to verify the official release. Local data unchanged."
+        ) from exc
 
 
 @router.post("/{action}", status_code=202)

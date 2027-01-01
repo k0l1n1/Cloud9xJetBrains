@@ -1,0 +1,23 @@
+# STRATOS analytical dictionary
+
+The private path contract is in [full setup](FULL_DATASET_INTEGRATION.md). Source IDs are opaque strings. The [methodology](METHODOLOGY.md) defines denominators and selection.
+
+|Layer|Keys|Values and null semantics|
+|---|---|---|
+|Index and metadata|series ID, session, game ID|Parent event, stage, teams, final winner and scores. Session validity and active players gate ingestion.|
+|Partition audit|sid and games[].gid|Map, UTC date, patch, team names, roster, bounds, version, hashes, exclusions and source-type counters.|
+|rounds|rid = game ID plus dot plus round number|sid, gid, n, winner, session and millisecond start, freeze, end timestamps.|
+|roster|rid, pid|Team, side, name, agent, freeze x/y in cm, money, loadout value and item IDs. Unknown inventory is null.|
+|events|eid with parent rid|Kind, actor, target, team, stamp, sequence, ordinal, seconds relative to freeze, weapon, origin and target coordinates, quality, slot, charges, direction and velocity. Unknown positions remain null.|
+|Preparation|version and normalized input|ours and rival are independently capped histories. past is an earlier sample of the rival. changes is aligned with the DNA dimensions.|
+|Rates|name or pattern_id within a preparation|hits, total, nullable rate, nullable interval, eligible round IDs and positive refs. history is chronological. Percentiles are separate from raw rates.|
+|Finding|pattern_id|SHA-256 prefix of method, team, map and pattern key. Stable coaching key across reports. Never use it as an event ID. events records original IDs. refs and eligible join to rounds. discovery and validation are disjoint.|
+|Private coach database|docs(kind,key)|SQLite JSON report snapshots and notes keyed by report UUID or round. SQL creates the table on demand.|
+|Browser workspace|IndexedDB stratos-prep, store briefs|Snapshots keyed by generation time. Updating a saved snapshot replaces that ID. Regeneration creates a new ID.|
+|Local preferences|prep-scope and stratos-review-v2|Most recent filter settings and pattern-keyed decisions, bookmarks, drills, priority, status and notes for this browser profile.|
+
+No external telemetry or AI account is required. URLs can contain team, player and round identifiers. Treat URLs, screenshots, reports, browser profiles and backups as private. Use the same hostname and browser profile to reopen saved work.
+
+## Additional preparation fields
+
+`exceptions` contains eligible round keys with no recorded hit and no unresolved location for the relevant candidate. Older snapshots can omit the property. Regenerate before comparing exceptions. The implicit unresolved count is total minus hits minus exceptions. Board paths are pairs in normalized map space. They represent manual instructions, never GRID observations.

@@ -1,5 +1,45 @@
 # STRATOS quality audit
 
+## STRATOS 3.0 · 1 January 2027
+
+**Local coaching demonstration ready.** [Completion assessment](STRATOS_3_COMPLETION_REPORT.md) · [Defect log](BUG_REPORT.md) · [Performance](COACHING_BENCHMARK.md) · [Boundaries](KNOWN_LIMITATIONS.md).
+
+- Verified the existing 2.0 application before edits. All 27 Python, six web and three Chrome tests passed.
+- Regenerated OpenAPI bindings. Ruff, mypy, ESLint, TypeScript, Next.js production build, 28 backend tests and seven frontend tests passed. The Starlette test client warning and ignored parent lockfile remain.
+- Four Chrome workflows passed against the licensed release. One isolated rerun exposed an ambiguous history selector that could click Continue before titles had loaded. The regression now targets the saved matchup by name and requires confirmation of the snapshot. See the final isolated result in the completion report.
+- Inspected the 20 routed views in desktop screenshots. At 1920×1080, 1600×900, 1440×900, 1366×768, 1280×720, 1024×768, 768×1024 and 390×844 the final sample showed no horizontal document overflow. The desktop axe pass emitted no violations on the sampled states after contrast and naming corrections. These are automated samples, not WCAG certification.
+- In the first navigation sweep the map could draw after unmount and one replay read encountered a proxy hang-up. A repeat sweep with the canvas guard and bounded read retry produced no page error or failed HTTP response. A mocked 502 succeeded on its second read. The preparation failure test still checks a user-visible failed POST and manual retry.
+- Independent SQL checked the five finding families, hit and exception membership across 80 reference findings. Independent source checks reconciled ten series including all their maps, 542 rounds, 5,420 player snapshots, 44,155 events, 19,420 casts and 84 Operator observations. Ten previously saved references and replay seek passed. The managed release check returned the installed revision with 857 indexed and zero new series.
+- A private persistent profile retained a preparation note, saved drawing and task after restarting services. Verified rendered A4 brief, full report, annotated report and long and empty note layouts. No apparent clipping. A brief with long notes abbreviates them. The full long-note case expanded to three pages.
+- Docker Compose configuration passed. The Docker Desktop Linux engine pipe was unavailable. No image build or container launch. No new clean installation, paid model, external deployment, user study, destructive storage fault injection or sustained load test.
+- No new P0 or P1 remains reproduced in the tested path. All prior entries below describe earlier builds.
+
+## 1 January 2027 · STRATOS 2.0
+
+**Ready for a local, single-coach demonstration with the authorized import.** Public judge access, recording and submission remain outstanding. No unresolved P0 or P1 was reproduced in these scenarios. The [defect log](BUG_REPORT.md) records causes and repairs. The [feature audit](FEATURE_AUDIT.md) identifies incomplete work, the [checklist](QUALITY_CHECKLIST.md) tracks release work and the [performance report](PERFORMANCE_REPORT.md) documents the benchmark.
+
+### Checks performed
+
+|Area|Result|
+|---|---|
+|Baseline and installation|Reviewed the repository, current managed import, source rules and schemas. Baseline passed 24 Python and six web tests. Installed locked Python dependencies into an isolated environment and ran npm ci on a clean frontend copy. Existing workspace dependencies ran the production build.|
+|Final automated verification|OpenAPI generation, Ruff checks and format, ESLint, mypy across 22 files, TypeScript, 27 pytest tests, six Vitest tests and the Next.js 16.5.3 production build passed. The independent clean Python environment also passed 27 tests. Three preparation tests ran through the PyCharm helper.|
+|Browser integration|All three Playwright workflows passed on isolated synthetic inputs in 20.2 s and on the private release in 37.5 s. Tested invalid teams, empty dates, error recovery, keyboard radar selection, review, replay handoff, pair comparison, saving, notes, exports, practice state and legacy workflow. The preparation spec rejected unexpected console errors, page errors and HTTP errors. The edge spec intentionally intercepted one request with HTTP 503.|
+|Layout and accessibility|Checked production preparation at 1920×1080, 1440×900, 1366×768, 1024×768 and 390×844. No document overflow or axe violations in that view at these sizes. Inspected desktop and mobile screenshots. No complete screen-reader or cross-browser certification.|
+|PDF|Rendered both A4 print layouts in Chrome and inspected each page as an image. The example yielded one page for the executive briefing and two pages for the full report. No apparent clipping or split priority card. Longer text and other printer settings can paginate differently.|
+|Storage and restart|Restarted both services. The catalog, preparation and deep-link routes responded. The original SQLite document matched the backup and both integrity checks returned ok. Reopened prior report evidence and verified ten references and a final seek. Separately migrated a version-one IndexedDB snapshot and recovered its note.|
+|Independent preparation checks|For ten selected series, checked disjoint periods, scoped cast totals, eligibility and later support. Independent SQL matched the supporting round and event sets for all 80 displayed findings across five families. Inventory evidence uses round keys. The source decoder reconciled 542 rounds across all maps of those series, 5,420 player snapshots, 44,155 events, 19,420 casts and 84 Operator observations. The wider sample includes games outside the demonstration map.|
+|Other analytical checks|The extended metrics script passed on both weapons, player, opponent and date selections and 12 assistant references. The real preparation cohort returned 88 comparison teams on each of seven axes. Sampled verification does not validate every possible scope.|
+|Configuration and distribution|Compose configuration validated. Native production services were tested. The Docker Desktop Linux engine pipe was unavailable and image storage remains on the constrained system volume. Container build and launch remain unverified. Reviewed tracked changes, untracked filenames and staging. Targeted filename and credential scans found no matching feed, private database, key or token. No dataset or export staged.|
+
+### Boundaries and follow-up
+
+The importer accepts games from 815 of 857 indexed series. Missing coordinates are excluded from spatial support. Cast observations describe an interpolated origin. No calibrated placement, purchase, save or angle classification is available. The reference ten-series split has only three later series, too few for the adjusted replication test. Treat the findings as exploratory. The [methods](METHODOLOGY.md) define uncertainty, denominators and comparisons. No measured advantage or hours saved is claimed.
+
+The test client warns about the future Starlette HTTP client transition. Next.js ignored a parent lockfile outside the repository. Dependency installation emitted deprecation warnings. These did not fail verification. No provider-backed LLM, long-running memory soak, Docker runtime, public deployment or professional coach study was verified. Browser storage is origin-specific. A browser reset can erase preparations and practice items.
+
+The following entries document earlier releases and remain historical evidence.
+
 ## 31 December 2026 · Managed GRID import · v6
 
 **Ready for local, single-coach use within the authorized period.** Every indexed series has a disposition. Independent SQL and live browser checks passed on the activated database. No unresolved P0 or P1 surfaced in this run. The result is limited to the tested installation and scenarios. See [counts and exclusions](DATA_QUALITY_REPORT.md), [validation](DATASET_VALIDATION.md), [performance](PERFORMANCE_REPORT.md) and [recovery](FULL_DATASET_INTEGRATION.md).

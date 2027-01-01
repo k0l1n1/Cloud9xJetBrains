@@ -1,0 +1,8 @@
+# STRATOS 3.0 boundaries
+
+- A browser profile holds local preparation reports, practice state and drawings. Ink slots are per map and subject, shared between preparations. Save the board explicitly and load the desired slot before exporting. The printed map captures the visible layer and zoom at print time.
+- A missed observation does not establish intent. A location exception excludes rounds with a relevant unlocated candidate. Feed omissions outside the audit remain possible. A shot or cast cannot establish a held angle or destination.
+- Recommendations apply a small deterministic rule set and descriptive comparisons. The report assistant supports selected topics. Unsupported questions require another selection. No free-form model or third-party inference is required.
+- Windows may differ in roster, opposing teams, map version and round mix. Composition filters select one player and agent. The data cannot establish confirmed purchases, transfers or saved weapons.
+- Release checks compare the official revision with managed inputs and inspect a changed series index. Existing resume and retry target the reviewed pin. New revisions require a separate review of the license and schema before activation. No background polling or automatic switch to an unreviewed release.
+- No public hosting, multi-user isolation, long-duration capacity certification, coach study or external submission. Follow the licensed access period and keep all private outputs local.

@@ -1,5 +1,11 @@
 # Category 1 handoff
 
+## Proposed submission description
+
+STRATOS turns historical professional VALORANT events into a pre-match coaching plan. Choose two teams and a map, compare their recent series, inspect repeated casting locations and freeze-end Operator ownership, and challenge each finding against historical rounds. The coach can mark an intentional behavior, rehearse an alternative and print a private briefing. The preparation engine separates earlier discovery from later observation and reports when the sample cannot support a conclusion.
+
+The project uses JetBrains PyCharm tooling to run Python tests against reconstructed synthetic events. DuckDB reads selected local Parquet partitions. Next.js and Canvas connect the resulting claims to replay and comparison. No live advantage, autonomous tactical prediction or unsupported landing inference is claimed. See [JetBrains evidence](JETBRAINS.md) and [recording checklist](DEMO_CHECKLIST.md).
+
 [Event](https://cloud9.devpost.com/) · [Blueprint and materials](https://cloud9.devpost.com/details/submission-specifics) · [Rules](https://cloud9.devpost.com/rules)
 
 The reviewed schedule closes January 12, 2027 at 11 am Pacific. Judging is scheduled through February 3, 2027 at 3 pm Pacific. Recheck the official schedule and eligibility before entry.
@@ -14,3 +20,7 @@ The reviewed schedule closes January 12, 2027 at 11 am Pacific. Judging is sched
 - [ ] Enter Category 1, include the project description, URLs, methodology and truthful tooling description, then submit through Devpost. Optional workflow bonus requires its own direct case study or video URL.
 
 No repository, deployment, submission, email or video has been published by this build.
+
+## Version 3.0 demonstration angle
+
+A coach can challenge a repeated utility observation by opening the rounds where it did not recur. Show an exception and a supporting round, then draw a proposed response and add a drill. Keep the distinction between an interpolated casting origin and a manually drawn plan visible. State that all analysis uses historical events.

@@ -1,4 +1,15 @@
-# STRATOS
+# STRATOS 3.0
+
+Use Coach mode for eleven core destinations. Open More tools or switch to Analyst to access specialist views. Press Ctrl K to search. In Overview, move across the trend or use arrow keys and Enter to inspect the sample. The global dashboard filters and the two-team preparation scope answer different questions.
+
+For a walkthrough, choose Load demonstration workspace and then Generate Match Preparation. Expand a priority, compare recorded exceptions, or ask the preparation assistant about the selection. Use Draw on the preparation map, select a tool and drag on the canvas. To move or delete an annotation select an endpoint. Save board writes the current map and subject slot. Load board restores it. Save preparation separately to retain the report and notes. Use Present and arrow keys for a meeting. Escape exits. Use Full PDF to capture the current map view.
+
+[Release notes](STRATOS_3_COMPLETION_REPORT.md) · [Design](DESIGN_SYSTEM.md) · [Known limitations](KNOWN_LIMITATIONS.md) · [Workflow benchmark](COACHING_BENCHMARK.md)
+
+Open [Match preparation](http://127.0.0.1:3127/match-preparation) after starting the app. Select our team and an opponent, choose a map and generate an evidence-backed review. Review priorities, inspect the radar and compare two rounds from the evidence drawer. Save a private snapshot, add a practice item and use the browser print dialog to save either PDF. Preparation snapshots and practice items live in this browser profile. Original scouting reports and round notes remain in the local SQLite database.
+
+See [features](FEATURE_AUDIT.md), [data dictionary](DATA_DICTIONARY.md), [calculation methods](METHODOLOGY.md), [demonstration setup](DEMO_DATA_SETUP.md) and [verification](QUALITY_CHECKLIST.md).
+
 Local VALORANT scouting for Category 1 of [Sky's The Limit 2026](https://cloud9.devpost.com/). Choose a team, narrow the sample, inspect a pattern, open a supporting historical round, then save a brief for preparation. This is an independent hackathon project.
 
 ## Managed dataset

@@ -7,6 +7,7 @@ import sys
 import time
 import venv
 from pathlib import Path
+from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "apps/web"
@@ -41,23 +42,39 @@ def main(task: str, args: list[str]) -> None:
         run(PY, "-m", "pip", "check")
         run(npm, "ci", cwd=WEB)
     elif task in ("dev", "start"):
-        procs = [
-            subprocess.Popen(server, cwd=API),
-            subprocess.Popen(
-                [
-                    "node",
-                    "node_modules/next/dist/bin/next",
-                    task,
-                    "-H",
-                    "127.0.0.1",
-                    "-p",
-                    "3127",
-                    *(["--webpack"] if task == "dev" else []),
-                ],
-                cwd=WEB,
-            ),
-        ]
+        api = subprocess.Popen(server, cwd=API)
+        procs = [api]
         try:
+            for _ in range(600):
+                if api.poll() is not None:
+                    raise RuntimeError(
+                        "API exited during startup. Check the server log."
+                    )
+                try:
+                    with urlopen(
+                        "http://127.0.0.1:8127/api/v1/health", timeout=1
+                    ) as response:
+                        if response.status == 200:
+                            break
+                except OSError:
+                    time.sleep(0.1)
+            else:
+                raise RuntimeError("Local API did not become ready")
+            procs.append(
+                subprocess.Popen(
+                    [
+                        "node",
+                        "node_modules/next/dist/bin/next",
+                        task,
+                        "-H",
+                        "127.0.0.1",
+                        "-p",
+                        "3127",
+                        *(["--webpack"] if task == "dev" else []),
+                    ],
+                    cwd=WEB,
+                )
+            )
             while all(p.poll() is None for p in procs):
                 time.sleep(1)
         finally:

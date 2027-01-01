@@ -94,7 +94,7 @@ function Player({
       (e) =>
         filter === "all" ||
         e.kind === filter ||
-        (filter === "spike" && e.kind.includes("Bomb")),
+        (filter === "spike" && /bomb|spike/i.test(e.kind)),
     )
     .reverse();
   const choices = Object.fromEntries(
@@ -184,6 +184,29 @@ function Player({
             )}
           />
           <section className="panel pad stack controls">
+            <small>Events · gray cast / rose kill / gold objective</small>
+            <div className="moments">
+              {events.map((e, i) => {
+                const flag = /bomb|spike/i.test(e.kind);
+                return e.kind === cast || e.kind === kill || flag ? (
+                  <button
+                    key={e.eid}
+                    className={
+                      flag ? "objective" : e.kind === kill ? "frag" : ""
+                    }
+                    style={{
+                      left:
+                        (100 * (e.sec - first)) /
+                          Math.max(0.001, last - first) +
+                        "%",
+                    }}
+                    title={e.kind + " · " + splitTime(e.sec)}
+                    aria-label={"Jump to " + e.kind + " " + i}
+                    onClick={() => step(i + 1)}
+                  />
+                ) : null;
+              })}
+            </div>
             <input
               aria-label="Seek"
               type="range"

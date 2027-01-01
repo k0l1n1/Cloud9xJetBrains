@@ -40,6 +40,7 @@ test("coach workflow", async ({ page }, info) => {
   await page.locator(".stat").first().click();
   await expect(page.getByRole("dialog", { name: /Maps won/ })).toBeVisible();
   await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Analyst mode" }).click();
   await nav("Utility");
   await expect(page.locator("canvas")).toBeVisible();
   const ability = page.getByRole("combobox", { name: "Ability", exact: true });

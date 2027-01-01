@@ -257,6 +257,8 @@ export function Assistant({ w }: { w: Workspace }) {
       <div className="flex filters">
         {[
           "Who holds the Operator?",
+          "What should we prepare against this opponent?",
+          "Which rounds should we review?",
           "Where do they use early utility?",
           "Which defensive setup repeats?",
           "Has utility changed recently?",
@@ -276,6 +278,21 @@ export function Assistant({ w }: { w: Workspace }) {
             {r.filters.side || "Both sides"}
           </small>
           <p>{r.text}</p>
+          {r.measures?.map((m) => (
+            <button
+              key={m.label}
+              className="row"
+              title={m.definition}
+              onClick={() => w.evidence(m.definition, m.refs, r.filters)}
+            >
+              {m.label}
+              <strong className="push">
+                {m.total ? m.hits + "/" + m.total : "Insufficient"}
+              </strong>
+            </button>
+          ))}
+          <small>{r.limitations}</small>
+          <b>{r.next_action}</b>
           {!!r.refs.length && (
             <button
               className="link"

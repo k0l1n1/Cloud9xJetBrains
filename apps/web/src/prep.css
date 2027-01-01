@@ -1,0 +1,338 @@
+.prep {
+  --board: clamp(350px, 48vh, 670px);
+}
+.prep .panel,
+.inspector {
+  overflow-wrap: anywhere;
+}
+.prep .flex,
+.inspector .flex {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.prep .toolbar {
+  gap: 12px;
+  border-top: 2px solid #f5f5f5;
+}
+.prep .toolbar .flex {
+  margin: 0;
+}
+.prep details > div {
+  margin-top: 12px;
+}
+.prep summary,
+.inspector summary {
+  font-size: 13px;
+  color: #9999a3;
+  cursor: pointer;
+}
+.prep label,
+.inspector label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: #b0b0b8;
+  min-width: 0;
+  flex: 1;
+}
+.prep label input,
+.inspector select,
+.prep select {
+  max-width: 100%;
+}
+.prep input,
+.inspector input {
+  min-width: 120px;
+  max-width: 100%;
+}
+.prep .select {
+  display: flex;
+  min-width: 100px;
+  flex: 0 1 auto;
+}
+.prep .select span {
+  color: #f5f5f5;
+}
+.prep .stage {
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  padding: 6%;
+  position: relative;
+  background:
+    linear-gradient(90deg, #151517 28%, #15151799),
+    url(/catalog/lotus.png) right center/auto 145% no-repeat;
+}
+.stage > div {
+  max-width: 460px;
+}
+.stage h2 {
+  font-size: clamp(22px, 2.7vw, 36px);
+  letter-spacing: -1px;
+  margin: 10px 0;
+}
+.eyebrow {
+  color: var(--blue);
+  font: 600 11px var(--mono);
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+.synopsis {
+  border-left: 2px solid #f5f5f5;
+  padding-left: 16px;
+}
+.synopsis h2 {
+  margin: 4px 0;
+}
+.workbench,
+.twins {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(350px, 1fr);
+  align-items: start;
+}
+.twins {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workbench > *,
+.twins > * {
+  min-width: 0;
+}
+.pitch > .board:not(.full) {
+  border: 0;
+  border-radius: 0;
+}
+.prep .scroll {
+  max-height: 315px;
+}
+.tendency span {
+  display: grid;
+  text-align: left;
+  gap: 2px;
+}
+.tendency {
+  gap: 10px;
+}
+.recommendation {
+  padding: 18px;
+  gap: 11px;
+  border-top: 1px solid var(--line);
+}
+.drill {
+  background: #1a1a1d;
+  padding: 13px;
+  border-left: 2px solid var(--blue);
+}
+.rose {
+  color: #fb7185;
+}
+.radar {
+  width: 100%;
+  max-height: 330px;
+  font-size: 12px;
+}
+.radar g {
+  cursor: pointer;
+}
+.radar g:hover text {
+  fill: #f5f5f5;
+}
+.history {
+  display: flex;
+  height: 58px;
+  gap: 3px;
+  margin: 15px 0 6px;
+}
+.history button {
+  background: #29292d;
+  flex: 1;
+  align-items: end;
+  height: 100%;
+}
+.history button i {
+  width: 100%;
+  background: #f5f5f5;
+}
+.delta {
+  margin: 0;
+  text-align: center;
+  color: #b0b0b8;
+  font-size: 12px;
+}
+.delta svg {
+  width: 100%;
+  max-height: 340px;
+  background: #0d0d0f;
+}
+.meeting {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  z-index: 200;
+  background: #0d0d0f;
+  padding: 30px;
+}
+.meeting .toolbar {
+  display: none;
+}
+.paper {
+  display: none;
+}
+@media (max-width: 1150px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1.4fr) minmax(310px, 1fr);
+  }
+  .pitch .segments {
+    font-size: 11px;
+  }
+}
+@media (max-width: 940px) {
+  .workbench,
+  .twins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prep .actions h2 {
+    width: 100%;
+  }
+  .prep .push {
+    margin-left: 0;
+  }
+  .prep .stage {
+    background: #151517;
+  }
+  .meeting {
+    padding: 12px;
+  }
+  .prep .row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .prep .toolbar .select {
+    flex: 1 1 120px;
+  }
+}
+@media print {
+  .prep > *,
+  .prep + .panel,
+  .prep + details,
+  main:has(.prep):before {
+    display: none !important;
+  }
+  .prep,
+  .prep .paper {
+    display: block !important;
+    background: white;
+    color: #151517;
+    padding: 0;
+    overflow: visible;
+    position: static;
+  }
+  .paper * {
+    color: #151517;
+    font-size: 9pt;
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+  }
+  .paper h1 {
+    font-size: 16pt;
+    margin: 8pt 0;
+  }
+  .paper:before {
+    content: "STRATOS    /    PRIVATE MATCH PREPARATION";
+    display: block;
+    color: #03678a;
+    letter-spacing: 2pt;
+    font-weight: bold;
+    border-bottom: 2pt solid;
+    padding-bottom: 6pt;
+  }
+  .paper h2 {
+    font-size: 11pt;
+    margin: 9pt 0 3pt;
+    color: #04618a;
+    break-after: avoid;
+  }
+  .paper p {
+    margin: 3pt 0;
+    white-space: pre-wrap;
+  }
+  .paper article {
+    break-inside: avoid;
+    padding: 5pt 0;
+    border-top: 1pt solid #b0b0b8;
+  }
+  .paperDNA {
+    display: grid;
+    grid-template-columns: 40% 60%;
+    align-items: center;
+    break-inside: avoid;
+  }
+  .paperDNA svg {
+    height: 148pt;
+  }
+  .paperDNA svg text {
+    fill: #151517;
+  }
+}
+
+@media screen and (min-width: 1025px) {
+  main:has(.prep) {
+    padding-top: 14px;
+    gap: 12px;
+  }
+  main:has(.prep) .heading {
+    min-height: 32px;
+  }
+  main:has(.prep) h1 {
+    font-size: 23px;
+  }
+  .prep,
+  .prep .findings {
+    gap: 13px;
+  }
+  .prep .toolbar {
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px 14px;
+  }
+  .toolbar > .flex:first-child {
+    grid-area: 1/2;
+    justify-content: flex-end;
+  }
+  .toolbar > .flex:first-child .eyebrow {
+    display: none;
+  }
+  .toolbar > .flex:nth-child(2) {
+    grid-area: 1/1;
+  }
+  .toolbar > details,
+  .toolbar > p {
+    grid-column: 1/-1;
+  }
+  .prep .pitch > .pad,
+  .prep .queue > .pad {
+    padding: 12px 16px;
+  }
+  .prep .queue header,
+  .prep .pitch header {
+    height: 48px;
+  }
+  .queue .tendency {
+    padding: 9px 16px;
+  }
+}
+@media screen and (max-height: 820px) {
+  .prep .stage {
+    min-height: 215px;
+  }
+}
+@media screen and (max-width: 1100px) {
+  .prep .toolbar > .flex:first-child select {
+    max-width: 170px;
+  }
+}
+.radar text:focus-visible {
+  outline: 2px solid #f5f5f5;
+}
