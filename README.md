@@ -1,59 +1,143 @@
 # STRATOS 3.0
 
-Use Coach mode for eleven core destinations. Open More tools or switch to Analyst to access specialist views. Press Ctrl K to search. In Overview, move across the trend or use arrow keys and Enter to inspect the sample. The global dashboard filters and the two-team preparation scope answer different questions.
+**Turn historical VALORANT matches into a coaching plan you can check, rehearse and share with your team during an authorized review.**
 
-For a walkthrough, choose Load demonstration workspace and then Generate Match Preparation. Expand a priority, compare recorded exceptions, or ask the preparation assistant about the selection. Use Draw on the preparation map, select a tool and drag on the canvas. To move or delete an annotation select an endpoint. Save board writes the current map and subject slot. Load board restores it. Save preparation separately to retain the report and notes. Use Present and arrow keys for a meeting. Escape exits. Use Full PDF to capture the current map view.
+STRATOS helps a coach answer three questions before a match. What does this opponent repeat? When do they break the pattern? What should we practice? Each preparation connects ranked findings to historical rounds, a tactical whiteboard and a printable briefing.
 
-[Release notes](STRATOS_3_COMPLETION_REPORT.md) · [Design](DESIGN_SYSTEM.md) · [Known limitations](KNOWN_LIMITATIONS.md) · [Workflow benchmark](COACHING_BENCHMARK.md)
+Built for the VALORANT scouting category of [Cloud9 × JetBrains Sky’s The Limit 2026](https://cloud9.devpost.com/). STRATOS runs locally for one trusted coach. The repository includes synthetic tests. Licensed GRID match files are distributed separately.
 
-Open [Match preparation](http://127.0.0.1:3127/match-preparation) after starting the app. Select our team and an opponent, choose a map and generate an evidence-backed review. Review priorities, inspect the radar and compare two rounds from the evidence drawer. Save a private snapshot, add a practice item and use the browser print dialog to save either PDF. Preparation snapshots and practice items live in this browser profile. Original scouting reports and round notes remain in the local SQLite database.
+[Quick start](#quick-start) · [Coach walkthrough](#coach-walkthrough) · [Evidence and limits](#evidence-and-limits) · [Verification](#verification) · [Release notes](STRATOS_3_COMPLETION_REPORT.md)
 
-See [features](FEATURE_AUDIT.md), [data dictionary](DATA_DICTIONARY.md), [calculation methods](METHODOLOGY.md), [demonstration setup](DEMO_DATA_SETUP.md) and [verification](QUALITY_CHECKLIST.md).
+## Coach walkthrough
 
-Local VALORANT scouting for Category 1 of [Sky's The Limit 2026](https://cloud9.devpost.com/). Choose a team, narrow the sample, inspect a pattern, open a supporting historical round, then save a brief for preparation. This is an independent hackathon project.
+With the [managed installation](FULL_DATASET_INTEGRATION.md) running, open [Match preparation](http://127.0.0.1:3127/match-preparation).
 
-## Managed dataset
+1. **Choose the matchup.** Select your team, opponent and map. **Load demonstration workspace** selects Cloud9, Sentinels and Lotus. Check the latest date and available series before generating.
+2. **Generate Match Preparation.** STRATOS analyzes each team’s own recent map history. The default is ten eligible series per team. Use **Advanced filters** to narrow the period, tournament, patch, side, player or agent.
+3. **Challenge a finding.** Select a repeated cast or timing. Open **Review evidence** to see supporting rounds, then **Show exceptions** to examine eligible rounds where it did not recur. Compare two replays on the same clock.
+4. **Plan a response.** Ask about the selected preparation, review the proposed drill and its downside, then add it to the practice planner. Use **Draw** to mark a route on the map.
+5. **Save and present.** Save the board and the preparation separately. Use **Present** and the arrow keys to lead a meeting. Press Esc to exit. Choose **One-page PDF** for a briefing or **Full PDF** to include the current map view and visible annotations.
 
-The configured Windows installation reads the full pinned VALORANT index. For locally configured startup use `py -3.12 scripts/run.py start`. Open [Settings](http://127.0.0.1:3127/settings) for ingestion progress, validation, retry and private quality export. See [installation and recovery](FULL_DATASET_INTEGRATION.md), [quality](DATA_QUALITY_REPORT.md), [validation](DATASET_VALIDATION.md) and [performance](PERFORMANCE_REPORT.md). Keep all data and exports outside Git.
+The demo preset selects filters. Every result comes from the active import. A small sample may lack enough history to reproduce this walkthrough. See [demo setup](DEMO_DATA_SETUP.md) and the [three-minute script](DEMO_SCRIPT.md).
 
-## Standalone sample setup
-Python 3.12, Node 24, npm and Git are required. Use an eligible local checkout as described in [DATA_SETUP.md](DATA_SETUP.md). From the repository root on Windows PowerShell run
+## What changed in 3.0
+
+| Coaching task | Where to start |
+|---|---|
+| Find the right view | Coach mode shows 11 main destinations. Open **More tools** or switch to Analyst mode for specialist views and ranking details. Ctrl+K searches teams and pages. |
+| Check a trend | On **Overview**, move across the rolling chart or use the arrow keys. Press Enter to inspect the underlying rounds. |
+| Compare play styles | **Tactical DNA** shows seven rates, historical samples and team percentiles where the comparison population is sufficient. **Strategy evolution** compares nonoverlapping periods. |
+| Review predictable play | **Predictability** and **Self-scouting** separate earlier discovery from later recurrence when enough series exist. Mark a pattern intentional, dismiss it or bookmark it. |
+| Study utility and weapons | Explore cast origins, aim directions, timing, clusters, freeze-end Operator or Odin holdings and weapon-attributed kills. |
+| Rehearse a variation | The whiteboard supports arrows, lines, freehand marks, zones, circles, text, numbered steps, undo and redo. Save up to three boards per subject and map. |
+| Follow up after review | Filter drills by team and map. Move tasks from **To review** through **Planned**, **Practicing** and **Completed**. Reopen saved preparations from Overview. |
+| Check coverage | **Data status** shows import health and lets a managed installation check the official GRID release. The check leaves the reviewed dataset unchanged. |
+
+**Which matches count?** The dashboard’s opponent filter selects head-to-head games. Match preparation looks at each team independently, so it also works when the teams rarely meet.
+
+## Quick start
+
+Use Python 3.12, Node.js 24, npm and Git. Browser tests also require Chrome. Run the commands from the repository root in PowerShell. On other platforms substitute `python` for `py -3.12` using Python 3.12.
+
+### Run the checks without GRID access
 
 ```powershell
+git clone https://github.com/k0l1n1/Cloud9xJetBrains.git
+Set-Location Cloud9xJetBrains
 py -3.12 scripts/run.py setup
+py -3.12 scripts/run.py verify
+```
+
+Keep ports 3127 and 8127 free for verification. The browser suite starts temporary services with an isolated synthetic feed and stops them afterward. Normal startup uses your configured data.
+
+### Start an existing installation
+
+If dependencies, data and the production build are already in place, run just the start command.
+
+```powershell
+py -3.12 scripts/run.py start
+```
+
+Open [Overview](http://127.0.0.1:3127/dashboard), [Data status](http://127.0.0.1:3127/data-status) or the [local API documentation](http://127.0.0.1:8127/docs). The launcher waits for [API health](http://127.0.0.1:8127/api/v1/health) before starting the web server. Stop both with Ctrl+C.
+
+### Import authorized historical data
+
+Read the [GRID starter license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md) and [event rules](https://cloud9.devpost.com/rules) before obtaining any data. Choose one installation path.
+
+- **Managed dataset** — Follow [full installation and recovery](FULL_DATASET_INTEGRATION.md) for the pinned release, integrity checks, resumable import and private storage. Use Settings to validate or retry existing inputs.
+- **Standalone sample** — Follow [local data setup](DATA_SETUP.md) to prepare a separate authorized checkout. For a new installation, copy [`.env.example`](.env.example) to `.env` and configure private paths. Keep sample partitions separate from managed state.
+
+After setup and checkout, the standalone sample uses these commands.
+
+```powershell
 py -3.12 scripts/run.py ingest import --series 2748746 2775984 2819690 2843062
 py -3.12 scripts/run.py ingest validate
 py -3.12 scripts/run.py build
 py -3.12 scripts/run.py start
 ```
 
-Open [the dashboard](http://127.0.0.1:3127/dashboard). The local API serves [OpenAPI documentation](http://127.0.0.1:8127/docs). The preconfigured Windows workspace already has a separate .env and the managed import. Run start alone after a successful build. Stop with Ctrl+C before starting a second copy. On other platforms use python instead of py -3.12. The Makefile wraps the same commands. For example, `make ingest ARGS="import --available"`.
+## Evidence and limits
 
-|Command for scripts/run.py|Purpose|
+The verified managed release covered **857 indexed series**, of which **815** contained usable games. The resulting sample contained **1,956 games, 40,010 rounds and 3,125,073 replay events**. These figures describe the tested release. Check the selected team’s latest match date before drawing conclusions about its current roster.
+
+- **Spatial evidence.** Ability markers show interpolated caster origins. Aim vectors do not establish where an ability landed. Ten of the 13 map identifiers have reference artwork. Abyss, Corrode and Summit currently use coordinate plots. Exact historical geometry may differ.
+- **Weapon evidence.** Freeze-end inventory establishes possession at that instant. It cannot establish the purchase, equipped state, transfer or save. Kill markers show event locations.
+- **Pattern evidence.** Repetition may be deliberate. A missing location that could conceal a hit is excluded from confirmed spatial exceptions. Later recurrence is historical evidence, not a forecast.
+- **Assistant scope.** Calculations come from deterministic analytics. The preparation assistant handles bounded questions about the selected evidence. The general Analyst supports optional local topic routing. No hosted AI subscription is required.
+
+[Statistical methods](METHODOLOGY.md) · [Data dictionary](DATA_DICTIONARY.md) · [Coverage and exclusions](DATA_QUALITY_REPORT.md) · [Known limitations](KNOWN_LIMITATIONS.md)
+
+## Architecture and storage
+
+Next.js, React and strict TypeScript render the interface and Canvas maps. FastAPI validates requests. A streaming Python importer reconciles GRID event records and ability supplements into series-partitioned Parquet. DuckDB queries selected partitions. SQLite stores scouting reports and round notes.
+
+| Setting | Purpose |
 |---|---|
-|setup|Create .venv, install pinned Python dependencies, check them and run npm ci|
-|dev|Start local API and Next development server|
-|ingest|Inspect, import, validate or summarize local series|
-|generate|Regenerate TypeScript definitions from FastAPI OpenAPI|
-|lint / typecheck / test|Ruff and ESLint, mypy and tsc, pytest and Vitest|
-|build / start|Build or launch the production web client and local services|
-|e2e|Use Chrome against the running real dataset|
-|verify|Generate, check, build and run the browser workflow with an isolated synthetic test feed on free ports|
+| `STL_DATA_DIR` | Private GRID starter directory |
+| `STRATOS_STATE` | Local Parquet partitions, audit markers and SQLite database |
+| `STRATOS_HOME`, `STRATOS_SEED` | Optional managed root and original checkout for recovery |
+| `API_ORIGIN` | Next.js build-time API destination, defaulting to `http://127.0.0.1:8127` |
+| `STRATOS_MODEL`, `STRATOS_KEY` | Optional server-side settings for a compatible local service on port 11434 |
 
-## Coach workflow
-* Dashboard and scouting show eligible matches, maps, rounds, openings, utility and roster context. The team filter is the subject. The opponent filter restricts the games they played.
-* Utility and Tactical map show heat or point layers, conditional aim vectors, local drawings, full screen, zoom, pan and PNG snapshots. The small map selector changes the displayed map. The global map selector restricts calculations. Tap a cast or choose an evidence row to open replay.
-* Operator covers Operator and Odin freeze-end possession, consecutive holders, team loadout, opening outcomes, kill locations and timing. No purchase stream was found in the verified feeds.
-* Patterns and Self-scouting rank repeated actions by supporting rounds. Open a spatial pattern for the underlying cluster. Compare supports team, player, side, date split, map and tournament comparisons.
-* Historical replay uses real event timing, five speeds, event stepping, scrubbing, player state, bookmarks and notes. Analyst answers bounded coaching questions. Reports generate local snapshots with evidence, editable notes and browser print-to-PDF. Exports are private.
-* Settings shows coverage and allows a browser-local filter preset. Ctrl+K searches teams and pages. No synthetic data is bundled into normal startup.
+Preparation snapshots live in IndexedDB. Drawings, practice decisions and preferences use browser storage. Return with the same browser profile, hostname and port. Clearing site data can erase these items. **Save preparation** retains the report and its notes. **Save board** retains the drawing in the selected slot. Load that slot before printing an annotated report.
 
-## Architecture and configuration
-Next.js App Router and strict TypeScript render a Canvas map and React views. FastAPI validates filters. A streaming Python importer reconciles CSV metadata, Zstandard events and supplements, then writes series-partitioned Parquet. DuckDB reads selected partitions. SciPy indexes two-dimensional neighborhoods. SQLite stores notes and reports. A bounded cache holds recent analyses. See [architecture](ARCHITECTURE.md), [methods](METHODOLOGY.md), [capabilities](DATA_CAPABILITIES.md) and [audit](DATA_AUDIT.md).
+See [architecture](ARCHITECTURE.md), [design system](DESIGN_SYSTEM.md) and [JetBrains workflow](JETBRAINS.md).
 
-Copy .env.example to .env and set STL_DATA_DIR and STRATOS_STATE to private locations. For an optional local OpenAI-compatible service on 127.0.0.1 port 11434, set STRATOS_MODEL and optionally STRATOS_KEY on the API server. With no model the analyst uses deterministic rules. API_ORIGIN is an optional Next build-process variable, defaulting to the local API. Keep .env out of Git. For Compose, set STL_DATA_DIR to an absolute path. Compose uses its own private volume. Build with `docker compose build`, load with `docker compose run --rm api python -m app.ingestion import --series 2748746` and launch with `docker compose up`. See [test status](TESTING.md) before relying on Docker.
+## Verification
 
-## Scope and licensing
-For one trusted coach on loopback only. There is no user authentication, tenant separation, public hosting or live telemetry. A shared deployment would need access controls, authorization for the data and a separate security review. Do not expose the evidence endpoints over the public internet. Analyses include only reconciled games. Patch-specific minimaps, continuous tracking, exact ability landings, weapon transactions and in-hand status are unavailable. Heatmaps are display-normalized. Use VOD to verify proposed responses. See [QA audit](QA_REPORT.md), [test instructions](TESTING.md) and [submission checklist](SUBMISSION.md).
+| Check | Recorded 3.0 result |
+|---|---|
+| Backend and frontend | 28 Python tests and 7 frontend tests passed |
+| Browser workflows | 4 synthetic and 4 licensed-data Playwright workflows passed |
+| Independent reconciliation | 80 finding and exception sets checked across 10 reference series |
+| Layout review | 20 views checked at 8 viewport sizes |
+| Production | Native Windows build and startup passed. Docker Compose configuration validated. Container startup remains unverified. |
 
-Original code is [MIT licensed](LICENSE). Third-party rights and attribution are listed in [NOTICE.md](NOTICE.md). The GRID license is separate. Use data only for the hackathon and stop at the end of the licensed period. No endorsement by Riot Games, GRID or Cloud9 is implied.
+Run `py -3.12 scripts/run.py <command>` for individual development tasks.
+
+| Command | Purpose |
+|---|---|
+| `dev` | Start FastAPI and the Next.js development server |
+| `generate` | Regenerate TypeScript API definitions |
+| `lint`, `typecheck`, `test` | Run static checks or unit and integration tests |
+| `build`, `start` | Build or launch the local production application |
+| `e2e` | Exercise a running installation in Chrome |
+| `verify` | Generate types, run checks and tests, build and exercise the synthetic workflow |
+
+[Testing guide](TESTING.md) · [QA report](QA_REPORT.md) · [Feature audit](FEATURE_AUDIT.md) · [Performance](PERFORMANCE_REPORT.md) · [Coaching benchmark](COACHING_BENCHMARK.md)
+
+### Optional Docker setup
+
+Set `STL_DATA_DIR` to an absolute path to an authorized checkout. Compose uses a separate storage volume. Stop native services first to free the ports.
+
+```powershell
+docker compose build
+docker compose run --rm api python -m app.ingestion import --series 2748746
+docker compose up
+```
+
+## Privacy and licensing
+
+Keep the application on loopback. It has no user authentication or tenant isolation. Keep credentials, source feeds, derived datasets, screenshots and reports private and outside Git. Use GRID data only within your authorized project scope and stop using it when access ends. See the [submission checklist](SUBMISSION.md) before distributing any demonstration materials.
+
+Original code is covered by the [MIT license](LICENSE). GRID data and third-party assets retain their separate terms. See [third-party notices](NOTICE.md). STRATOS is an independent project with no endorsement implied by Riot Games, GRID or Cloud9.
