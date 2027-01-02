@@ -1,5 +1,11 @@
 # Upgrade defect log
 
+## STRATOS 4.0
+
+P2 — The walkthrough sat outside the preparation container and appeared in print. A dedicated print selector and browser regression check now separate the guide and report.
+
+P1 — The preparation analyst previously selected the first holder when describing a leader. It now orders by freeze holdings. P2 — The coach label regression was caught by the browser test. Analyst navigation preserves original names.
+
 ## STRATOS 3.2 agents
 
 P1 — Filtering by agent could condition the pick-rate denominator on that same agent. Pick eligibility now precedes agent and ability selection. A nullable SQL aggregate returned null for abilities without a located cast. A filtered count now reports zero located casts while retaining every recorded use.

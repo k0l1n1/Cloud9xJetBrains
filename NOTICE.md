@@ -1,5 +1,9 @@
 # Third-party notices
 
+## STRATOS 4.0
+
+The trained counts, reference IDs and historical evaluation metrics stay in the authorized workspace. Keep all report downloads and session exports private.
+
 ## STRATOS 3.2 agents
 
 Agent portraits and role and ability icons use [Riot 13.11 and the historical Cascade reference](AGENT_ASSET_SOURCES.md).

@@ -3,6 +3,7 @@ import { agent, agentName, options } from "./agents";
 import { Agent, Compositions } from "./agent-ui";
 
 import { useState, useEffect, useMemo } from "react";
+import { touring, Tour, workspaceStorage, demoUrl } from "./tour";
 import { usePathname } from "next/navigation";
 import { Board } from "./board";
 import dynamic from "next/dynamic";
@@ -157,7 +158,7 @@ export default function Console() {
   const [analyst, mode] = useState(false);
   function remember(key: string, v: boolean) {
     try {
-      localStorage.setItem(key, String(v));
+      workspaceStorage().setItem(key, String(v));
     } catch {}
   }
 
@@ -247,8 +248,10 @@ export default function Console() {
     }
     load();
     try {
-      collapse(localStorage.getItem("slim") === "true" && innerWidth > 1000);
-      const on = localStorage.getItem("analyst") === "true";
+      collapse(
+        workspaceStorage().getItem("slim") === "true" && innerWidth > 1000,
+      );
+      const on = workspaceStorage().getItem("analyst") === "true";
       mode(on);
       if (on) foldGroup([]);
     } catch {}
@@ -258,6 +261,10 @@ export default function Console() {
   useEffect(() => {
     if (restored && f.team) {
       const params = new URLSearchParams(query(f).split("?")[1]);
+      if (touring()) {
+        window.name = "stratos-temporary-tour";
+        params.set("tour", "1");
+      }
       const draft = new URLSearchParams(location.search).get("prep");
       if (draft && (special || section === "replay")) params.set("prep", draft);
       if (rid && section === "replay") params.set("round", rid);
@@ -418,7 +425,7 @@ export default function Console() {
                   className="primary"
                   onClick={() => {
                     try {
-                      localStorage.setItem("filters", JSON.stringify(f));
+                      workspaceStorage().setItem("filters", JSON.stringify(f));
                       save(true);
                     } catch {
                       setProof({
@@ -435,7 +442,7 @@ export default function Console() {
                   onClick={() => {
                     try {
                       const v = JSON.parse(
-                        localStorage.getItem("filters") || "null",
+                        workspaceStorage().getItem("filters") || "null",
                       );
                       if (!v || !Object.hasOwn(teams, v.team)) throw Error();
                       set({ ...initial(v.team), ...v });
@@ -550,6 +557,19 @@ export default function Console() {
           <Search size={15} />
           Search…<kbd>Ctrl K</kbd>
         </button>
+        {c && restored && !touring() && (
+          <button
+            className="sideSearch"
+            title="Start guided demo"
+            onClick={() => {
+              const url = demoUrl(c.games);
+              if (url) window.open(url, "_blank", "noopener");
+              else window.alert("No eligible historical matchup available.");
+            }}
+          >
+            Start guided demo
+          </button>
+        )}
         <nav>
           {Object.entries(groups).map(([title, items]) => (
             <div key={title}>
@@ -673,6 +693,7 @@ export default function Console() {
           </button>
         </div>
         <main>
+          {restored && touring() && <Tour />}
           <div className="heading">
             <div>
               <h1>{section === "dashboard" ? "Overview" : heading}</h1>

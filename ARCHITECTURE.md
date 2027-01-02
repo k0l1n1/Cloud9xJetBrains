@@ -1,4 +1,8 @@
 # System design
+
+## STRATOS 4.0
+
+The API caches a rolling pick backtest by catalog revision. Read /api/v1/data/forecast locally. Preparation adds optional vulnerability evidence. Tasks and strokes accept optional fields to preserve older records. The demo opens in a separate tab.
 ```mermaid
 flowchart LR
   CSV[Local CSV indexes] --> Import[Streaming Python importer]

@@ -1,5 +1,9 @@
 # STRATOS boundaries
 
+## STRATOS 4.0
+
+The forecast evaluates one agent per eligible map. It does not project match winners. The guide is manual. Board playback reveals cumulative marks. Local drill exports are private. No causal effect or prospective improvement has been established.
+
 ## STRATOS 3.2 agents
 
 Only public reference art is used. Seven passives have no separate catalog icon. Historical slot changes require name-based matching. Unmatched abilities keep their original text. Partial coordinate coverage and short samples limit inference.

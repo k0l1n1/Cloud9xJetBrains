@@ -1,3 +1,4 @@
+import { workspaceStorage } from "./tour";
 import { AgentHealth } from "./agent-health";
 import { Agent, Skill, printReady } from "./agent-ui";
 import { agentName, skillName, options } from "./agents";
@@ -59,7 +60,7 @@ type Show = (proof: Proof) => void;
 const reviewKey = "stratos-review-v2";
 const read = <T,>(key: string, other: T): T => {
   try {
-    return JSON.parse(localStorage.getItem(key) || "null") ?? other;
+    return JSON.parse(workspaceStorage().getItem(key) || "null") ?? other;
   } catch {
     return other;
   }
@@ -1022,13 +1023,21 @@ function Paper({
           </b>
           <p>
             □ {strategy(f, self, o, scope).action}{" "}
-            {strategy(f, self, o, scope).drill} · {f.strength} ·{" "}
-            {p.rounds[f.refs[0]].date} · {f.refs[0]}
+            {tasks[f.pattern_id]?.instructions ||
+              strategy(f, self, o, scope).drill}{" "}
+            · {f.strength} · {p.rounds[f.refs[0]].date} · {f.refs[0]}
           </p>
           {!brief && (
             <p>
               {tasks[f.pattern_id]?.status &&
-                tasks[f.pattern_id].status + " · "}
+                [
+                  tasks[f.pattern_id].status,
+                  tasks[f.pattern_id].assigned,
+                  (tasks[f.pattern_id].minutes ?? 15) + " min",
+                  tasks[f.pattern_id].objective,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") + " · "}
               {f.reason} · {interval(f)} · Later {value(f.validation)}.{" "}
               {f.interpretation} Alternative · {tactics(f, self).alternative}{" "}
               Risk · {tactics(f, self).risk}
@@ -1189,7 +1198,7 @@ export default function Prep({
       (mapsFor(opponent).includes("lotus") ? "lotus" : mapsFor(opponent)[0]),
     side: w.f.side || "",
     recent: 10,
-    minimum: 10,
+    minimum: new URLSearchParams(location.search).get("tour") === "1" ? 3 : 10,
     tournament: w.f.tournament || "",
     since: w.f.since || undefined,
     until: w.f.until || undefined,
@@ -1281,7 +1290,7 @@ export default function Prep({
     const next = replace ? { ...defaults, ...patch } : { ...s, ...patch };
     set(next);
     try {
-      localStorage.setItem("prep-scope", JSON.stringify(next));
+      workspaceStorage().setItem("prep-scope", JSON.stringify(next));
     } catch {
       status("Browser storage unavailable");
     }
@@ -1328,7 +1337,7 @@ export default function Prep({
       latest = doc;
       open(doc);
       try {
-        localStorage.setItem("prep-scope", JSON.stringify(s));
+        workspaceStorage().setItem("prep-scope", JSON.stringify(s));
       } catch {
         status("Cannot persist filters");
       }
@@ -1341,7 +1350,7 @@ export default function Prep({
   function save(t: Task) {
     const next = { ...tasks, [t.finding.pattern_id]: t };
     try {
-      localStorage.setItem(reviewKey, JSON.stringify(next));
+      workspaceStorage().setItem(reviewKey, JSON.stringify(next));
       assign(next);
     } catch {
       status("Storage full. Changes could not be saved.");
@@ -2091,6 +2100,15 @@ function Results({
             : e.kind === cast),
   );
   const primary = top(p, tasks);
+  const priorities = primary
+    .filter(
+      (r, i) =>
+        primary.findIndex(
+          (x) =>
+            x.player === r.player && x.kind === r.kind && x.side === r.side,
+        ) === i,
+    )
+    .slice(0, 3);
   const opener = o.dna[4];
   const weakness =
     opener.total >= 10 && opener.hits * 2 < opener.total
@@ -2276,6 +2294,45 @@ function Results({
   );
   return (
     <div className="stack findings">
+      <section className="synopsis" data-part>
+        <span className="eyebrow">Executive summary · {span(p)}</span>
+        <h2>
+          {game.teams[p.team]} · {p.series.length} series /{" "}
+          {Object.keys(p.rounds).length} rounds
+        </h2>
+        <p>
+          {priorities.length
+            ? "Review " +
+              priorities.length +
+              " priorities on " +
+              title(s.map) +
+              ". Start with " +
+              w.names[primary[0].player] +
+              " · " +
+              skillName(primary[0].title, primary[0].agent) +
+              " (" +
+              value(primary[0]) +
+              ")."
+            : "No repeated pattern cleared the selected minimum."}{" "}
+          {primary[0] && strategy(primary[0], self, o, s).action}{" "}
+          {p.mapped.toLocaleString()} of {p.casts.toLocaleString()} casts have
+          origins.{" "}
+          {s.player || s.agent
+            ? "Player or agent selection compared with full team."
+            : ""}
+        </p>
+        <div className="flex">
+          {priorities.map((r, i) => (
+            <button
+              className="btn"
+              key={r.pattern_id}
+              onClick={() => inspect(r)}
+            >
+              {i + 1} · {agentName(r.agent)} · {r.kind} · {r.hits}/{r.total} ↗
+            </button>
+          ))}
+        </div>
+      </section>
       {!meeting && (
         <ReportAnalyst
           keep={keep}
@@ -2380,34 +2437,7 @@ function Results({
         </details>
       )}
       {!self && <Forecast scope={s} />}
-      <section className="synopsis" data-part>
-        <span className="eyebrow">Executive summary · {span(p)}</span>
-        <h2>
-          {game.teams[p.team]} · {p.series.length} series /{" "}
-          {Object.keys(p.rounds).length} rounds
-        </h2>
-        <p>
-          {primary.length
-            ? "Review " +
-              primary.length +
-              " priorities on " +
-              title(s.map) +
-              ". Start with " +
-              w.names[primary[0].player] +
-              " · " +
-              primary[0].title +
-              " (" +
-              value(primary[0]) +
-              ")."
-            : "No repeated pattern cleared the selected minimum."}{" "}
-          {primary[0] && strategy(primary[0], self, o, s).action}{" "}
-          {p.mapped.toLocaleString()} of {p.casts.toLocaleString()} casts have
-          origins.{" "}
-          {s.player || s.agent
-            ? "Player or agent selection compared with full team."
-            : ""}
-        </p>
-      </section>
+
       {section === "counter-strategy" && (
         <section className="panel pad stack">
           <h2>Practice options · {title(s.map)}</h2>

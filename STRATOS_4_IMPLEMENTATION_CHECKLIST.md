@@ -1,6 +1,6 @@
 # Stratos 4 Implementation Checklist
 
-Verify each release in order.
+Implemented phases with scoped validation. See [verification and remaining boundaries](STRATOS_4_COMPLETION_REPORT.md).
 
 1. Six core destinations and editable preparation.
 2. Review changes across disjoint samples.

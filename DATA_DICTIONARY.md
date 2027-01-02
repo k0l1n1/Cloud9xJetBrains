@@ -1,5 +1,9 @@
 # STRATOS analytical dictionary
 
+## STRATOS 4.0
+
+A preparation recent value of zero requests all eligible series. There is no implicit earlier comparison in that mode. A null forecast probability means withheld. Scenario seconds describe display time per annotation.
+
 ## STRATOS 3.2 agents
 
 The local GET /api/v1/data/agents endpoint returns raw agent keys, distinct games, distinct rounds and roster appearances. Each observed target includes casts, located origins, distinct recorded slots and mapping status. See [validation](AGENT_ANALYTICS_VALIDATION.md).

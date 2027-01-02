@@ -1,5 +1,13 @@
 # Full dataset performance
 
+## STRATOS 4.0
+
+Local Windows measurements are indicative, not service guarantees. The initial synthetic guided path took 1,546 ms with nine instrumented clicks and three API requests. In 4.0 the forecast adds a local read. Cached forecast generation is keyed by catalog revision. No model artifacts are written to disk. Scoped requests use abort signals. The rehearsal timer is cleared on pause and unmount.
+
+The ten-cycle historical switch check exercised nine team, map and agent choices per cycle. Collected JS heap changed from 8.91 to 9.48 MB with no reported browser errors. This short sample cannot rule out leaks. The first historical demo under clean-install and container build load exceeded the two-second overview and three-second preparation targets. Cached regeneration completed in about 1.07 s. Private logs contain the measurements. No production latency guarantee is implied.
+
+## Earlier baseline
+
 Measured locally on 31 December 2026 on Windows, Core i5-1235U and 8 GB RAM. The production client and local API shared the machine with other desktop processes. Measurements are samples, not guarantees.
 
 ## Import and storage

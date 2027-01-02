@@ -1,5 +1,9 @@
 # Coaching methodology
 
+## STRATOS 4.0
+
+Read [change screening](WEAKNESS_DETECTION.md), [forecast design](PREDICTION_METHODOLOGY.md) and [answer checks](AI_EVIDENCE_VALIDATION.md). A timing cue is a proposed drill instruction.
+
 ## STRATOS 3.2 agents
 
 See [agent denominators](AGENT_ANALYTICS_VALIDATION.md) and [ability mappings](ABILITY_MAPPING_REPORT.md). The displayed lineup uses the latest matching roster for player labels. Selections can span different opponents and patches.

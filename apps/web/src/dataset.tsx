@@ -60,6 +60,13 @@ export function Dataset() {
     setVersion((v) => v + 1);
   }
   async function job(action: "validate" | "retry" | "resume" | "release") {
+    if (
+      new URLSearchParams(location.search).get("tour") === "1" ||
+      window.name === "stratos-temporary-tour"
+    ) {
+      setMessage("Dataset edits disabled in demo");
+      return;
+    }
     setBusy(true);
     setMessage("");
     try {

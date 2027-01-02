@@ -1,0 +1,9 @@
+# Changelog
+
+- 4.0 adds a separate guided walkthrough with temporary preparations.
+- 3.7 adds a timed storyboard and persisted calls to the drawing board.
+- 3.6 adds scoped answer checks, editable assignments and practice budgets.
+- 3.5 adds rolling agent selection evaluation and model eligibility gates.
+- 3.4 adds opening and round decline review.
+- 3.3 adds six main destinations, player search, all-series analysis and preparation copies.
+- 3.2 restored agent artwork and historical mappings.

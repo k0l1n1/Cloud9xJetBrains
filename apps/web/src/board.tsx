@@ -1,3 +1,4 @@
+import { workspaceStorage } from "./tour";
 import { Agent, Skill } from "./agent-ui";
 import {
   agent,
@@ -215,7 +216,7 @@ function MapBoard({
   function persist(save: boolean) {
     try {
       if (save) {
-        localStorage.setItem(
+        workspaceStorage().setItem(
           name,
           JSON.stringify({
             frame: cal.url || "scatter",
@@ -225,7 +226,7 @@ function MapBoard({
         );
         status("Board saved locally");
       } else {
-        const raw = localStorage.getItem(name);
+        const raw = workspaceStorage().getItem(name);
         if (!raw) {
           status("No board in this slot");
           return;

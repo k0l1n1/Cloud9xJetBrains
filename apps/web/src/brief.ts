@@ -1,3 +1,5 @@
+import { touring } from "./tour";
+const demoReports = new Map<string, Report>();
 import type { Point } from "./lib";
 export type Scope = {
   team: string;
@@ -175,6 +177,15 @@ function withBriefs<T>(
 }
 
 export function storeReport(report?: Report): Promise<SavedBrief[]> {
+  if (touring()) {
+    if (report) demoReports.set(report.id, report);
+    return Promise.resolve(
+      Array.from(demoReports.values(), ({ id, name }) => ({
+        id,
+        name,
+      })).reverse(),
+    );
+  }
   return withBriefs(report ? "readwrite" : "readonly", (store) => {
     if (report) store.put(report);
     const entries: SavedBrief[] = [];
@@ -192,6 +203,7 @@ export function storeReport(report?: Report): Promise<SavedBrief[]> {
 }
 
 export function loadReport(id: string): Promise<Report | undefined> {
+  if (touring()) return Promise.resolve(demoReports.get(id));
   return withBriefs("readonly", (store) => {
     const req = store.get(id);
     return () => req.result;

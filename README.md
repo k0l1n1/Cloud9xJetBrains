@@ -1,4 +1,10 @@
-# STRATOS 3.2
+# STRATOS 4.0
+
+**From a repeated opening to a timed practice session.** Choose a matchup and map, generate the brief, inspect supporting rounds, then test a response on the tactical board. Send a finding to Practice planner to assign roles and fit complete drills into a fixed time budget.
+
+[Guided demo](DEMO_GUIDE.md) · [Coach workflow](COACHING_INTELLIGENCE.md) · [Training and backtesting](PREDICTION_METHODOLOGY.md) · [Validation](MODEL_VALIDATION_REPORT.md) · [Rehearsal](TACTICAL_SCENARIO_GUIDE.md) · [Release report](STRATOS_4_COMPLETION_REPORT.md)
+
+The pre-series pick model refits locally from the installed catalog on first validation after an import. Data status shows both baselines and the final temporal test. Unqualified estimates stay hidden. Preparation templates, replay, drawings and drills work without a hosted language model. The archive describes historical play. See [installation](INSTALLATION.md), [deployment](DEPLOYMENT.md) and [limitations](KNOWN_LIMITATIONS.md).
 
 **Turn historical VALORANT matches into a coaching plan you can check, rehearse and share with your team during an authorized review.**
 

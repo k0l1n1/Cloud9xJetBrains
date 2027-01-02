@@ -1,5 +1,9 @@
 # Evidence matrix
 
+## STRATOS 4.0
+
+The available labels support historical agent pick evaluation. No physical gameplay simulation or observed ability effectiveness is inferred. See [model card](MODEL_CARD.md).
+
 ## STRATOS 3.2 agents
 
 [Agent coverage](AGENT_COVERAGE_REPORT.md) includes portraits, roles, utility identities and lineup summaries. The tactical board supports coach-authored agent and ability tokens. These are instructions, separate from event observations.

@@ -1,5 +1,9 @@
 # GRID data quality
 
+## STRATOS 4.0
+
+See [model validation](MODEL_VALIDATION_REPORT.md) for eligibility. Prediction evaluation excludes ambiguous series dates and incomplete or repeated-agent lineups.
+
 ## Reconciliation of the pinned VALORANT index
 
 |Measure|Count|

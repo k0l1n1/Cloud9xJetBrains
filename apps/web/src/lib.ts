@@ -45,6 +45,14 @@ export async function request<T>(
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
+  if (
+    typeof window !== "undefined" &&
+    (new URLSearchParams(location.search).get("tour") === "1" ||
+      window.name === "stratos-temporary-tour") &&
+    method !== "GET" &&
+    !["/preparation", "/preparation/peers", "/assistant/query"].includes(path)
+  )
+    throw Error("Server edits disabled in demo");
   const timeout = AbortSignal.timeout(30000);
   const send = () =>
     fetch("/api/v1" + path, {

@@ -1,5 +1,9 @@
 # STRATOS quality audit
 
+## STRATOS 4.0
+
+See [release checks](STRATOS_4_COMPLETION_REPORT.md). Earlier reports below describe the versions named.
+
 ## STRATOS 3.2 agents
 
 See [agent tests](AGENT_TEST_REPORT.md) for version 3.2. Historical checks below retain their original version scope.
