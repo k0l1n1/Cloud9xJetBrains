@@ -1,0 +1,208 @@
+1
+00:00:00,000 --> 00:00:03,907
+Would you send your first player through
+B
+
+2
+00:00:03,907 --> 00:00:07,535
+if the other team kept setting up here?
+
+3
+00:00:07,535 --> 00:00:12,000
+Before we call the play, let's check the
+rounds.
+
+4
+00:00:12,000 --> 00:00:15,763
+This is STRATOS, built for Cloud9's
+VALORANT
+
+5
+00:00:15,763 --> 00:00:17,987
+and Game Changers coaches.
+
+6
+00:00:17,987 --> 00:00:22,007
+We're using fictional teams to show how
+a coach
+
+7
+00:00:22,007 --> 00:00:25,000
+can turn match history into a call.
+
+8
+00:00:25,000 --> 00:00:29,464
+We're coaching Harbor Foxes against
+Night Lanterns
+
+9
+00:00:29,464 --> 00:00:32,679
+on Lotus. Select the last ten series
+
+10
+00:00:32,679 --> 00:00:36,786
+and generate the report. Two habits
+stand out.
+
+11
+00:00:36,786 --> 00:00:40,000
+Let's start with Killjoy on defense.
+
+12
+00:00:40,000 --> 00:00:42,206
+Night One cast Alarmbot near B
+
+13
+00:00:42,206 --> 00:00:46,029
+in seventy-six of a hundred and one
+eligible rounds.
+
+14
+00:00:46,029 --> 00:00:49,338
+That's seventy-five percent. Five other
+teams
+
+15
+00:00:49,338 --> 00:00:53,603
+averaged just one percent on the same
+agent, map and side.
+
+16
+00:00:53,603 --> 00:00:57,132
+The marker shows where Killjoy cast the
+ability.
+
+17
+00:00:57,132 --> 00:00:59,1000
+The bot itself could be somewhere else.
+
+18
+00:01:00,000 --> 00:01:02,929
+Watch Night Four with the Operator.
+
+19
+00:01:02,929 --> 00:01:07,113
+In the first twenty seconds, thirty of
+thirty-nine
+
+20
+00:01:07,113 --> 00:01:09,623
+observations put them forward.
+
+21
+00:01:09,623 --> 00:01:14,644
+Between forty and sixty seconds, it's
+three of twenty-three.
+
+22
+00:01:14,644 --> 00:01:20,000
+We've got fewer observations later, so
+keep both counts in view.
+
+23
+00:01:20,000 --> 00:01:24,306
+Back on the Alarmbot card, open Watch
+rounds.
+
+24
+00:01:24,306 --> 00:01:29,474
+Pick a round to review before deciding
+where to clear.
+
+25
+00:01:29,474 --> 00:01:33,780
+Here are twenty-nine rounds the Lanterns
+lost
+
+26
+00:01:33,780 --> 00:01:37,512
+while using this setup. The score alone
+
+27
+00:01:37,512 --> 00:01:40,000
+can't tell us what worked.
+
+28
+00:01:40,000 --> 00:01:43,235
+Would we have spotted this before the
+match?
+
+29
+00:01:43,235 --> 00:01:46,765
+STRATOS builds a report using only
+earlier days,
+
+30
+00:01:46,765 --> 00:01:50,368
+then checks the next match. Against
+Maple Static,
+
+31
+00:01:50,368 --> 00:01:54,559
+the Alarmbot habit returned in all eight
+eligible rounds.
+
+32
+00:01:54,559 --> 00:01:57,206
+Across the checks here, six of seven
+
+33
+00:01:57,206 --> 00:02:00,000
+testable habits came back. One didn't.
+
+34
+00:02:00,000 --> 00:02:03,679
+Here's our practice call. Harbor Three,
+
+35
+00:02:03,679 --> 00:02:07,264
+use Recon Bolt to check for defenders.
+
+36
+00:02:07,264 --> 00:02:12,547
+Have a teammate check for the bot before
+anyone crosses.
+
+37
+00:02:12,547 --> 00:02:16,226
+Write the assignment on the call sheet.
+
+38
+00:02:16,226 --> 00:02:20,000
+We still need to rehearse this response.
+
+39
+00:02:20,000 --> 00:02:22,364
+What would they see in us?
+
+40
+00:02:22,364 --> 00:02:27,364
+With these roles on Lotus, STRATOS found
+no clear habit
+
+41
+00:02:27,364 --> 00:02:32,000
+for Harbor Foxes. That's a reason to
+keep watching.
+
+42
+00:02:32,000 --> 00:02:35,798
+Behind that report, we used PyCharm's
+test runner
+
+43
+00:02:35,798 --> 00:02:39,442
+to check how sample match events travel
+through
+
+44
+00:02:39,442 --> 00:02:41,1000
+the database and the application.
+
+45
+00:02:42,000 --> 00:02:45,500
+Our call? Scout first, then cross.
+
+46
+00:02:45,500 --> 00:02:49,000
+STRATOS. Built for the next match.
