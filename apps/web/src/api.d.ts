@@ -126,6 +126,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/preparation/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Past Match
+         * @description Report one earlier match. An empty match means the latest one.
+         */
+        post: operations["past_match_api_v1_preparation_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/similar": {
         parameters: {
             query?: never;
@@ -810,6 +830,71 @@ export interface components {
             /** Refs */
             refs: string[];
         };
+        /** Request */
+        Request: {
+            team: components["schemas"]["ID"];
+            opponent: components["schemas"]["ID"];
+            map: components["schemas"]["ID"];
+            /**
+             * Side
+             * @default
+             * @enum {string}
+             */
+            side: "attacker" | "defender" | "";
+            /**
+             * Tournament
+             * @default
+             */
+            tournament: string;
+            /** Since */
+            since?: string | null;
+            /** Until */
+            until?: string | null;
+            /**
+             * Patch
+             * @default
+             */
+            patch: string;
+            /**
+             * Player
+             * @default
+             */
+            player: string;
+            /**
+             * Agent
+             * @default
+             */
+            agent: string;
+            /**
+             * Recent
+             * @default 10
+             */
+            recent: number;
+            /**
+             * Minimum
+             * @default 10
+             */
+            minimum: number;
+            /** Previous Start */
+            previous_start?: string | null;
+            /** Previous End */
+            previous_end?: string | null;
+            /**
+             * Previous Event
+             * @default
+             */
+            previous_event: string;
+            /**
+             * Previous Patch
+             * @default
+             */
+            previous_patch: string;
+            /**
+             * Match
+             * @default
+             */
+            match: string;
+        };
         /** Round */
         Round: {
             /** Rid */
@@ -1160,6 +1245,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Scope"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Row"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    past_match_api_v1_preparation_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request"];
             };
         };
         responses: {

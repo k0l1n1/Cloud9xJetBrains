@@ -16,6 +16,7 @@ from app.management import router as management_router
 from app.maps import coefficients
 from app.models import Filters
 from app.preparation import router as preparation_router
+from app.reality import router as reality_router
 from app.routes import router
 from app.similar import router as similar_router
 from app.tactics import router as tactics_router
@@ -43,7 +44,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="STRATOS", version="6.0.0", lifespan=lifespan)
+app = FastAPI(title="STRATOS", version="6.1.0", lifespan=lifespan)
 api = APIRouter(prefix="/api/v1")
 
 
@@ -68,6 +69,7 @@ READS = {
         "/preparation/peers",
         "/preparation/scout",
         "/preparation/ask",
+        "/preparation/check",
         "/similar",
         "/assistant/query",
     )
@@ -100,6 +102,7 @@ app.add_middleware(GZipMiddleware, minimum_size=8192, compresslevel=2)
 app.include_router(management_router)
 app.include_router(preparation_router)
 app.include_router(tactics_router)
+app.include_router(reality_router)
 app.include_router(similar_router)
 app.include_router(analyst_router)
 app.include_router(api)

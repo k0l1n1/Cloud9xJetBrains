@@ -25,6 +25,7 @@ test("isolated guided walkthrough", async ({ page, context }) => {
   await click("Next step");
   await click("Previous step");
   await click("Generate Match Preparation");
+  await tour.getByRole("tab", { name: "Map and rounds" }).click();
   await expect(tour.locator(".tendency").first()).toBeVisible();
   await click("Save preparation");
   await expect(tour.getByText("Preparation saved locally")).toBeVisible();

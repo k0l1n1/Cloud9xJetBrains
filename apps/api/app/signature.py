@@ -3,11 +3,13 @@
 import math
 import re
 import tempfile
+from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 
 import duckdb
 
-from app.analytics import CAST, KILL
+from app.analytics import CAST, KILL, library
 from app.grid import Row
 
 RADIUS = (
@@ -370,8 +372,63 @@ def later(f: Row) -> str:
     return "Held up" if v["rate"] - peer["rate"] >= 0.1 else "Faded"
 
 
+LOCK = Lock()
+
+
+def league(version: int, area: str, state: Path) -> duckdb.DuckDBPyConnection:
+    """Every team's casts, first kills and roles on one map, held in memory and shared."""
+    with LOCK:
+        return collect(version, area, state)
+
+
+# One map at a time. Each takes roughly 90 MB, and rebuilding takes about a second.
+@lru_cache(maxsize=1)
+def collect(version: int, area: str, state: Path) -> duckdb.DuckDBPyConnection:
+    games = [g for g in library(version).games if g.map == area]
+    db = duckdb.connect(
+        config={
+            "threads": 4,
+            "memory_limit": "384MB",
+            "temp_directory": tempfile.gettempdir(),
+        }
+    )
+    for table in ("events", "rounds", "roster"):
+        db.read_parquet(
+            [
+                str(state / s / (table + ".parquet"))
+                for s in sorted({g.sid for g in games})
+            ]
+        ).create_view(table)
+    db.execute(
+        "create temp table chosen as select unnest(?::varchar[]) gid",
+        [[g.gid for g in games]],
+    )
+    db.execute(
+        """create table roles as select gid,rid,team,pid,side,agent,items is not null known,
+        coalesce(list_contains(items,'operator'),false) held
+        from roster join rounds using(rid) join chosen using(gid)"""
+    )
+    db.execute(
+        """create table casts as select p.gid,e.rid,p.team,p.pid,p.side,p.agent,e.target,e.x,e.y,e.sec,
+        case when sec<0 then 'buy' when sec<20 then 'early' when sec<60 then 'mid' else 'late' end band,
+        row_number() over(partition by e.rid,e.actor order by e.stamp,e.seq,e.ordinal) place
+        from events e join roles p on p.rid=e.rid and p.pid=e.actor where e.kind=?""",
+        [CAST],
+    )
+    db.execute(
+        """create table opens as select p.gid,f.rid,p.team,p.side,p.agent,f.x,f.y from (
+            select rid,actor,x,y from events where kind=?
+            qualify row_number() over(partition by rid order by stamp,seq,ordinal)=1
+        ) f join roles p on p.rid=f.rid and p.pid=f.actor""",
+        [KILL],
+    )
+    for view in ("events", "rounds", "roster"):
+        db.execute("drop view " + view)
+    return db
+
+
 def compare(
-    found: list[Row], pairs: list[tuple[str, str]], sids: set[str], state: Path
+    found: list[Row], pairs: list[tuple[str, str]], area: str, version: int, state: Path
 ) -> list[list[float]]:
     """Per-team rates for each pattern among teams with enough rounds on that agent."""
     if not found or not pairs:
@@ -387,17 +444,8 @@ def compare(
         entry = (i, f["kind"], f["side"], f["agent"], skill, band, second, x, y)
         for col, item in zip(cols, entry, strict=True):
             col.append(item)
-    with duckdb.connect(
-        config={
-            "threads": 2,
-            "memory_limit": "256MB",
-            "temp_directory": tempfile.gettempdir(),
-        }
-    ) as db:
-        for table in ("events", "rounds", "roster"):
-            db.read_parquet(
-                [str(state / sid / (table + ".parquet")) for sid in sorted(sids)]
-            ).create_view(table)
+    # A cursor has its own temporary tables, so two reports can share the data safely.
+    with league(version, area, state).cursor() as db:
         db.execute(
             "create temp table picked as select unnest(?::varchar[]) gid,unnest(?::varchar[]) team",
             [[p[0] for p in pairs], [p[1] for p in pairs]],
@@ -409,40 +457,33 @@ def compare(
             cols,
         )
         db.execute(
-            """create temp table pool as select rid,team,pid,side,agent,items
-            from roster join rounds using(rid) join picked using(gid,team)
+            """create temp table pool as select rid,team,side,agent,known,held
+            from roles join picked using(gid,team)
             where (side,agent) in (select side,agent from wanted)"""
         )
-        db.execute(
-            """create temp table casts as select e.rid,p.team,p.pid,p.side,p.agent,e.target,e.x,e.y,e.sec,
-            case when sec<0 then 'buy' when sec<20 then 'early' when sec<60 then 'mid' else 'late' end band,
-            row_number() over(partition by e.rid,e.actor order by e.stamp,e.seq,e.ordinal) place
-            from events e join pool p on p.rid=e.rid and p.pid=e.actor where e.kind=?""",
-            [CAST],
-        )
         totals = db.execute(
-            """select side,agent,team,count(distinct rid),count(distinct rid) filter(where items is not null)
+            """select side,agent,team,count(distinct rid),count(distinct rid) filter(where known)
             from pool group by all"""
         ).fetchall()
         hits = db.execute(
-            """with duo as (select a.rid,a.team,a.side,a.agent,a.target one,b.target two from casts a
-                join casts b on a.rid=b.rid and a.pid=b.pid and a.place=1 and b.place=2 where a.sec<20 and b.sec<20),
-            firsts as (select rid,actor,x,y from events where kind=?
-                qualify row_number() over(partition by rid order by stamp,seq,ordinal)=1),
-            opens as (select f.rid,p.team,p.side,p.agent,f.x,f.y from firsts f join pool p on p.rid=f.rid and p.pid=f.actor)
+            """with mine as (select c.* from casts c join picked using(gid,team)
+                where (side,agent,target) in (select side,agent,skill from wanted union select side,agent,follow from wanted)),
+            duo as (select a.rid,a.team,a.side,a.agent,a.target one,b.target two from mine a
+                join mine b on a.rid=b.rid and a.pid=b.pid and a.place=1 and b.place=2 where a.sec<20 and b.sec<20),
+            first as (select o.* from opens o join picked using(gid,team))
             select i,team,count(distinct rid) from (
-                select i,team,rid from wanted w join casts c using(side,agent)
-                    where w.kind='Timing' and c.target=w.skill and c.band=w.band
-                union all select i,team,rid from wanted w join casts c using(side,agent)
-                    where w.kind='Origin' and c.target=w.skill and (c.x-px)**2+(c.y-py)**2<=?
+                select i,team,rid from wanted w join mine c on w.side=c.side and w.agent=c.agent and c.target=w.skill
+                    where w.kind='Timing' and c.band=w.band
+                union all select i,team,rid from wanted w join mine c on w.side=c.side and w.agent=c.agent and c.target=w.skill
+                    where w.kind='Origin' and (c.x-px)**2+(c.y-py)**2<=?
                 union all select i,team,rid from wanted w join duo d using(side,agent)
                     where w.kind='Sequence' and d.one=w.skill and d.two=w.follow
-                union all select i,team,rid from wanted w join opens o using(side,agent)
+                union all select i,team,rid from wanted w join first o using(side,agent)
                     where w.kind='Opening' and (o.x-px)**2+(o.y-py)**2<=?
                 union all select i,team,rid from wanted w join pool p using(side,agent)
-                    where w.kind='Operator' and list_contains(p.items,'operator')
+                    where w.kind='Operator' and p.held
             ) group by all""",
-            [KILL, RADIUS**2, RADIUS**2],
+            [RADIUS**2, RADIUS**2],
         ).fetchall()
     seen = {(i, team): n for i, team, n in hits}
     groups: dict[tuple[str, str], list[tuple[str, int, int]]] = {}

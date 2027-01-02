@@ -3,6 +3,7 @@ import { AgentHealth } from "./agent-health";
 import { Agent, Skill, printReady } from "./agent-ui";
 import { agentName, skillName, options } from "./agents";
 import { useState, useEffect, useRef, useEffectEvent } from "react";
+import { flushSync } from "react-dom";
 import {
   ArrowUpRight,
   ChevronRight,
@@ -52,7 +53,9 @@ import { reference, compatible } from "./coords";
 import { MapHealth } from "./map-health";
 import { Board } from "./board";
 import { Dataset } from "./dataset";
-import { Signatures } from "./signature";
+import { Signatures, heading, sides } from "./signature";
+import { CallSheet, PastMatches } from "./plan";
+import { Tabs, View, type ViewId } from "./views";
 import {
   read as readSetup,
   Analyst,
@@ -80,6 +83,42 @@ const read = <T,>(key: string, other: T): T => {
   }
 };
 let latest: Report | undefined;
+// A report is requested as soon as the teams and map settle, so the click rarely waits.
+const ready = new Map<
+  string,
+  { data: Promise<Data>; scout: Promise<Scouted> }
+>();
+function prepare(s: Scope) {
+  const key = JSON.stringify(s);
+  let entry = ready.get(key);
+  if (!entry) {
+    const data = request<Data>("/preparation", "POST", s);
+    // The server shares one machine with the browser. Findings come first.
+    entry = {
+      data,
+      scout: data.then(() => request<Scouted>("/preparation/scout", "POST", s)),
+    };
+    ready.set(key, entry);
+    for (const old of [...ready.keys()].slice(0, -3)) ready.delete(old);
+    const forget = () => {
+      if (ready.get(key) === entry) ready.delete(key);
+    };
+    entry.data.catch(forget);
+    entry.scout.catch(forget);
+  }
+  return entry;
+}
+function start(section: string): ViewId {
+  return (
+    (
+      {
+        "tactical-dna": "profile",
+        evolution: "profile",
+        predictability: "map",
+      } as Record<string, ViewId>
+    )[section] ?? "plan"
+  );
+}
 function uniq(ids: string[]) {
   return Array.from(new Set(ids));
 }
@@ -1292,7 +1331,10 @@ export default function Prep({
     [busy, wait] = useState(false),
     [capture, snap] = useState(""),
     [meeting, present] = useState(false),
-    [brief, short] = useState(false);
+    [brief, short] = useState(false),
+    [counting, count] = useState(false),
+    [view, look] = useState<ViewId>(() => start(section));
+  const panels = useRef<Promise<unknown>>(Promise.resolve());
   const ctrl = useRef<AbortController | null>(null);
   const restoreFromList = useEffectEvent((id: string) => {
     if (!ctrl.current) void reopen(id);
@@ -1317,6 +1359,26 @@ export default function Prep({
       if (url.href !== location.href) history.replaceState(null, "", url.href);
     }
   }, [s, section]);
+  const mode = useRef(section);
+  useEffect(() => {
+    if (mode.current !== section) look(start(section));
+    mode.current = section;
+  }, [section]);
+  const reportable =
+    !["data-status", "practice-planner", "bookmarks"].includes(section) &&
+    !!s.map &&
+    s.team !== s.opponent &&
+    !!teams[s.team] &&
+    !!teams[s.opponent] &&
+    // Dates are typed one at a time, so wait for the click before judging them.
+    ![s.since, s.until, s.previous_start, s.previous_end].some(Boolean) &&
+    !s.previous_event &&
+    !s.previous_patch;
+  useEffect(() => {
+    if (!reportable || report || busy) return;
+    const wait = setTimeout(() => void prepare(s), 400);
+    return () => clearTimeout(wait);
+  }, [s, reportable, report, busy]);
   const own = self ? s.team : s.opponent;
   const subset = w.c.games.filter((g) => own in g.teams && g.map === s.map);
   const people = subset.flatMap((g) => g.roster).filter((p) => p.team === own);
@@ -1368,19 +1430,18 @@ export default function Prep({
     status("");
     open(undefined);
     try {
-      const [data, scout] = await Promise.all([
-        request<Data>("/preparation", "POST", s, abort.signal),
-        request<Scouted>("/preparation/scout", "POST", s, abort.signal),
-      ]);
+      const wanted = prepare(s);
+      // One use each, so Regenerate always reads the current import.
+      ready.delete(JSON.stringify(s));
+      const data = await wanted.data;
       if (abort.signal.aborted) return;
       for (const p of [data.rival, data.ours])
         if (![...p.dna, ...p.findings].every((m) => verifiedRate(m, p)))
           throw new Error(
             "A count did not match its rounds. Nothing is shown. Check the import.",
           );
-      const doc = {
+      const doc: Report = {
         data,
-        scout,
         scope: s,
         id: new Date().toISOString(),
         name: teams[s.team] + " vs " + teams[s.opponent] + " · " + title(s.map),
@@ -1388,6 +1449,25 @@ export default function Prep({
       };
       latest = doc;
       open(doc);
+      // Findings are readable while the Operator and situation panels are counted.
+      count(true);
+      panels.current = wanted.scout
+        .then(
+          (scout) => {
+            if (latest?.id !== doc.id) return;
+            latest = { ...latest, scout };
+            open(latest);
+          },
+          () => {
+            if (latest?.id === doc.id)
+              status(
+                "Operator and situation panels could not load. Regenerate the report to retry.",
+              );
+          },
+        )
+        .finally(() => {
+          if (!abort.signal.aborted) count(false);
+        });
       try {
         workspaceStorage().setItem("prep-scope", JSON.stringify(s));
       } catch {
@@ -1409,15 +1489,19 @@ export default function Prep({
     }
   }
   async function archive() {
-    if (!report) return;
+    await panels.current;
+    if (!latest) return;
     try {
-      list(await storeReport(report));
+      list(await storeReport(latest));
       status("Preparation saved locally");
     } catch {
       status("Save failed. Check browser storage.");
     }
   }
   async function print(one: boolean) {
+    await panels.current;
+    const back = view;
+    if (!one) flushSync(() => look("map"));
     const canvas = document.querySelector<HTMLCanvasElement>(".pitch canvas");
     if (!one && canvas) {
       for (
@@ -1436,6 +1520,7 @@ export default function Prep({
       }
     }
     snap(!one && canvas ? canvas.toDataURL() : "");
+    look(back);
     short(one);
     await printReady(".paper");
   }
@@ -1814,6 +1899,9 @@ export default function Prep({
               section,
               meeting,
               present,
+              view,
+              look,
+              counting,
             }}
           />
           <label className="stack coachText">
@@ -1862,7 +1950,7 @@ function Guide({
     ...(self ? [] : [["Changes", ".evoSlot"]]),
     ["Evidence", ".roundSlot"],
     ["Team comparison", ".compareSlot"],
-    ["Practice plan", ".planSlot"],
+    ...(self ? [] : [["Team call sheet", ".planSlot"]]),
   ];
   function visit(i: number) {
     set(i);
@@ -1903,6 +1991,15 @@ function Guide({
     </div>
   );
 }
+function Missing({ counting, what }: { counting: boolean; what: string }) {
+  return (
+    <p role="status">
+      {counting
+        ? what + " is being counted…"
+        : what + " is not in this report. Regenerate it to add this panel."}
+    </p>
+  );
+}
 function Results({
   keep,
   w,
@@ -1915,7 +2012,13 @@ function Results({
   section,
   meeting,
   present,
+  view,
+  look,
+  counting,
 }: {
+  counting: boolean;
+  view: ViewId;
+  look: (v: ViewId) => void;
   w: Workspace;
   keep: (text: string) => void;
   report: Report;
@@ -2208,438 +2311,444 @@ function Results({
   );
   return (
     <div className="stack findings">
-      <Signatures
-        p={p}
-        game={game}
-        names={w.names}
-        self={self}
-        rival={ours[0]?.teams[o.team] ?? "Our team"}
-        tasks={tasks}
-        show={show}
-        dates={span(p)}
-        scouted={!!scout}
-        plan={(r) => strategy(r, self, o, s)}
-        openPlanner={() => w.go("practice-planner")}
-        practice={(r) => save({ ...draft(r), status: "Planned" })}
-        intend={(r) =>
-          save({
-            ...draft(r),
-            review:
-              tasks[r.pattern_id]?.review === "Intentional"
-                ? "To review"
-                : "Intentional",
-          })
-        }
-      />
-      {scout && (
-        <>
+      {meeting ? (
+        <Guide meeting={meeting} present={present} self={self} />
+      ) : (
+        <Tabs view={view} look={look} self={self} />
+      )}
+      <View id="plan" view={view} all={meeting}>
+        <Signatures
+          p={p}
+          game={game}
+          names={w.names}
+          self={self}
+          rival={ours[0]?.teams[o.team] ?? "Our team"}
+          tasks={tasks}
+          show={show}
+          dates={span(p)}
+          scouted={!!scout || counting}
+          detailed={!!w.analyst}
+          plan={(r) => strategy(r, self, o, s)}
+          openPlanner={() => w.go("practice-planner")}
+          practice={(r) => save({ ...draft(r), status: "Planned" })}
+          intend={(r) =>
+            save({
+              ...draft(r),
+              review:
+                tasks[r.pattern_id]?.review === "Intentional"
+                  ? "To review"
+                  : "Intentional",
+            })
+          }
+        />
+        {!self && (
+          <CallSheet
+            name={report.name}
+            habits={primary}
+            tasks={tasks}
+            words={(r) => ({
+              cue: `${w.names[r.player]}’s ${heading(r)} on ${sides[r.side].toLowerCase()}. ${spot(r)}. ${value(r)}.`,
+              action: doubtful(r)
+                ? r.alternative
+                : strategy(r, self, o, s).action,
+              backup: doubtful(r)
+                ? strategy(r, self, o, s).action
+                : r.alternative,
+            })}
+            assign={(r, assigned) => save({ ...draft(r), assigned })}
+            inspect={inspect}
+          />
+        )}
+        {section === "counter-strategy" && (
+          <section className="panel pad stack">
+            <h2>Practice options · {title(s.map)}</h2>
+            {primary.map((r) => (
+              <article key={r.pattern_id} className="drill">
+                <b>
+                  {w.names[r.player]} · {r.title} · {r.side} · {value(r)}
+                </b>
+                <p>
+                  {r.location} · {r.strength} · {r.interpretation}
+                </p>
+                <p>
+                  {strategy(r, self, o, s).action}{" "}
+                  {strategy(r, self, o, s).drill} Alternative · {r.alternative}{" "}
+                  Cost · {r.risk}
+                </p>
+                <button className="link" onClick={() => inspect(r)}>
+                  Review evidence
+                </button>
+              </article>
+            ))}
+          </section>
+        )}
+      </View>
+      {!self && (
+        <View id="check" view={view} all={false}>
+          <PastMatches scope={s} team={subject} show={show} />
+        </View>
+      )}
+      <View id="operator" view={view} all={meeting}>
+        {scout ? (
           <OperatorSetup data={scout} team={subject} game={game} show={show} />
+        ) : (
+          <Missing counting={counting} what="Operator setup" />
+        )}
+        <Personnel p={p} show={show} w={w} />
+      </View>
+      <View id="rounds" view={view} all={meeting}>
+        {scout ? (
           <div className="twins">
             <Situations data={scout} team={subject} game={game} show={show} />
             <Lineups data={scout} team={subject} />
           </div>
-        </>
-      )}
-      <Guide meeting={meeting} present={present} self={self} />
-      {section === "counter-strategy" && (
-        <section className="panel pad stack">
-          <h2>Practice options · {title(s.map)}</h2>
-          {primary.map((r) => (
-            <article key={r.pattern_id} className="drill">
-              <b>
-                {w.names[r.player]} · {r.title} · {r.side} · {value(r)}
-              </b>
-              <p>
-                {r.location} · {r.strength} · {r.interpretation}
-              </p>
-              <p>
-                {strategy(r, self, o, s).action} {strategy(r, self, o, s).drill}{" "}
-                Alternative · {r.alternative} Cost · {r.risk}
-              </p>
-              <button className="link" onClick={() => inspect(r)}>
-                Review evidence
-              </button>
-            </article>
-          ))}
-        </section>
-      )}
-      {section === "tactical-dna" && dna}
-      {section === "evolution" && evolution}
-      <div className="workbench">
-        <div className="stack">
-          <section className="panel pitch">
-            <div className="flex pad">
-              <select
-                aria-label="Map layer"
-                value={layer}
-                onChange={(e) => paint(e.target.value)}
-              >
-                {["Casts", "Finding", "Openers", "Operator", "Both teams"].map(
-                  (k) => (
-                    <option key={k}>{k}</option>
-                  ),
-                )}
-              </select>
-              <select
-                aria-label="Round phase"
-                value={phase}
-                onChange={(e) => time(e.target.value)}
-              >
-                <option value="">All phases</option>
-                {["buy", "early", "mid", "late"].map((k) => (
-                  <option key={k} value={k}>
-                    {title(k)}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Map round"
-                value={round}
-                onChange={(e) => choose(e.target.value)}
-              >
-                <option value="">All rounds</option>
-                {Object.entries(p.rounds).map(([id, r]) => (
-                  <option key={id} value={id}>
-                    {r.date} · R{r.n} · {r.side}
-                  </option>
-                ))}
-              </select>
-              <strong className="push">
-                {points.filter((e) => e.x != null).length} located
-              </strong>
-            </div>
-            <details className="pad">
-              <summary>Filter observations</summary>
-              <div className="flex">
-                <Select
-                  name="Map ability"
-                  options={options(Object.keys(p.abilities), (n) =>
-                    skillName(n),
-                  )}
-                  empty="All abilities"
-                  value={skill}
-                  change={skillSet}
-                />
-                <Select
-                  name="Map player"
-                  options={Object.fromEntries(
-                    p.players.map((a) => [a.id, a.name]),
-                  )}
-                  empty="All players"
-                  value={actor}
-                  change={person}
-                />
-                <Select
-                  name="Map agent"
-                  options={options(Object.keys(p.agents), agentName)}
-                  empty="All agents"
-                  value={role}
-                  change={agentSet}
-                />
-              </div>
-            </details>
-            <Board
-              detail
-              key={game.map + p.team}
-              w={mapW}
-              game={game}
-              points={points}
-              lockMap
-              heading={title(game.map)}
-            />
-            <p>
-              {!points.length ? "No plotted events for this selection. " : ""}
-              Casts · interpolated origins and aim. Kills · recorded actor
-              locations. Missing positions omitted. Heat combines observations.{" "}
-              {layer === "Both teams"
-                ? "Points show subject blue and comparison rose."
-                : ""}
-            </p>
-          </section>
-          <div data-part className="panel pad stack compareSlot">
-            <h2>Comparison · same map & side filter</h2>
-            <p>
-              {ours.length
-                ? ours[0].teams[o.team] +
-                  " · " +
-                  span(o) +
-                  " · " +
-                  o.series.length +
-                  " series"
-                : "No comparable history."}{" "}
-              {ours.length ? weakness : ""}
-            </p>
-            {o.series.length > 0 && (
-              <button
-                className="link"
-                onClick={() =>
-                  show({
-                    name: "Comparison opening duels",
-                    ids: opener.eligible,
-                  })
-                }
-              >
-                Review comparison openings · {value(opener)}
-              </button>
-            )}
-            {o.findings.slice(0, 2).map((other) => (
-              <button
-                key={other.pattern_id}
-                className="row"
-                onClick={() => inspect(other)}
-              >
-                {w.names[other.player]} · {other.title}
-                <strong className="push">{value(other)}</strong>
-              </button>
-            ))}
-          </div>
-          <section data-part className="panel roundSlot">
-            <header>
-              <h2>Recommended rounds</h2>
-            </header>
-            <RoundList
-              w={{
-                ...w,
-                play: (id) =>
-                  show({
-                    name: "Round comparison",
-                    ids: [
-                      id,
-                      ...primary
-                        .flatMap((g) => g.refs.slice(0, 2))
-                        .filter((i) => i !== id),
-                    ],
-                  }),
-              }}
-              refs={uniq(primary.flatMap((a) => a.refs.slice(-2))).slice(0, 6)}
-            />
-          </section>
-        </div>
-        <section data-part className="panel queue">
-          <header>
-            <h2>{self ? "Self-scouting queue" : "Review priorities"}</h2>
-            <strong className="push">{found.length}</strong>
-          </header>
-          <div className="flex pad">
-            <select
-              aria-label="Pattern category"
-              value={filter}
-              onChange={(e) => {
-                restrict(e.target.value);
-                paint("Casts");
-              }}
-            >
-              {[
-                "Priority",
-                "All",
-                "defender",
-                "attacker",
-                "Origin",
-                "Timing",
-                "Sequence",
-                "Opening",
-                "Operator",
-                "Reviewed",
-              ].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-            <input
-              placeholder="Ability, player or site"
-              aria-label="Search findings"
-              value={term}
-              onChange={(e) => {
-                search(e.target.value);
-                if (filter === "Priority") restrict("All");
-              }}
-            />
-          </div>
-          <div className="scroll">
-            {found.map((r, i) => (
-              <button
-                className="row tendency"
-                key={r.pattern_id}
-                aria-pressed={r === f}
-                onClick={() => {
-                  skillSet("");
-                  person("");
-                  agentSet("");
-                  pick(r.pattern_id);
-                  paint(r.events.length ? "Finding" : "Operator");
-                  choose("");
-                  time("");
-                }}
-              >
-                <small>{String(i + 1).padStart(2, "0")}</small>
-                <span>
-                  <b>{title(r.title)}</b>
-                  <small>
-                    {w.names[r.player]} · {r.side} · {standing(r)}
-                  </small>
-                </span>
-                <strong className="push">
-                  {r.hits}/{r.total}
-                </strong>
-                <ChevronRight size={14} />
-              </button>
-            ))}
-          </div>
-          {card || (
-            <Empty>No matching findings. Try All or widen the filters.</Empty>
-          )}
-        </section>
-      </div>
-      {section !== "tactical-dna" && dna}
-      <section className="panel pad stack planSlot" data-part>
-        <h2>What should we prepare?</h2>
-        {!primary.length && (
-          <p>
-            No active priorities. Revisit reviewed findings or broaden the
-            sample.
-          </p>
+        ) : (
+          <Missing counting={counting} what="Round situations" />
         )}
-        {primary.map((r, i) => {
-          const plan = strategy(r, self, o, s);
-          const level =
-            r.coverage < 0.9 || r.distinct_series < 2 || !r.validation.hits
-              ? "Monitor"
-              : i === 0
-                ? "Review first"
-                : "Prepare alternatives";
-          const task = tasks[r.pattern_id];
-          return (
-            <article key={r.pattern_id} className="drill">
-              <b>
-                {level} · {w.names[r.player]} · {title(r.title)} · {value(r)}
-              </b>
+      </View>
+      <View id="map" view={view} all={meeting}>
+        <div className="workbench">
+          <div className="stack">
+            <section className="panel pitch">
+              <div className="flex pad">
+                <select
+                  aria-label="Map layer"
+                  value={layer}
+                  onChange={(e) => paint(e.target.value)}
+                >
+                  {[
+                    "Casts",
+                    "Finding",
+                    "Openers",
+                    "Operator",
+                    "Both teams",
+                  ].map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Round phase"
+                  value={phase}
+                  onChange={(e) => time(e.target.value)}
+                >
+                  <option value="">All phases</option>
+                  {["buy", "early", "mid", "late"].map((k) => (
+                    <option key={k} value={k}>
+                      {title(k)}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Map round"
+                  value={round}
+                  onChange={(e) => choose(e.target.value)}
+                >
+                  <option value="">All rounds</option>
+                  {Object.entries(p.rounds).map(([id, r]) => (
+                    <option key={id} value={id}>
+                      {r.date} · R{r.n} · {r.side}
+                    </option>
+                  ))}
+                </select>
+                <strong className="push">
+                  {points.filter((e) => e.x != null).length} located
+                </strong>
+              </div>
+              <details className="pad">
+                <summary>Filter observations</summary>
+                <div className="flex">
+                  <Select
+                    name="Map ability"
+                    options={options(Object.keys(p.abilities), (n) =>
+                      skillName(n),
+                    )}
+                    empty="All abilities"
+                    value={skill}
+                    change={skillSet}
+                  />
+                  <Select
+                    name="Map player"
+                    options={Object.fromEntries(
+                      p.players.map((a) => [a.id, a.name]),
+                    )}
+                    empty="All players"
+                    value={actor}
+                    change={person}
+                  />
+                  <Select
+                    name="Map agent"
+                    options={options(Object.keys(p.agents), agentName)}
+                    empty="All agents"
+                    value={role}
+                    change={agentSet}
+                  />
+                </div>
+              </details>
+              <Board
+                detail
+                key={game.map + p.team}
+                w={mapW}
+                game={game}
+                points={points}
+                lockMap
+                heading={title(game.map)}
+              />
               <p>
-                {plan.action} {plan.drill}
+                {!points.length ? "No plotted events for this selection. " : ""}
+                Casts · interpolated origins and aim. Kills · recorded actor
+                locations. Missing positions omitted. Heat combines
+                observations.{" "}
+                {layer === "Both teams"
+                  ? "Points show subject blue and comparison rose."
+                  : ""}
               </p>
-              <p>Risk · {plan.risk}</p>
-              <div className="flex">
-                <button className="link" onClick={() => inspect(r)}>
-                  Inspect rounds
-                </button>
+            </section>
+            <div data-part className="panel pad stack compareSlot">
+              <h2>Comparison · same map & side filter</h2>
+              <p>
+                {ours.length
+                  ? ours[0].teams[o.team] +
+                    " · " +
+                    span(o) +
+                    " · " +
+                    o.series.length +
+                    " series"
+                  : "No comparable history."}{" "}
+                {ours.length ? weakness : ""}
+              </p>
+              {o.series.length > 0 && (
                 <button
-                  className="btn"
+                  className="link"
                   onClick={() =>
-                    task?.status
-                      ? w.go("practice-planner")
-                      : save({
-                          finding: { ...r, ...plan },
-                          name: w.names[r.player],
-                          note: task?.note || "",
-                          star: task?.star || false,
-                          priority: task?.priority || "2 · Normal",
-                          review: task?.review || "To review",
-                          status: "Planned",
-                        })
+                    show({
+                      name: "Comparison opening duels",
+                      ids: opener.eligible,
+                    })
                   }
                 >
-                  {task?.status || "Plan drill"}
+                  Review comparison openings · {value(opener)}
                 </button>
-              </div>
-            </article>
-          );
-        })}
-      </section>
-      <Personnel p={p} show={show} w={w} />
-      {section !== "evolution" && evolution}
+              )}
+              {o.findings.slice(0, 2).map((other) => (
+                <button
+                  key={other.pattern_id}
+                  className="row"
+                  onClick={() => inspect(other)}
+                >
+                  {w.names[other.player]} · {other.title}
+                  <strong className="push">{value(other)}</strong>
+                </button>
+              ))}
+            </div>
+            <section data-part className="panel roundSlot">
+              <header>
+                <h2>Recommended rounds</h2>
+              </header>
+              <RoundList
+                w={{
+                  ...w,
+                  play: (id) =>
+                    show({
+                      name: "Round comparison",
+                      ids: [
+                        id,
+                        ...primary
+                          .flatMap((g) => g.refs.slice(0, 2))
+                          .filter((i) => i !== id),
+                      ],
+                    }),
+                }}
+                refs={uniq(primary.flatMap((a) => a.refs.slice(-2))).slice(
+                  0,
+                  6,
+                )}
+              />
+            </section>
+          </div>
+          <section data-part className="panel queue">
+            <header>
+              <h2>{self ? "Self-scouting queue" : "Review priorities"}</h2>
+              <strong className="push">{found.length}</strong>
+            </header>
+            <div className="flex pad">
+              <select
+                aria-label="Pattern category"
+                value={filter}
+                onChange={(e) => {
+                  restrict(e.target.value);
+                  paint("Casts");
+                }}
+              >
+                {[
+                  "Priority",
+                  "All",
+                  "defender",
+                  "attacker",
+                  "Origin",
+                  "Timing",
+                  "Sequence",
+                  "Opening",
+                  "Operator",
+                  "Reviewed",
+                ].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+              <input
+                placeholder="Ability, player or site"
+                aria-label="Search findings"
+                value={term}
+                onChange={(e) => {
+                  search(e.target.value);
+                  if (filter === "Priority") restrict("All");
+                }}
+              />
+            </div>
+            <div className="scroll">
+              {found.map((r, i) => (
+                <button
+                  className="row tendency"
+                  key={r.pattern_id}
+                  aria-pressed={r === f}
+                  onClick={() => {
+                    skillSet("");
+                    person("");
+                    agentSet("");
+                    pick(r.pattern_id);
+                    paint(r.events.length ? "Finding" : "Operator");
+                    choose("");
+                    time("");
+                  }}
+                >
+                  <small>{String(i + 1).padStart(2, "0")}</small>
+                  <span>
+                    <b>{title(r.title)}</b>
+                    <small>
+                      {w.names[r.player]} · {r.side} · {standing(r)}
+                    </small>
+                  </span>
+                  <strong className="push">
+                    {r.hits}/{r.total}
+                  </strong>
+                  <ChevronRight size={14} />
+                </button>
+              ))}
+            </div>
+            {card || (
+              <Empty>No matching findings. Try All or widen the filters.</Empty>
+            )}
+          </section>
+        </div>
+        {f && plan && !self && !meeting && (
+          <details className="panel pad">
+            <summary>Counter rehearsal · {agentName(f.agent)}</summary>
+            <p>
+              Observed · {f.title} · {value(f)} on {f.side} · {f.strength}
+            </p>
+            <p>
+              Our opening wins · {value(o.dna[4])}.{" "}
+              {s.side
+                ? "Select both sides before comparing responses."
+                : o.dna[4].total < 10
+                  ? "Limited evidence. Confirm role assignments in practice."
+                  : o.dna[4].hits * 2 < o.dna[4].total
+                    ? "Rehearse a supported first contact before contesting space."
+                    : "Rehearse both a guarded opening and a faster alternative."}
+            </p>
+            <p>
+              Hypothesis · {plan.action} Risk · {plan.risk} Alternative ·{" "}
+              {plan.alternative}
+            </p>
+            <button className="link" onClick={() => inspect(f)}>
+              Review cue
+            </button>{" "}
+            <button
+              className="link"
+              disabled={!o.dna[4].total}
+              onClick={() =>
+                show({ name: "Our opening duels", ids: o.dna[4].eligible })
+              }
+            >
+              Our evidence
+            </button>
+          </details>
+        )}
+      </View>
+      <View id="profile" view={view} all={meeting}>
+        {section === "evolution" && evolution}
+        {dna}
+        {section !== "evolution" && evolution}
+        {!self && !!data.vulnerabilities?.length && (
+          <details className="panel pad">
+            <summary>
+              Vulnerability review · {data.vulnerabilities.length} leads
+            </summary>
+            <p>
+              Compare opening and round wins with earlier series. A drop of 5
+              percentage points needs at least 30 observations and three series
+              per window. Opponent mix and patches may explain a shift.
+            </p>
+            {data.vulnerabilities.map((v) => {
+              const m = p.dna[v.index],
+                b = prior.dna[v.index];
+              return (
+                <article className="stack" key={v.index}>
+                  <h3>
+                    {m.name} · −{(100 * v.drop).toFixed(1)} pp
+                  </h3>
+                  <p>
+                    {v.confirmed
+                      ? "Review shift after series test"
+                      : "Exploratory only"}{" "}
+                    · {value(b)} → {value(m)} · {interval(m)} · {m.formula}
+                  </p>
+                  <p>
+                    {v.index === 4
+                      ? "Test paired pressure at first contact. Keep a retreat route against a counter-flash."
+                      : "Check lost rounds for repeated decisions before changing the plan. Economy differences can distort this signal."}
+                  </p>
+                  <div className="flex">
+                    <button
+                      className="btn"
+                      onClick={() =>
+                        show({ name: m.name + " · recent misses", ids: v.refs })
+                      }
+                    >
+                      Inspect losses
+                    </button>
+                    <button
+                      className="link"
+                      onClick={() =>
+                        show({
+                          name: m.name + " · earlier sample",
+                          ids: b.eligible,
+                        })
+                      }
+                    >
+                      Earlier rounds
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </details>
+        )}
+        {!self && <Forecast scope={s} />}
+      </View>
       {!meeting && (
-        <Analyst key={report.id} scope={s} {...{ self, keep, show }} />
-      )}
-      {f && plan && !self && !meeting && (
-        <details className="panel pad">
-          <summary>Counter rehearsal · {agentName(f.agent)}</summary>
-          <p>
-            Observed · {f.title} · {value(f)} on {f.side} · {f.strength}
-          </p>
-          <p>
-            Our opening wins · {value(o.dna[4])}.{" "}
-            {s.side
-              ? "Select both sides before comparing responses."
-              : o.dna[4].total < 10
-                ? "Limited evidence. Confirm role assignments in practice."
-                : o.dna[4].hits * 2 < o.dna[4].total
-                  ? "Rehearse a supported first contact before contesting space."
-                  : "Rehearse both a guarded opening and a faster alternative."}
-          </p>
-          <p>
-            Hypothesis · {plan.action} Risk · {plan.risk} Alternative ·{" "}
-            {plan.alternative}
-          </p>
-          <button className="link" onClick={() => inspect(f)}>
-            Review cue
-          </button>{" "}
-          <button
-            className="link"
-            disabled={!o.dna[4].total}
-            onClick={() =>
-              show({ name: "Our opening duels", ids: o.dna[4].eligible })
+        <View id="ask" view={view} all={false}>
+          <Analyst
+            key={report.id}
+            scope={s}
+            open={(panel) =>
+              look(panel === "operator-setup" ? "operator" : "rounds")
             }
-          >
-            Our evidence
-          </button>
-        </details>
+            {...{ self, keep, show }}
+          />
+        </View>
       )}
-      {!self && !!data.vulnerabilities?.length && (
-        <details className="panel pad">
-          <summary>
-            Vulnerability review · {data.vulnerabilities.length} leads
-          </summary>
-          <p>
-            Compare opening and round wins with earlier series. A drop of 5
-            percentage points needs at least 30 observations and three series
-            per window. Opponent mix and patches may explain a shift.
-          </p>
-          {data.vulnerabilities.map((v) => {
-            const m = p.dna[v.index],
-              b = prior.dna[v.index];
-            return (
-              <article className="stack" key={v.index}>
-                <h3>
-                  {m.name} · −{(100 * v.drop).toFixed(1)} pp
-                </h3>
-                <p>
-                  {v.confirmed
-                    ? "Review shift after series test"
-                    : "Exploratory only"}{" "}
-                  · {value(b)} → {value(m)} · {interval(m)} · {m.formula}
-                </p>
-                <p>
-                  {v.index === 4
-                    ? "Test paired pressure at first contact. Keep a retreat route against a counter-flash."
-                    : "Check lost rounds for repeated decisions before changing the plan. Economy differences can distort this signal."}
-                </p>
-                <div className="flex">
-                  <button
-                    className="btn"
-                    onClick={() =>
-                      show({ name: m.name + " · recent misses", ids: v.refs })
-                    }
-                  >
-                    Inspect losses
-                  </button>
-                  <button
-                    className="link"
-                    onClick={() =>
-                      show({
-                        name: m.name + " · earlier sample",
-                        ids: b.eligible,
-                      })
-                    }
-                  >
-                    Earlier rounds
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </details>
-      )}
-      {!self && <Forecast scope={s} />}
 
-      <p>
+      <p className="method">
         {data.version} · {s.recent ? "Last " + s.recent : "All"} eligible series
         per team · 5 m radius · minimum {s.minimum} eligible rounds and 3
         discovery hits. Up to 80 patterns per team. Series resampling is

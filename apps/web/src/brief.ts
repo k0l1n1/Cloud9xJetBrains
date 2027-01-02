@@ -116,7 +116,36 @@ export type TeamScout = {
   }[];
 };
 export type Scouted = { rival: TeamScout; ours: TeamScout };
+/** One earlier match, scouted with only the days before it. */
+export type Checked = Count & {
+  kind: string;
+  title: string;
+  side: string;
+  agent: string;
+  player: string;
+  name: string;
+  location: string;
+  eligible: string[];
+  events: string[];
+  before: { hits: number; total: number };
+  peer: number;
+  outcome: string;
+};
+export type PastMatch = {
+  sid: string;
+  date: string;
+  tournament: string;
+  against: string;
+  games: number;
+  series: number;
+  rounds: number;
+  first: string | null;
+  last: string | null;
+  habits: Checked[];
+};
 export type Finding = Rate & {
+  /** Latest series in a row without this player on this agent. */
+  idle?: number;
   status?: string;
   basis?: string;
   tried?: {
@@ -350,15 +379,18 @@ export function interval(m: Rate) {
 }
 const unusual = (f: Finding) =>
   f.peer?.label === "Signature" || f.peer?.label === "Lean";
-/** Habits that beat the other-team average earlier and dropped in the recent series. */
+/** The player has not had this role in the latest series, so the habit may not return. */
+export const benched = (f: Finding) => (f.idle ?? 0) > 0;
+/** Unusual habits that dropped in the recent series, or whose role was not used lately. */
 export function moved(p: Profile) {
   return p.findings
     .filter(
       (f) =>
         unusual(f) &&
         f.kind !== "Operator" &&
-        f.later === "Faded" &&
-        f.discovery.rate! - f.validation.rate! >= 0.1,
+        (benched(f) ||
+          (f.later === "Faded" &&
+            f.discovery.rate! - f.validation.rate! >= 0.1)),
     )
     .slice(0, 3);
 }
@@ -391,7 +423,7 @@ export function top(p: Profile, tasks: Record<string, Task>) {
   const list: Finding[] = [];
   // Snapshots made before the comparison existed, and small datasets, keep their own order.
   const current = p.findings.some((f) => f.peer?.rate != null)
-    ? p.findings.filter((f) => unusual(f) && f.later !== "Faded")
+    ? p.findings.filter((f) => unusual(f) && f.later !== "Faded" && !benched(f))
     : p.findings;
   for (const f of current)
     if (
@@ -405,6 +437,53 @@ export function top(p: Profile, tasks: Record<string, Task>) {
     )
       list.push(f);
   return list.slice(0, 5);
+}
+
+const OUR_SIDE: Record<string, string> = {
+  defender: "When we attack",
+  attacker: "When we defend",
+};
+export type Call = {
+  f: Finding;
+  cue: string;
+  action: string;
+  backup: string;
+  who: string;
+};
+/** The report as short instructions, grouped by the side our players are on. */
+export function calls(
+  habits: Finding[],
+  tasks: Record<string, Task>,
+  words: (f: Finding) => { cue: string; action: string; backup: string },
+): { side: string; calls: Call[] }[] {
+  return ["defender", "attacker"]
+    .map((side) => ({
+      side: OUR_SIDE[side],
+      calls: habits
+        .filter((f) => f.side === side)
+        .map((f) => ({
+          f,
+          ...words(f),
+          who:
+            tasks[f.pattern_id]?.assigned ??
+            (f.answer ? `${f.answer.name}, ${f.answer.skill}` : ""),
+        })),
+    }))
+    .filter((g) => g.calls.length);
+}
+export function callText(name: string, groups: ReturnType<typeof calls>) {
+  return [
+    name,
+    ...groups.map((g) =>
+      [
+        g.side.toUpperCase(),
+        ...g.calls.map(
+          (c, i) =>
+            `${i + 1}. Expect ${c.cue}\n   Do: ${c.action}\n   Who: ${c.who || "Not assigned"}\n   Backup: ${c.backup}`,
+        ),
+      ].join("\n"),
+    ),
+  ].join("\n\n");
 }
 
 export function schedule(tasks: Task[], minutes: number) {

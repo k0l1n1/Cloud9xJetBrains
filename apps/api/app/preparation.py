@@ -6,6 +6,7 @@ import math
 import re
 import tempfile
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from functools import lru_cache
 from statistics import median
@@ -14,6 +15,7 @@ from typing import Literal
 import duckdb
 import numpy as np
 from fastapi import APIRouter, HTTPException
+from numpy.typing import NDArray
 from pydantic import BaseModel, Field, model_validator
 
 from app.agents import ability, display, identity
@@ -126,6 +128,12 @@ def take(gs: list[Game], limit: int, skip: int = 0) -> list[Game]:
     return [g for g in gs if g.sid in keys]
 
 
+@lru_cache(maxsize=64)
+def draws(n: int) -> NDArray[np.int64]:
+    """One fixed set of resamples per series count, so a repeated report is identical."""
+    return np.random.default_rng(42).integers(n, size=(1000, n))
+
+
 def stats(pool: dict[str, str], hits: set[str]) -> Row:
     """Series bootstrap of a ratio of sums. No interval for boundary samples."""
     counts = Counter(pool.values())
@@ -133,9 +141,7 @@ def stats(pool: dict[str, str], hits: set[str]) -> Row:
     ci = None
     if len(counts) >= 6 and 0 < len(hits) < len(pool):
         pairs = np.array([(yes[k], counts[k]) for k in sorted(counts)])
-        samples = pairs[
-            np.random.default_rng(42).integers(len(pairs), size=(1000, len(pairs)))
-        ].sum(axis=1)
+        samples = pairs[draws(len(pairs))].sum(axis=1)
         spread = np.quantile(samples[:, 0] / samples[:, 1], [0.025, 0.975])
         if spread[0] < spread[1]:
             ci = spread.tolist()
@@ -519,6 +525,7 @@ def sample(
                 median=median(seconds) if seconds else None,
                 distinct_games=len({rounds[r]["gid"] for r in hits}),
                 distinct_series=len({pool[r] for r in hits}),
+                idle=len(series) - 1 - max(map(series.index, pools[base].values())),
                 wins=sum(rounds[r]["win"] for r in hits),
                 coverage=coverage,
                 events=[e["eid"] for e in observations],
@@ -534,7 +541,8 @@ def sample(
     rates = compare(
         findings,
         [(g.gid, t) for g, t in peers or []],
-        {g.sid for g, _ in peers or []},
+        s.map,
+        revision(),
         STATE,
     )
     for f, others in zip(findings, rates, strict=True):
@@ -697,13 +705,11 @@ def field(games: list[Game], s: Scope, subject: str) -> list[tuple[Game, str]]:
     ]
 
 
-@lru_cache(maxsize=4)
-def prepare(version: int, params: str) -> Row:
-    s = Scope.model_validate_json(params)
-    games = library(version).games
+def scouted(games: list[Game], s: Scope, explicit: bool = False) -> tuple[Row, Row]:
+    """The opponent's recent sample, ranked against its own earlier window and other teams."""
     recent = choose(games, s, s.opponent)
     target = take(recent, s.recent)
-    if any((s.previous_start, s.previous_end, s.previous_event, s.previous_patch)):
+    if explicit:
         old = take(choose(games, s, s.opponent, True), s.recent)
         if (
             target
@@ -722,15 +728,30 @@ def prepare(version: int, params: str) -> Row:
     rival = sample(
         target, s.opponent, s, reference=past, peers=field(games, s, s.opponent)
     )
-    past.pop("pool")
-    past.pop("counts")
-    past.pop("located")
-    ours = sample(
-        take(choose(games, s, s.team), s.recent),
-        s.team,
-        s,
-        peers=field(games, s, s.team),
+    for key in ("pool", "counts", "located"):
+        past.pop(key)
+    return rival, past
+
+
+@lru_cache(maxsize=4)
+def prepare(version: int, params: str) -> Row:
+    s = Scope.model_validate_json(params)
+    games = library(version).games
+    explicit = any(
+        (s.previous_start, s.previous_end, s.previous_event, s.previous_patch)
     )
+    with ThreadPoolExecutor(1) as pool:
+        # Both teams are independent, so the two histories are read at the same time.
+        waiting = pool.submit(
+            lambda: sample(
+                take(choose(games, s, s.team), s.recent),
+                s.team,
+                s,
+                peers=field(games, s, s.team),
+            )
+        )
+        rival, past = scouted(games, s, explicit)
+        ours = waiting.result()
     respond(rival["findings"], ours["tools"])
     respond(ours["findings"], rival["tools"])
     for profile in (rival, past, ours):

@@ -10,6 +10,7 @@ test("prepare, review and retain a coaching plan", async ({ page }, info) => {
   });
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
+  const tab = (name: string) => page.getByRole("tab", { name }).click();
   const real = process.env.STRATOS_TEST !== "1";
   await page.addInitScript(() => {
     const original = IDBObjectStore.prototype.getAll;
@@ -37,7 +38,7 @@ test("prepare, review and retain a coaching plan", async ({ page }, info) => {
   }
   const start = Date.now();
   await button("Generate Match Preparation").click();
-  await expect(page.locator(".tendency").first()).toBeVisible({
+  await expect(page.locator(".signature").first()).toBeVisible({
     timeout: 45000,
   });
   console.log("preparation ms", Date.now() - start);
@@ -46,6 +47,7 @@ test("prepare, review and retain a coaching plan", async ({ page }, info) => {
   await card.getByRole("button", { name: "Watch rounds" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
+  await tab("Team profile");
   await button("Inspect Early").first().press("Enter");
   await button("Inspect Openings").first().click();
   await expect(
@@ -53,6 +55,7 @@ test("prepare, review and retain a coaching plan", async ({ page }, info) => {
       .locator(".findings")
       .getByText(/First opposing kill credited to selection/),
   ).toBeVisible();
+  await tab("Map and rounds");
   await page.locator(".tendency").first().click();
   await button("Review evidence").first().click();
   const dialog = page.getByRole("dialog");
@@ -124,6 +127,7 @@ test("prepare, review and retain a coaching plan", async ({ page }, info) => {
   await expect(page.getByLabel("Preparation notes")).toHaveValue(
     "Check the timing with the entry pair.",
   );
+  await tab("Map and rounds");
   await button("Review evidence").first().click();
   await dialog.getByRole("button", { name: "Jump to replay" }).click();
   await expect(page.getByLabel("Replay round", { exact: true })).toBeVisible();

@@ -2,6 +2,25 @@
 
 Measured on the private import of 815 series on 2 January 2027. Each check uses earlier matches to judge later ones.
 
+## Would the report have helped before the next match?
+
+Each team is scouted using only earlier days, for that team and for every other team. Then its latest match on the map is opened. Up to three headline habits are checked.
+
+The first run showed a fault. Two thirds of headline habits belonged to a player and agent pairing that was not used in the next match. STRATOS 6.1 leaves out roles missing from the latest series. We chose that rule on 60 team and map pairs and confirmed it on 60 others.
+
+| 60 pairs not used to choose the rule | Before | After |
+|---|---:|---:|
+| Headline habits | 180 | 114 |
+| Role was played in the next match | 36% | 92% |
+| Seen again, of all headline habits | 20% | 46% |
+| Matches with at least one headline | 60 | 43 |
+
+Of the 84 habits that could be tested after the change, **62% were seen again** (95% interval 49–74%). They appeared in 41% of rounds, against 19% for other teams. The reports had said 53%, so expect a habit to be less frequent in the next match than on the card.
+
+Seen again means at least two rounds and 10 points above other teams, in at least eight rounds on that side. The minimum was raised from five rounds to eight, and two sightings required, before these runs. A habit returning does not show that answering it wins rounds.
+
+Reproduce with `scripts/evaluate_checks.py`.
+
 ## Do habits last?
 
 Sixty sampled team and map pairs, each finding checked against at least 30 later rounds. “Lasted” means still 10 points above other teams.

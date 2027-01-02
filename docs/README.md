@@ -49,6 +49,7 @@ Start with the [project overview](../README.md) and [methodology](../METHODOLOGY
 ## Coaching and demo
 
 - [Coach guide](COACH_USER_GUIDE.md)
+- [Coach trial](COACH_TRIAL.md)
 - [Hackathon compliance](HACKATHON_COMPLIANCE.md)
 - [Coaching benchmark](COACHING_BENCHMARK.md)
 - [Coaching intelligence](COACHING_INTELLIGENCE.md)

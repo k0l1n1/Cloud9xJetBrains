@@ -93,9 +93,11 @@ def test_compare_counts_match_source_rounds(tmp_path, monkeypatch):
         },
         {**base, "side": "attacker", "kind": "Timing", "title": "trapwire · early"},
     ]
-    rates = signature.compare(found, [("test-map", "11")], {"12"}, analytics.STATE)
+    rates = signature.compare(
+        found, [("test-map", "11")], "lotus", analytics.revision(), analytics.STATE
+    )
     assert rates == [[1.0], [0.0], [1.0], [0.0], [0.0], [0.0], [1.0], [1.0], []]
-    assert signature.compare(found, [], set(), analytics.STATE) == [[]] * 9
+    assert signature.compare(found, [], "lotus", 0, analytics.STATE) == [[]] * 9
 
 
 def test_field_excludes_subject_and_player_filter():

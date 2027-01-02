@@ -2,7 +2,7 @@
 
 ## Proposed submission description
 
-STRATOS finds what an opponent does that other teams do not. Choose two teams and a map. It compares each utility and Operator habit with every other team on the same agent, map and side, shows earlier and recent results, checks what happened when opponents answered nearby, and opens every round behind each number. The coach can mark an intentional behavior, rehearse an alternative and print a private briefing. The preparation engine separates earlier discovery from later observation and reports when the sample cannot support a conclusion.
+STRATOS finds what an opponent does that other teams do not. Choose two teams and a map. It compares each utility and Operator habit with every other team on the same agent, map and side, shows earlier and recent results, checks what happened when opponents answered nearby, and opens every round behind each number. A past match check rebuilds the report from earlier days only, then shows which habits appeared in the real match. The coach can mark an intentional behavior, rehearse an alternative and print a private briefing. The preparation engine separates earlier discovery from later observation and reports when the sample cannot support a conclusion.
 
 The project uses JetBrains PyCharm tooling to run Python tests against reconstructed synthetic events. DuckDB reads selected local Parquet partitions. Next.js and Canvas connect the resulting claims to replay and comparison. A fictional sample league lets anyone run the complete interface without GRID files. No live advantage, autonomous tactical prediction or unsupported landing inference is claimed. See [JetBrains evidence](JETBRAINS.md) and [recording checklist](docs/DEMO_CHECKLIST.md).
 

@@ -1,5 +1,19 @@
 # STRATOS quality audit
 
+## STRATOS 6.1 · 2 January 2027
+
+|Check|Result|
+|---|---|
+|Python|91 tests passed|
+|Web|17 unit tests, TypeScript, ESLint and the production build passed|
+|Browser, synthetic|7 of 13 in the first run, while the PC was short of memory. The other 6 passed when repeated|
+|Browser, licensed data|13 of 13 passed in one run|
+|Source reconciliation|80 findings. Ten series, 542 rounds, 44,155 events and 19,420 casts matched the feeds|
+|Two code paths|Past match counts equal the report’s for 160 real findings of all five kinds|
+|No future data|A test removes the match and everything later, and gets the same predictions|
+
+Loading ahead first sent unfinished date filters, which the tests caught. It now waits for the click when dates are set. Browser test steps changed to open the new tabs. The failed-service test now uses a matchup that was not loaded ahead. No coach has tested this release. Use the [coach trial](COACH_TRIAL.md).
+
 ## STRATOS 6.0 · 2 January 2027
 
 Started at 5.0.0, commit `e813480`. Ready for local use by one coach and for a fictional-data demonstration. Public hosting, video, JetBrains evidence and entry are [outstanding](HACKATHON_COMPLIANCE.md).

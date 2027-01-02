@@ -428,3 +428,69 @@ def test_deaths_and_team_credited_plants(tmp_path, monkeypatch):
     assert t.rows[i]["planted"] and t.plants[i] == -1
     assert t.fight[i, 0] == deaths[other_side] - deaths[row["side"]]
     analytics.library.cache_clear()
+
+
+def test_past_match_check_sees_only_earlier_days(league, monkeypatch):
+    from app import reality
+    from app.analytics import library, revision
+
+    body = post(league, "preparation/check", **SCOPE)
+    result = body["result"]
+    assert result["sid"] == body["matches"][0] and len(body["matches"]) <= 5
+    assert result["last"] < result["date"]
+    alarm = next(h for h in result["habits"] if h["title"] == "alarmbot")
+    assert alarm["outcome"] == "Seen again"
+    assert set(alarm["refs"]) <= set(alarm["eligible"])
+    assert len(alarm["eligible"]) == alarm["total"]
+
+    # Removing the match and everything after it must not change what was predicted.
+    version, games = revision(), library(revision()).games
+    scope = prep.Scope(**SCOPE)
+    early = [g for g in games if g.date < result["date"]]
+    rival, _ = prep.scouted(early, scope)
+    assert [
+        (f["title"], f["player"], f["hits"])
+        for f in reality.headline(rival["findings"])
+    ] == [(h["title"], h["player"], h["before"]["hits"]) for h in result["habits"]]
+    assert version == revision()
+    res = league.post("/api/v1/preparation/check", json={**SCOPE, "match": "unknown"})
+    assert res.status_code == 404
+
+
+def test_check_counts_match_the_report(league):
+    """The same rounds must give the same counts through both code paths."""
+    from app import reality
+    from app.analytics import library, revision
+
+    scope = prep.Scope(**SCOPE)
+    games = prep.take(prep.choose(library(revision()).games, scope, "2"), scope.recent)
+    found = post(league, "preparation", **SCOPE)["rival"]["findings"]
+    assert {f["kind"] for f in found} >= {"Origin", "Timing", "Operator"}
+    for f, now in zip(found, reality.observe(found, games, "2"), strict=True):
+        assert (now["hits"], now["total"]) == (f["hits"], f["total"]), f["title"]
+        assert now["refs"] == f["refs"] and set(now["events"]) == set(f["events"])
+
+
+def test_check_outcomes():
+    from app.reality import outcome
+
+    assert outcome(0, 0, 0.2) == "Did not play this role"
+    assert outcome(4, 7, 0.2) == "Too few rounds"
+    assert outcome(1, 8, 0.0) == "Not repeated"
+    assert outcome(6, 12, 0.2) == "Seen again"
+    assert outcome(3, 12, 0.2) == "Not repeated"
+
+
+def test_outdated_roles_are_not_headlines():
+    from app.reality import headline
+
+    f = dict(
+        player="1",
+        side="defender",
+        title="alarmbot",
+        idle=0,
+        later="Held up",
+        peer=dict(label="Signature"),
+    )
+    assert headline([{**f, "idle": 1}, f]) == [f]
+    assert headline([{**f, "later": "Faded"}]) == []

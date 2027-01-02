@@ -2,6 +2,7 @@ import { ArrowUpRight, ClipboardPlus } from "lucide-react";
 import { Agent, Skill } from "./agent-ui";
 import { agentName, skillName } from "./agents";
 import {
+  benched,
   moved,
   doubtful,
   period,
@@ -24,12 +25,12 @@ export type Show = (proof: {
   /** Round to open beside the first one. */
   pair?: string;
 }) => void;
-const pct = (v: number) => Math.round(v * 100) + "%";
-const sides: Record<string, string> = {
+export const pct = (v: number) => Math.round(v * 100) + "%";
+export const sides: Record<string, string> = {
   attacker: "Attack",
   defender: "Defense",
 };
-const heading = (f: Finding) =>
+export const heading = (f: { kind: string; title: string; agent: string }) =>
   f.kind === "Operator"
     ? "Operator"
     : f.title
@@ -232,8 +233,11 @@ export function Signatures({
   openPlanner,
   dates,
   scouted,
+  detailed,
 }: {
   scouted: boolean;
+  /** Analyst mode shows the full evidence without a click. */
+  detailed: boolean;
   p: Profile;
   game: Game;
   names: Record<string, string>;
@@ -259,7 +263,7 @@ export function Signatures({
       </span>
       <h2>
         {!cards.length
-          ? `No clear habit for ${team} on ${title(game.map)}`
+          ? `No clear habit for ${team}’s current roles on ${title(game.map)}`
           : compared
             ? `${habits} set ${team} apart on ${title(game.map)}`
             : `${habits} ${team} repeats on ${title(game.map)}`}
@@ -296,45 +300,64 @@ export function Signatures({
               />
               <p className="where">{spot(f)}</p>
               <Versus f={f} team={team} />
-              <dl className="check">
-                {f.status && (
-                  <div>
-                    <dt>Evidence</dt>
-                    <dd>{f.status}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>Earlier</dt>
-                  <dd>
-                    {value(f.discovery)}
-                    <small>{period(f.discovery, p)}</small>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Recent</dt>
-                  <dd>
-                    {f.validation.total ? (
-                      <>
-                        {value(f.validation)}
-                        <small>{period(f.validation, p)}</small>
-                      </>
-                    ) : (
-                      "No recent series to check"
-                    )}
-                  </dd>
-                </div>
-              </dl>
               <div className="drill">
                 <b>{doubtful(f) && !self ? f.alternative : plan(f).action}</b>
+                {self && task?.review === "Intentional" && (
+                  <p>Marked intentional. Keep a second option ready.</p>
+                )}
+                {f.answer && !self && (
+                  <p>
+                    {rival} can use {f.answer.name}’s {f.answer.skill}. Cast in{" "}
+                    {f.answer.hits}/{f.answer.total} {f.answer.agent} rounds on{" "}
+                    {sides[f.answer.side].toLowerCase()} here.{" "}
+                    <button
+                      className="link"
+                      onClick={() =>
+                        show({
+                          name: `${f.answer!.name} · ${f.answer!.skill}`,
+                          ids: f.answer!.refs,
+                          detail:
+                            "Our own history with this ability. Use shows familiarity, not a proven counter.",
+                        })
+                      }
+                    >
+                      Check our rounds
+                    </button>
+                  </p>
+                )}
+              </div>
+              <details className="why" open={detailed}>
+                <summary>
+                  Why trust this?{f.status ? " · " + f.status : ""}
+                </summary>
+                <dl className="check">
+                  <div>
+                    <dt>Earlier</dt>
+                    <dd>
+                      {value(f.discovery)}
+                      <small>{period(f.discovery, p)}</small>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Recent</dt>
+                    <dd>
+                      {f.validation.total ? (
+                        <>
+                          {value(f.validation)}
+                          <small>{period(f.validation, p)}</small>
+                        </>
+                      ) : (
+                        "No recent series to check"
+                      )}
+                    </dd>
+                  </div>
+                </dl>
                 {f.basis && !self && (
                   <p>
                     {doubtful(f)
                       ? "Past rounds do not favor answering here directly."
                       : f.basis + "."}
                   </p>
-                )}
-                {self && task?.review === "Intentional" && (
-                  <p>Marked intentional. Keep a second option ready.</p>
                 )}
                 {f.tried && !self && f.tried.used > 0 && (
                   <p>
@@ -359,27 +382,7 @@ export function Signatures({
                     </button>
                   </p>
                 )}
-                {f.answer && !self && (
-                  <p>
-                    {rival} can use {f.answer.name}’s {f.answer.skill}. Cast in{" "}
-                    {f.answer.hits}/{f.answer.total} {f.answer.agent} rounds on{" "}
-                    {sides[f.answer.side].toLowerCase()} here.{" "}
-                    <button
-                      className="link"
-                      onClick={() =>
-                        show({
-                          name: `${f.answer!.name} · ${f.answer!.skill}`,
-                          ids: f.answer!.refs,
-                          detail:
-                            "Our own history with this ability. Use shows familiarity, not a proven counter.",
-                        })
-                      }
-                    >
-                      Check our rounds
-                    </button>
-                  </p>
-                )}
-              </div>
+              </details>
               <footer>
                 <button
                   className="btn"
@@ -431,7 +434,10 @@ export function Signatures({
       </div>
       {!!dropped.length && (
         <div className="panel dropped">
-          <b>Lower priority. {team} did these less in their recent series.</b>
+          <b>
+            Lower priority. {team} used these less lately, or the player has
+            changed role.
+          </b>
           {dropped.map((f) => (
             <button
               key={f.pattern_id}
@@ -448,9 +454,15 @@ export function Signatures({
               {names[f.player]} · {heading(f)} · {sides[f.side]}
               {" · " + spot(f)}
               <span className="push">
-                {f.status ? f.status + " · " : ""}Earlier {f.discovery.hits}/
-                {f.discovery.total} → recent {f.validation.hits}/
-                {f.validation.total}
+                {benched(f) ? (
+                  `Role not used in the last ${f.idle === 1 ? "series" : f.idle + " series"}`
+                ) : (
+                  <>
+                    {f.status ? f.status + " · " : ""}Earlier {f.discovery.hits}
+                    /{f.discovery.total} → recent {f.validation.hits}/
+                    {f.validation.total}
+                  </>
+                )}
               </span>
             </button>
           ))}

@@ -1,5 +1,11 @@
 # STRATOS boundaries
 
+## STRATOS 6.1
+
+- The past match check shows whether habits returned. It cannot show that preparing for them won rounds.
+- A team that changed roles in its latest series may have no headline habit. In validation 17 of 60 reports had none.
+- A role used in the latest series can still be dropped for the next match.
+
 ## STRATOS 6.0
 
 - Positions are recorded only when a player casts, fights or plants. About half of Operator rounds have a position in any one time window. Quiet holds are invisible.

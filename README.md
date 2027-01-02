@@ -9,6 +9,8 @@ Every Viper places her wall. A coach does not need software to say so. STRATOS c
 3. **What can we do?** A response for that ability, what happened when earlier opponents answered near that spot, and an ability our own players already use.
 4. **Where is the proof?** Open the rounds, or only the rounds lost with this habit.
 
+**Would it have helped?** The past match check scouts the team again using only earlier days, then opens the real match. Across 37 held-out matches, 62% of testable habits were seen again, in 41% of rounds against 19% for other teams. See [validation](docs/MODEL_VALIDATION.md).
+
 Built for VALORANT and Game Changers coaches in Category 1 of [Cloud9 × JetBrains Sky’s The Limit 2026](https://cloud9.devpost.com/). It covers utility placement, Operator positions over time, round situations and lineups, and applies the same analysis to our own team with **Self-scouting**. STRATOS runs locally for one trusted coach. Licensed GRID match files are distributed separately.
 
 [Quick start](#quick-start) · [How the comparison works](METHODOLOGY.md#signature-habits) · [Demo script](docs/THREE_MINUTE_DEMO_SCRIPT.md) · [Limitations](docs/KNOWN_LIMITATIONS.md) · [JetBrains tools](JETBRAINS.md) · [Security](SECURITY.md) · [All documentation](docs/README.md)
@@ -20,9 +22,11 @@ With the [managed installation](docs/FULL_DATASET_INTEGRATION.md) running, open 
 1. **Choose the matchup.** Select your team, opponent and map, or **Load demonstration workspace**. Check the latest date before generating.
 2. **Read the three cards.** Each one shows where the player stood, how often, and how often other teams do the same.
 3. **Watch the proof.** Open **Watch rounds**, then **Rounds lost**. Those rounds show the habit, not proof of why they were lost.
-4. **Practice the answer.** **Practice this** sends the drill to the planner, which fits drills into a fixed time budget. Use **Draw** to mark the route on the map.
-5. **Go deeper.** **Operator setup** shows where the holder was first seen in each part of the round. **Find similar rounds** in the evidence panel finds comparable rounds to play side by side.
-6. **Present it.** Use **Present** and the arrow keys in a team meeting, or print the **One-page PDF**.
+4. **Test it.** **Past match check** shows which habits would have been right before the last five matches.
+5. **Share the plan.** Edit the **Team call sheet**, then **Copy for the team**.
+6. **Practice the answer.** **Practice this** sends the drill to the planner, which fits drills into a fixed time budget. Use **Draw** to mark the route on the map.
+7. **Go deeper.** The **Operator** tab shows where the holder was first seen in each part of the round. **Find similar rounds** in the evidence panel finds comparable rounds to play side by side.
+8. **Present it.** Use **Present** and the arrow keys in a team meeting, or print the **One-page PDF**.
 
 Results come from the active import. Teams with little history show repetition without a comparison, and say so.
 

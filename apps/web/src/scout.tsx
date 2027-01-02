@@ -590,9 +590,11 @@ export function Analyst({
   self,
   keep,
   show,
+  open,
 }: {
   scope: Scope;
   self: boolean;
+  open: (panel: string) => void;
   keep: (text: string) => void;
   show: Show;
 }) {
@@ -620,8 +622,8 @@ export function Analyst({
   }
   const r = state.reply;
   return (
-    <details className="panel askPanel">
-      <summary>Ask about this preparation</summary>
+    <section className="panel askPanel">
+      <h2>Ask about this preparation</h2>
       <div className="stack">
         <form
           className="flex"
@@ -703,14 +705,7 @@ export function Analyst({
                 {["operator-setup", "situations", "compositions"].includes(
                   r.view,
                 ) && (
-                  <button
-                    className="link"
-                    onClick={() =>
-                      document
-                        .getElementById(r.view)
-                        ?.scrollIntoView({ block: "start" })
-                    }
-                  >
+                  <button className="link" onClick={() => open(r.view)}>
                     Go to this panel
                   </button>
                 )}
@@ -722,7 +717,7 @@ export function Analyst({
           )}
         </div>
       </div>
-    </details>
+    </section>
   );
 }
 

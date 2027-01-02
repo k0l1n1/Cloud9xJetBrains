@@ -44,19 +44,19 @@ test("empty scopes, errors and independent team selection", async ({
   );
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(previous).toHaveValue("");
-  await page.route(
-    "**/api/v1/preparation",
-    (route) =>
-      route.fulfill({
-        status: 503,
-        json: { detail: "Fixture service unavailable" },
-      }),
-    { times: 1 },
+  await page.route("**/api/v1/preparation", (route) =>
+    route.fulfill({
+      status: 503,
+      json: { detail: "Fixture service unavailable" },
+    }),
   );
+  // Reports load ahead of the click, so use a scope that was not requested yet.
+  await page.getByLabel("Recent series").selectOption("5");
   await page.getByText("Generate Match Preparation").click();
   await expect(page.locator(".toolbar").getByRole("status")).toContainText(
     "Fixture service unavailable",
   );
+  await page.unroute("**/api/v1/preparation");
   await page.getByText("Generate Match Preparation").click();
   await expect(page.locator(".synopsis")).toBeVisible();
   await page.goto("/tactical-dna/" + original);

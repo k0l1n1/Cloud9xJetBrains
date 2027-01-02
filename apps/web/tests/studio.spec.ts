@@ -25,6 +25,7 @@ test("coach workflow, whiteboard, contextual evidence and briefing", async ({
     ),
   );
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const tab = (name: string) => page.getByRole("tab", { name }).click();
   const real = process.env.STRATOS_TEST !== "1";
   await page.goto("/dashboard");
   await expect(page.locator(".stat")).toHaveCount(4);
@@ -44,6 +45,7 @@ test("coach workflow, whiteboard, contextual evidence and briefing", async ({
     await page.getByLabel("Minimum evidence").selectOption("3");
   }
   await btn("Generate Match Preparation").click();
+  await tab("Map and rounds");
   await expect(page.locator(".tendency").first()).toBeVisible();
   if (real) {
     await page
@@ -58,7 +60,7 @@ test("coach workflow, whiteboard, contextual evidence and briefing", async ({
     await expect(page.getByLabel("Evidence event")).toBeVisible();
     await page.keyboard.press("Escape");
   }
-  await page.getByText("Ask about this preparation").click();
+  await tab("Ask");
   await btn("Who holds the Operator?").click();
   const reply = page.locator(".reply");
   await expect(reply).toContainText(/Operator/);
@@ -71,6 +73,7 @@ test("coach workflow, whiteboard, contextual evidence and briefing", async ({
   await expect(page.getByLabel("Evidence event")).toBeVisible();
   await page.keyboard.press("Escape");
   await btn("What should we practice?").click();
+  await tab("Map and rounds");
   await btn("Add practice item").click();
   await btn("Save preparation").click();
   await expect(page.getByText("Preparation saved locally")).toBeVisible();
@@ -109,6 +112,7 @@ test("coach workflow, whiteboard, contextual evidence and briefing", async ({
     })
     .click();
   await expect(page.getByText(/Saved snapshot/)).toBeVisible();
+  await tab("Map and rounds");
   await board.getByTitle("Draw", { exact: true }).click();
   await btn("Load board").click();
   await expect(board.locator(".corner")).toContainText("Coach annotations");

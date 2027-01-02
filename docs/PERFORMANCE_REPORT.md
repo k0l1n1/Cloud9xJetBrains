@@ -1,5 +1,21 @@
 # Full dataset performance
 
+## STRATOS 6.1
+
+Measured on 2 January 2027 with the full private import, on a PC with other projects open.
+
+|Measurement|6.0|6.1|
+|---|---:|---:|
+|Click to first finding, matchup selected six seconds earlier|6.9 s|0.07 s|
+|Click to first finding in the browser test, clicked at once|—|0.4 s|
+|Cold preparation request|2.8–3.4 s|1.5–1.9 s|
+|Same map, another matchup|4.1 s|1.6 s|
+|Past match check, five matches, first visit|—|7.1 s|
+|Height of the opened report at 1440 px|7,278 px|1,707 px|
+|Buttons on the opened report|198|31|
+
+The report is requested when the teams and map are chosen, so a slow machine still waits. The comparison data for one map stays in memory, about 90 MB. Results were identical to the old query for 1,275 findings. When the PC ran out of memory, pages took over 30 seconds.
+
 ## STRATOS 6.0
 
 Measured on 2 January 2027 with the full private import, one request at a time.
