@@ -38,7 +38,9 @@ test("agent health decodes registered artwork and lists available observations",
   await details.locator("summary").click();
   await expect(details.locator("p").first()).toBeVisible();
   expect(await details.evaluate((el) => el.clientWidth)).toBeGreaterThan(260);
-  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
   await panel.getByRole("button", { name: "Retry agent assets" }).click();
   await expect(panel.locator("tbody tr").first()).toBeAttached();
 });
@@ -69,6 +71,22 @@ test("agent role filtering and token persistence", async ({ page }) => {
     "Coach annotations",
   );
   await expect(canvas).toHaveAttribute("data-plan", /catalog/);
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Rehearse plan");
+  await page.getByLabel("Cue instruction").fill("Hold corner");
+  await page.getByLabel("Cue duration").selectOption("1");
+  await click("Save scenario");
+  await click("Play plan");
+  await expect(page.getByLabel("Scenario timeline")).toHaveValue("1");
+  await click("Restart plan");
+  await expect(page.getByLabel("Cue instruction")).toHaveValue("Hold corner");
+  await click("Edit board");
+  await page.reload();
+  await page.getByTitle("Draw", { exact: true }).click();
+  await click("Load board");
+  await click("Rehearse plan");
+  await expect(page.getByLabel("Cue instruction")).toHaveValue("Hold corner");
 });
 test("a failed portrait keeps the correct identity", async ({ page }) => {
   await page.route("**/catalog/cypher.png*", (r) => r.abort());

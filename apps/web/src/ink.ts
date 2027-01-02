@@ -1,5 +1,12 @@
 import type { XY } from "./coords";
-export type Mark = { tool: string; color: string; label: string; path: XY[] };
+export type Mark = {
+  seconds?: number;
+  cue?: string;
+  tool: string;
+  color: string;
+  label: string;
+  path: XY[];
+};
 export function translate(mark: Mark, dx: number, dy: number): Mark {
   return { ...mark, path: mark.path.map(([x, y]) => [x + dx, y + dy]) };
 }

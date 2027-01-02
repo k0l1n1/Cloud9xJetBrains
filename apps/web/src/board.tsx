@@ -179,6 +179,26 @@ function MapBoard({
     [alpha, intensity] = useState(0.85),
     [message, status] = useState(""),
     [slot, choose] = useState("Plan A");
+  const [step, seek] = useState<number | null>(null),
+    [running, play] = useState(false),
+    [speed, tempo] = useState(1);
+  const index = step === null ? null : Math.min(step, strokes.length - 1);
+  const scene = index === null ? undefined : strokes[index];
+  function jump(i: number | null) {
+    play(false);
+    seek(i);
+  }
+  useEffect(() => {
+    if (!running || index === null || !scene) return;
+    const timer = setTimeout(
+      () => {
+        if (index + 1 >= strokes.length) play(false);
+        else seek(index + 1);
+      },
+      (1000 * (scene.seconds || 3)) / speed,
+    );
+    return () => clearTimeout(timer);
+  }, [running, index, scene, speed, strokes.length]);
   const cal = useMemo(() => calibration(game), [game]);
   const [unit, unitSet] = useState(registry[0].name);
   const [power, powerSet] = useState("");
@@ -368,7 +388,13 @@ function MapBoard({
         ctx.fillStyle = "#fff";
         ctx.fillText(site, a * scale, b * scale + 5);
       }
-      if (visible) renderInk(ctx, strokes, scale, icons);
+      if (visible)
+        renderInk(
+          ctx,
+          index === null ? strokes : strokes.slice(0, index + 1),
+          scale,
+          icons,
+        );
     };
     const canvas = ref.current!;
     canvas.dataset.plan = "loading";
@@ -421,6 +447,7 @@ function MapBoard({
     w.f.team,
     w.names,
     strokes,
+    index,
     visible,
     intel,
     alpha,
@@ -499,6 +526,125 @@ function MapBoard({
           </button>
         </div>
       </header>
+      {draw && strokes.length > 0 && (
+        <div className="pad stack">
+          <div className="flex">
+            <b>Hypothetical · {slot}</b>
+            {index === null ? (
+              <button
+                className="btn"
+                onClick={() => {
+                  toggle(true);
+                  jump(0);
+                }}
+              >
+                Rehearse plan
+              </button>
+            ) : (
+              <>
+                <button className="btn" onClick={() => jump(0)}>
+                  Restart plan
+                </button>
+                <button
+                  className="btn"
+                  disabled={!index}
+                  onClick={() => jump(index - 1)}
+                >
+                  Previous cue
+                </button>
+                <button
+                  className="btn"
+                  onClick={() => {
+                    if (!running && index === strokes.length - 1) seek(0);
+                    play(!running);
+                  }}
+                >
+                  {running ? "Pause plan" : "Play plan"}
+                </button>
+                <button
+                  className="btn"
+                  disabled={index + 1 >= strokes.length}
+                  onClick={() => jump(index + 1)}
+                >
+                  Next cue
+                </button>
+                <button className="btn" onClick={() => jump(null)}>
+                  Edit board
+                </button>
+              </>
+            )}
+          </div>
+          {index !== null && scene && (
+            <>
+              <div className="flex">
+                <b>
+                  Cue {index + 1}/{strokes.length} · {scene.tool}
+                </b>
+                <input
+                  type="range"
+                  aria-label="Scenario timeline"
+                  min={0}
+                  max={strokes.length - 1}
+                  value={index}
+                  onChange={(e) => jump(+e.target.value)}
+                />
+                <select
+                  aria-label="Scenario speed"
+                  value={speed}
+                  onChange={(e) => tempo(+e.target.value)}
+                >
+                  {[0.5, 1, 2, 4].map((x) => (
+                    <option value={x} key={x}>
+                      {x}×
+                    </option>
+                  ))}
+                </select>
+                <label>
+                  Hold{" "}
+                  <select
+                    aria-label="Cue duration"
+                    disabled={running}
+                    value={scene.seconds || 3}
+                    onChange={(e) =>
+                      edit(
+                        strokes.map((m, i) =>
+                          i === index ? { ...m, seconds: +e.target.value } : m,
+                        ),
+                      )
+                    }
+                  >
+                    {[1, 2, 3, 5, 10, 15, 30].map((x) => (
+                      <option value={x} key={x}>
+                        {x}s
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <input
+                  disabled={running}
+                  aria-label="Cue instruction"
+                  value={scene.cue ?? ""}
+                  placeholder="Call or instruction"
+                  onChange={(e) =>
+                    edit(
+                      strokes.map((m, i) =>
+                        i === index ? { ...m, cue: e.target.value } : m,
+                      ),
+                    )
+                  }
+                />
+                <button className="btn" onClick={() => persist(true)}>
+                  Save scenario
+                </button>
+              </div>
+              <small>
+                {intel ? "Historical evidence overlay on" : "Evidence hidden"} ·
+                Coach timing only · {message}
+              </small>
+            </>
+          )}
+        </div>
+      )}
       <div className="surface">
         <canvas
           aria-label={title(game.map) + " tactical map"}
@@ -508,7 +654,7 @@ function MapBoard({
             e.currentTarget.setPointerCapture(e.pointerId);
             const [x, y] = pointer(e);
             drag.current = { x, y, pan };
-            if (draw && visible) {
+            if (draw && visible && index === null) {
               const pt: XY = [(x - left) / scale, (y - top) / scale];
               if (tool === "Move" || tool === "Delete") {
                 const idx = strokes.findLastIndex((m) =>
@@ -554,7 +700,7 @@ function MapBoard({
             const d = drag.current;
             if (d) {
               setHover(undefined);
-              if (draw && visible) {
+              if (draw && visible && index === null) {
                 const pt: XY = [(x - left) / scale, (y - top) / scale];
                 const idx = moving.current;
                 if (tool === "Move" && idx >= 0) {
@@ -613,7 +759,7 @@ function MapBoard({
             }
           }}
         />
-        {draw && (
+        {draw && index === null && (
           <div className="inkbox">
             <small>
               Coach annotations · {title(game.map)} · {w.team} · {message}
@@ -747,7 +893,9 @@ function MapBoard({
             gap: 3,
           }}
         >
-          {visible && strokes.length > 0 ? "Coach annotations · " : ""}
+          {visible && strokes.length > 0
+            ? "Coach annotations · Hypothetical · "
+            : ""}
           {failed ? "Artwork failed · coordinates only" : cal.status}
           {outside > 0 && " · " + outside + " outside"}
           {missing > 0 && " · " + missing + " missing"}
@@ -815,13 +963,16 @@ function MapBoard({
               <button
                 title="Draw"
                 aria-pressed={draw}
-                onClick={() => setDraw(!draw)}
+                onClick={() => {
+                  jump(null);
+                  setDraw(!draw);
+                }}
               >
                 <Pencil />
               </button>
               <button
                 title="Undo drawing"
-                disabled={!undo.length}
+                disabled={index !== null || !undo.length}
                 onClick={() => {
                   forward([...redo, strokes]);
                   setStrokes(undo.at(-1)!);
