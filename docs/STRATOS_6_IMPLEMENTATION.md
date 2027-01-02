@@ -21,7 +21,7 @@ Started from 5.0.0, commit `e813480`. Phases 5.1 to 6.0 were built together and 
 | Item | Status |
 |---|---|
 | Fictional sample league and read-only demo mode | Verified on Windows |
-| Demo container | Implemented. Checked by CI, not on this PC because Docker is not running |
+| Demo container | Verified in CI for commit `b12a970`. Not run on this PC because Docker is not running |
 | Independent recalculation | Verified. Defects fixed and listed in the [QA report](QA_REPORT.md) |
 | Security review | Verified. History scan, dependency audit, host check |
 | Public hosting, video, Devpost entry | Blocked. Needs the entrant |

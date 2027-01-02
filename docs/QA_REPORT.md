@@ -38,7 +38,7 @@ Two display faults found in screenshots were also fixed. A legend covered the ca
 
 ### Not checked
 
-Docker on this PC, because its engine is not running. CI builds the demo image instead. Also untested are a public host, screen readers, browsers other than Chrome, long sessions, the Odin panel and expert review of the advice.
+Docker on this PC, because its engine is not running. CI built and tested the demo image instead, and passed for commit `b12a970`. Also untested are a public host, screen readers, browsers other than Chrome, long sessions, the Odin panel and expert review of the advice.
 
 ## STRATOS 4.1
 
