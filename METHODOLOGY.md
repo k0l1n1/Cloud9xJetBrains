@@ -1,5 +1,9 @@
 # Coaching methodology
 
+## STRATOS 4.1
+
+[Utility and weapon definitions](TACTICAL_INTELLIGENCE.md) cover lead-cast denominators, timing windows, five-metre cells and adjacent inventory comparisons.
+
 ## STRATOS 4.0
 
 Read [change screening](WEAKNESS_DETECTION.md), [forecast design](PREDICTION_METHODOLOGY.md) and [answer checks](AI_EVIDENCE_VALIDATION.md). A timing cue is a proposed drill instruction.

@@ -146,7 +146,37 @@ class Pattern(BaseModel):
     y: float | None = None
 
 
+class Chain(BaseModel):
+    area: str
+    side: str
+    lead: str
+    follow: str
+    lead_agent: str
+    follow_agent: str
+    delay: float
+    refs: list[str]
+    pool: int
+    series: int
+
+
+class WeaponWindow(BaseModel):
+    area: str
+    side: str
+    player: str
+    agent: str
+    band: str
+    refs: list[str]
+    kills: int
+    openings: int
+    located: int
+    region: str
+    region_refs: list[str]
+
+
 class Analysis(BaseModel):
+    lead_rounds: list[list[str]] = Field(default_factory=list)
+    chains: list[Chain] = Field(default_factory=list)
+    windows: list[WeaponWindow] = Field(default_factory=list)
     series_metric: Metric
     agent_metrics: list[Metric]
     rounds: list[Round]

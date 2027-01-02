@@ -16,6 +16,7 @@ from app.maps import coefficients, inside, project, reference
 from app.models import (
     Analysis,
     Catalog,
+    Chain,
     Coverage,
     Event,
     Filters,
@@ -25,6 +26,7 @@ from app.models import (
     Replay,
     Round,
     Snapshot,
+    WeaponWindow,
 )
 
 CAST = "player-used-ability"
@@ -376,6 +378,140 @@ def trades(events: list[Row], team: dict[str, Row], f: Filters) -> list[bool]:
     ]
 
 
+def tactical_details(
+    rounds: list[Round],
+    games: dict[str, Game],
+    events: dict[str, list[Row]],
+    f: Filters,
+) -> tuple[list[Chain], list[WeaponWindow], list[list[str]]]:
+    """Use the ordered stream before display clipping. One earliest pair per round."""
+    leads: dict[tuple[str, ...], set[str]] = defaultdict(set)
+    pairs: dict[tuple[str, ...], dict[str, float]] = defaultdict(dict)
+    shots: dict[tuple[str, ...], list[tuple[Row, bool]]] = defaultdict(list)
+    players = {
+        gid: {p.pid: p.agent for p in g.roster if p.team == f.team}
+        for gid, g in games.items()
+    }
+    series = {r.rid: games[r.gid].sid for r in rounds}
+    for r in rounds:
+        roster = players[r.gid]
+        area = games[r.gid].map
+        recent: list[Row] = []
+        first = True
+        seen = set()
+        for e in events[r.rid]:
+            if e["eid"] in seen:
+                continue
+            seen.add(e["eid"])
+            opening = first and e["kind"] == KILL
+            if opening:
+                first = False
+            pid = e["actor"]
+            sec = e["sec"]
+            if (
+                pid not in roster
+                or e["team"] not in (None, f.team)
+                or not within(sec, f)
+            ):
+                continue
+            agent = roster[pid]
+            selected = (not f.player or f.player == pid) and (
+                not f.agent or identity(f.agent) == identity(agent)
+            )
+            if e["kind"] == KILL and selected and e["weapon"] == f.weapon:
+                band = (
+                    "buy"
+                    if sec < 0
+                    else "0–20s"
+                    if sec < 20
+                    else "20–40s"
+                    if sec < 40
+                    else "40–60s"
+                    if sec < 60
+                    else "60s+"
+                )
+                shots[area, r.side, pid, agent, band].append((e, opening))
+            if e["kind"] != CAST or not e["target"]:
+                continue
+            recent = [v for v in recent if sec - v["sec"] <= 5]
+            for v in recent:
+                if v["actor"] == pid or sec <= v["sec"] or (sec < 0) != (v["sec"] < 0):
+                    continue
+                key: tuple[str, ...] = (
+                    area,
+                    r.side,
+                    roster[v["actor"]],
+                    v["target"],
+                    agent,
+                    e["target"],
+                )
+                pairs[key].setdefault(r.rid, sec - v["sec"])
+            if selected and (not f.ability or f.ability == e["target"]):
+                leads[area, r.side, agent, e["target"]].add(r.rid)
+                recent.append(e)
+    indices: dict[tuple[str, ...], int] = {}
+    chains = []
+    for key, hits in pairs.items():
+        if len(hits) < 2:
+            continue
+        area, side, a, b, c, d = key
+        chains.append(
+            Chain(
+                area=area,
+                side=side,
+                lead_agent=a,
+                lead=b,
+                follow_agent=c,
+                follow=d,
+                delay=median(hits.values()),
+                refs=sorted(hits),
+                pool=indices.setdefault(key[:4], len(indices)),
+                series=len({series[rid] for rid in hits}),
+            )
+        )
+    windows = []
+    for (area, side, pid, agent, band), rows_ in shots.items():
+        cells: dict[tuple[int, int], set[str]] = defaultdict(set)
+        located = 0
+        for e, _ in rows_:
+            x, y = e["x"], e["y"]
+            if (
+                x is not None
+                and y is not None
+                and math.isfinite(x)
+                and math.isfinite(y)
+            ):
+                located += 1
+                cells[math.floor(x / 500), math.floor(y / 500)].add(e["rid"])
+        region = ""
+        refs: list[str] = []
+        if cells:
+            cell = max(cells, key=lambda k: len(cells[k]))
+            if len(cells[cell]) >= 2:
+                region = anchor(area, 500 * cell[0] + 250, 500 * cell[1] + 250)
+                refs = sorted(cells[cell])
+        windows.append(
+            WeaponWindow(
+                area=area,
+                side=side,
+                player=pid,
+                agent=agent,
+                band=band,
+                refs=sorted({e["rid"] for e, _ in rows_}),
+                kills=len(rows_),
+                openings=sum(o for _, o in rows_),
+                located=located,
+                region=region,
+                region_refs=refs,
+            )
+        )
+    return (
+        sorted(chains, key=lambda c: -len(c.refs)),
+        sorted(windows, key=lambda v: -v.kills),
+        [sorted(leads[k]) for k in indices],
+    )
+
+
 @lru_cache(maxsize=6)
 def compute(version: int, params: str) -> Analysis:
     f = Filters.model_validate_json(params)
@@ -678,7 +814,11 @@ def compute(version: int, params: str) -> Analysis:
     lines.append(
         f"{matched} of {cast_count} casts have usable origins. Positions are interpolated. Landings and purchases are unavailable."
     )
+    chains, windows, lead_rounds = tactical_details(rounds, games, byround, f)
     return Analysis(
+        chains=chains,
+        lead_rounds=lead_rounds,
+        windows=windows,
         series_metric=series_metric,
         agent_metrics=agent_metrics,
         rounds=rounds,

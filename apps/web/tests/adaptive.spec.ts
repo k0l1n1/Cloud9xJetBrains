@@ -42,3 +42,19 @@ test("isolated guided walkthrough", async ({ page, context }) => {
     before,
   );
 });
+test("inspect utility and weapon coverage", async ({ page }) => {
+  await page.goto("/utility");
+  await page.locator("summary").filter({ hasText: "Teammate utility" }).click();
+  await page.getByLabel("Find a combination").fill("unseen ability");
+  await expect(page.getByText(/No repeated pair/)).toBeVisible();
+  await page.goto("/operator");
+  await page
+    .locator("summary")
+    .filter({ hasText: "timing and holder changes" })
+    .click();
+  await page.getByLabel("Profile side").selectOption("defender");
+  await page.getByLabel("Kill window").selectOption("20–40s");
+  await expect(
+    page.getByText("Freeze-end holder changes", { exact: true }),
+  ).toBeVisible();
+});

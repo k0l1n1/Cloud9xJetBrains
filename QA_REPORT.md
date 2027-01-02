@@ -1,5 +1,9 @@
 # STRATOS quality audit
 
+## STRATOS 4.1
+
+The production build, lint and type checks passed with 37 backend, 15 frontend and 12 browser cases. Chrome checks using the installed history opened supporting rounds for combinations, weapon kills and holder changes. The two views had no document overflow at 1440, 1024 or 390 pixels. Independent DuckDB queries on three team-map samples matched event-pair supports, other rounds, median gap, shooter counts, opening kills and inventory snapshots. A shared lead-round index reduces duplicated references. These checks do not validate inferred coordination or angle classifications. See [definitions](TACTICAL_INTELLIGENCE.md).
+
 ## STRATOS 4.0
 
 See [release checks](STRATOS_4_COMPLETION_REPORT.md). Earlier reports below describe the versions named.

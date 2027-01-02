@@ -407,6 +407,12 @@ export interface components {
     schemas: {
         /** Analysis */
         Analysis: {
+            /** Lead Rounds */
+            lead_rounds?: string[][];
+            /** Chains */
+            chains?: components["schemas"]["Chain"][];
+            /** Windows */
+            windows?: components["schemas"]["WeaponWindow"][];
             series_metric: components["schemas"]["Metric"];
             /** Agent Metrics */
             agent_metrics: components["schemas"]["Metric"][];
@@ -472,6 +478,29 @@ export interface components {
             /** Games */
             games: components["schemas"]["Game"][];
             coverage: components["schemas"]["Coverage"];
+        };
+        /** Chain */
+        Chain: {
+            /** Area */
+            area: string;
+            /** Side */
+            side: string;
+            /** Lead */
+            lead: string;
+            /** Follow */
+            follow: string;
+            /** Lead Agent */
+            lead_agent: string;
+            /** Follow Agent */
+            follow_agent: string;
+            /** Delay */
+            delay: number;
+            /** Refs */
+            refs: string[];
+            /** Pool */
+            pool: number;
+            /** Series */
+            series: number;
         };
         /** Coverage */
         Coverage: {
@@ -840,6 +869,31 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WeaponWindow */
+        WeaponWindow: {
+            /** Area */
+            area: string;
+            /** Side */
+            side: string;
+            /** Player */
+            player: string;
+            /** Agent */
+            agent: string;
+            /** Band */
+            band: string;
+            /** Refs */
+            refs: string[];
+            /** Kills */
+            kills: number;
+            /** Openings */
+            openings: number;
+            /** Located */
+            located: number;
+            /** Region */
+            region: string;
+            /** Region Refs */
+            region_refs: string[];
         };
     };
     responses: never;

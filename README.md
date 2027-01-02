@@ -1,4 +1,8 @@
-# STRATOS 4.0
+# STRATOS 4.1
+
+Open **More tools → Utility** and expand **Teammate utility** to find recurring teammate casts within five seconds. Search by agent, skill or side. Compare supporting and other rounds before committing to a response.
+
+Open **More tools → Operator** for the selected weapon’s map profile. Choose a side and kill window to filter the board. Review consecutive sole holders separately from kill activity. See [4.1 evidence definitions](TACTICAL_INTELLIGENCE.md).
 
 **From a repeated opening to a timed practice session.** Choose a matchup and map, generate the brief, inspect supporting rounds, then test a response on the tactical board. Send a finding to Practice planner to assign roles and fit complete drills into a fixed time budget.
 

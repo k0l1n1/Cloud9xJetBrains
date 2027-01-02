@@ -522,7 +522,7 @@ export default function Console() {
           </>
         );
       case "operator":
-        return <Weapons w={w} />;
+        return <Weapons w={w} key={query(f) + w.map} />;
       case "patterns":
       case "self-scouting":
         return <Patterns w={w} self={section === "self-scouting"} />;

@@ -1,3 +1,4 @@
+import { Combinations } from "./tactical";
 import { Skill, Compositions } from "./agent-ui";
 import { skillName, options, agentName } from "./agents";
 import { History, Recent } from "./history";
@@ -466,6 +467,7 @@ export function Utility({
           {count} of {points.length} casts mapped · origins only
         </span>
       </div>
+      {!round && !tactical && <Combinations w={w} key={w.map} />}
       <div className={tactical ? "stack" : "grid"}>
         <Board
           key={w.map}

@@ -1,3 +1,4 @@
+import { WeaponReview, bands, killBand } from "./tactical";
 import { Agent } from "./agent-ui";
 import { useState } from "react";
 import {
@@ -29,9 +30,24 @@ export function Weapons({ w }: { w: Workspace }) {
       rounds: a.rounds.filter((r) => r.owners?.includes(id)),
     }))
     .sort((a, b) => b.rounds.length - a.rounds.length);
-  const pts = a.points.filter((p) => p.kind === kill),
-    events = pts.filter((p) => onMap.has(p.rid.split(".")[0]));
-  const time = ["0–20s", "20–40s", "40–60s", "60s+"];
+  const [band, set] = useState(""),
+    [side, choose] = useState("");
+  const scoped = new Set(
+    a.rounds
+      .filter((r) => onMap.has(r.gid) && (!side || r.side === side))
+      .map((r) => r.rid),
+  );
+  const events = a.points.filter(
+    (p) =>
+      p.kind === kill &&
+      scoped.has(p.rid) &&
+      (!band || killBand(p.sec) === band),
+  );
+  const allWindows = a.windows ?? [];
+  const time = bands.filter(
+    (b) => b !== "buy" || allWindows.some((v) => v.band === "buy"),
+  );
+  const totalKills = allWindows.reduce((n, v) => n + v.kills, 0);
   return (
     <>
       <div className="flex filters">
@@ -46,13 +62,20 @@ export function Weapons({ w }: { w: Workspace }) {
           unavailable
         </span>
       </div>
+      <WeaponReview {...{ w, band, set, side, choose }} />
+      {a.clipped && (
+        <p>
+          Map points are sampled by the event limit. Profile counts include all
+          matching events.
+        </p>
+      )}
       <div className="grid">
         <Board
           w={w}
           key={w.map}
           points={events}
           game={g}
-          heading={label + " kills"}
+          heading={[label + " kills", side, band].filter(Boolean).join(" · ")}
           detail
         />
         <div className="stack">
@@ -183,10 +206,11 @@ export function Weapons({ w }: { w: Workspace }) {
           </header>
           <Bars
             counts={Object.fromEntries(
-              time.map((t, i) => [
+              time.map((t) => [
                 t,
-                pts.filter((p) => Math.min(3, Math.floor(p.sec / 20)) === i)
-                  .length,
+                allWindows
+                  .filter((v) => v.band === t)
+                  .reduce((n, v) => n + v.kills, 0),
               ]),
             )}
           />
@@ -195,11 +219,11 @@ export function Weapons({ w }: { w: Workspace }) {
             onClick={() =>
               w.evidence(
                 label + " kill rounds",
-                distinct(pts.map((p) => p.rid)),
+                distinct(allWindows.flatMap((v) => v.refs)),
               )
             }
           >
-            Review {pts.length} kills
+            Review {totalKills} kills
           </button>
         </section>
       </div>

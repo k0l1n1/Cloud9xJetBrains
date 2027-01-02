@@ -1,5 +1,6 @@
 # Changelog
 
+- 4.1 adds teammate cast sequences, shooter location and timing profiles, and adjacent holder comparisons.
 - 4.0 adds a separate guided walkthrough with temporary preparations.
 - 3.7 adds a timed storyboard and persisted calls to the drawing board.
 - 3.6 adds scoped answer checks, editable assignments and practice budgets.
