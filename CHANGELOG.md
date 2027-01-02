@@ -1,5 +1,6 @@
 # Changelog
 
+- 5.0 compares every habit with other teams on the same agent, map and side. Adds signature cards, faded habits, responses from our own history and an Operator summary. Moves reference documents to docs.
 - 4.1 adds teammate cast sequences, shooter location and timing profiles, and adjacent holder comparisons.
 - 4.0 adds a separate guided walkthrough with temporary preparations.
 - 3.7 adds a timed storyboard and persisted calls to the drawing board.

@@ -62,7 +62,7 @@ test("empty scopes, errors and independent team selection", async ({
   await page.goto("/tactical-dna/" + original);
   await expect(rival).toHaveValue(original);
   await page.getByRole("button", { name: "Data status", exact: true }).click();
-  await expect(page.getByText("Data quality · prep-2.0")).toBeVisible();
+  await expect(page.getByText("Data quality · prep-3.0")).toBeVisible();
   let retries = 0;
   await page.route("**/api/v1/evidence/*", (route) => {
     retries++;

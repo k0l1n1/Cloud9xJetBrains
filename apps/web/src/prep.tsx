@@ -27,6 +27,8 @@ import {
 import {
   schedule,
   verifiedRate,
+  spot,
+  standing,
   type Scope,
   type Finding,
   type Profile,
@@ -48,6 +50,7 @@ import { reference, compatible } from "./coords";
 import { MapHealth } from "./map-health";
 import { Board } from "./board";
 import { Dataset } from "./dataset";
+import { Signatures } from "./signature";
 import "./prep.css";
 
 type Proof = {
@@ -664,6 +667,8 @@ function tactics(f: Finding, self: boolean) {
 function strategy(f: Finding, self: boolean, other: Profile, s: Scope) {
   const base = tactics(f, self);
   if (self) return base;
+  // The report already writes this advice from the ability, side and position.
+  if (f.peer) return base;
   const m = other.dna[4];
   const side = f.side === "defender" ? "attack" : "defend";
   const context =
@@ -1018,13 +1023,17 @@ function Paper({
         <article key={f.pattern_id}>
           <b>
             <Agent name={f.agent} eager size={18} /> {w.names[f.player]} ·{" "}
-            {agentName(f.agent)} · {f.side} · {f.title} {f.location} ·{" "}
-            {value(f)}
+            {agentName(f.agent)} · {f.side} · {f.title} · {spot(f)} · {value(f)}
+            {f.peer?.rate != null &&
+              ` against ${Math.round(f.peer.rate * 100)}% for other teams`}
           </b>
           <p>
             □ {strategy(f, self, o, scope).action}{" "}
             {tasks[f.pattern_id]?.instructions ||
               strategy(f, self, o, scope).drill}{" "}
+            {f.answer &&
+              !self &&
+              `Our option · ${f.answer.name}, ${f.answer.skill} (${f.answer.hits}/${f.answer.total})`}{" "}
             · {f.strength} · {p.rounds[f.refs[0]].date} · {f.refs[0]}
           </p>
           {!brief && (
@@ -1131,7 +1140,7 @@ function Status({ w }: { w: Workspace }) {
       <AgentHealth w={w} />
       <Forecast />
       <section className="panel pad stack">
-        <h2>Data quality · prep-2.0</h2>
+        <h2>Data quality · prep-3.0</h2>
         <p>
           {Object.values(c.quality).reduce((a, b) => a + b, 0) -
             (c.quality.ok || 0)}{" "}
@@ -1429,8 +1438,22 @@ export default function Prep({
             (!s.agent || a.agent === s.agent),
         )),
   );
-  const home = Object.keys(teams).find((id) => teams[id] === "Cloud9"),
-    away = Object.keys(teams).find((id) => teams[id] === "Sentinels");
+  // The Game Changers matchup has the most recent Cloud9 history. Fall back when it is not imported.
+  const demo = [
+    ["Cloud9 GC", "FlyQuest Red", "haven"],
+    ["Cloud9", "Sentinels", "lotus"],
+  ]
+    .map(([a, b, map]) => ({
+      home: Object.keys(teams).find((id) => teams[id] === a),
+      away: Object.keys(teams).find((id) => teams[id] === b),
+      map,
+    }))
+    .find(
+      (d) =>
+        d.home &&
+        d.away &&
+        w.c.games.some((g) => g.map === d.map && d.away! in g.teams),
+    );
   const noSubject =
     !s.opponent ||
     !teams[s.opponent] ||
@@ -1636,16 +1659,16 @@ export default function Prep({
               from independent team histories. Review specific rounds before
               committing to a counter.
             </p>
-            {home && away && section === "match-preparation" && (
+            {demo && section === "match-preparation" && (
               <button
                 className="btn"
                 onClick={() => {
                   update(
                     {
                       ...defaults,
-                      team: home,
-                      opponent: away,
-                      map: "lotus",
+                      team: demo.home!,
+                      opponent: demo.away!,
+                      map: demo.map,
                       side: "",
                       since: undefined,
                       until: undefined,
@@ -2100,15 +2123,6 @@ function Results({
             : e.kind === cast),
   );
   const primary = top(p, tasks);
-  const priorities = primary
-    .filter(
-      (r, i) =>
-        primary.findIndex(
-          (x) =>
-            x.player === r.player && x.kind === r.kind && x.side === r.side,
-        ) === i,
-    )
-    .slice(0, 3);
   const opener = o.dna[4];
   const weakness =
     opener.total >= 10 && opener.hits * 2 < opener.total
@@ -2147,7 +2161,7 @@ function Results({
     <div className="stack recommendation">
       <div>
         <span className="eyebrow">
-          {self ? "Self review" : "Observation"} / {f.strength}
+          {self ? "Self review" : "Observation"} / {standing(f)}
         </span>
         <h2>
           <Agent name={f.agent} /> {w.names[f.player]} ·{" "}
@@ -2214,8 +2228,11 @@ function Results({
       <details open={w.analyst}>
         <summary>Why this rank?</summary>
         <p>
-          {f.reason}. Priority favors recurring, recent, well-observed origins,
-          openings and weapon holdings. Earlier baseline ·{" "}
+          {f.reason}.{" "}
+          {f.peer?.rate != null
+            ? `More often than ${f.peer.above} of ${f.peer.teams} other teams in the earlier window. Ranked by the gap to their average.`
+            : "No comparison with other teams. Ranked by repetition."}{" "}
+          Earlier baseline ·{" "}
           {f.baseline == null ? "unavailable" : percent(f.baseline, 1)}. Later
           recurrence · {f.repeats}/{f.validation.series || "—"} series.{" "}
           {f.adjusted != null
@@ -2294,150 +2311,30 @@ function Results({
   );
   return (
     <div className="stack findings">
-      <section className="synopsis" data-part>
-        <span className="eyebrow">Executive summary · {span(p)}</span>
-        <h2>
-          {game.teams[p.team]} · {p.series.length} series /{" "}
-          {Object.keys(p.rounds).length} rounds
-        </h2>
-        <p>
-          {priorities.length
-            ? "Review " +
-              priorities.length +
-              " priorities on " +
-              title(s.map) +
-              ". Start with " +
-              w.names[primary[0].player] +
-              " · " +
-              skillName(primary[0].title, primary[0].agent) +
-              " (" +
-              value(primary[0]) +
-              ")."
-            : "No repeated pattern cleared the selected minimum."}{" "}
-          {primary[0] && strategy(primary[0], self, o, s).action}{" "}
-          {p.mapped.toLocaleString()} of {p.casts.toLocaleString()} casts have
-          origins.{" "}
-          {s.player || s.agent
-            ? "Player or agent selection compared with full team."
-            : ""}
-        </p>
-        <div className="flex">
-          {priorities.map((r, i) => (
-            <button
-              className="btn"
-              key={r.pattern_id}
-              onClick={() => inspect(r)}
-            >
-              {i + 1} · {agentName(r.agent)} · {r.kind} · {r.hits}/{r.total} ↗
-            </button>
-          ))}
-        </div>
-      </section>
-      {!meeting && (
-        <ReportAnalyst
-          keep={keep}
-          key={f?.pattern_id}
-          {...{ p, o, f, show, w, s, self }}
-        />
-      )}
-      {f && plan && !self && !meeting && (
-        <details className="panel pad">
-          <summary>Counter rehearsal · {agentName(f.agent)}</summary>
-          <p>
-            Observed · {f.title} · {value(f)} on {f.side} · {f.strength}
-          </p>
-          <p>
-            Our opening wins · {value(o.dna[4])}.{" "}
-            {s.side
-              ? "Select both sides before comparing responses."
-              : o.dna[4].total < 10
-                ? "Limited evidence. Confirm role assignments in practice."
-                : o.dna[4].hits * 2 < o.dna[4].total
-                  ? "Rehearse a supported first contact before contesting space."
-                  : "Rehearse both a guarded opening and a faster alternative."}
-          </p>
-          <p>
-            Hypothesis · {plan.action} Risk · {plan.risk} Alternative ·{" "}
-            {plan.alternative}
-          </p>
-          <button className="link" onClick={() => inspect(f)}>
-            Review cue
-          </button>{" "}
-          <button
-            className="link"
-            disabled={!o.dna[4].total}
-            onClick={() =>
-              show({ name: "Our opening duels", ids: o.dna[4].eligible })
-            }
-          >
-            Our evidence
-          </button>
-        </details>
-      )}
+      <Signatures
+        p={p}
+        game={game}
+        names={w.names}
+        self={self}
+        rival={ours[0]?.teams[o.team] ?? "Our team"}
+        tasks={tasks}
+        show={show}
+        dates={span(p)}
+        plan={(r) => strategy(r, self, o, s)}
+        openPlanner={() => w.go("practice-planner")}
+        practice={(r) =>
+          save({
+            finding: { ...r, ...strategy(r, self, o, s) },
+            name: w.names[r.player],
+            note: tasks[r.pattern_id]?.note || "",
+            star: tasks[r.pattern_id]?.star || false,
+            priority: tasks[r.pattern_id]?.priority || "2 · Normal",
+            review: tasks[r.pattern_id]?.review || "To review",
+            status: "Planned",
+          })
+        }
+      />
       <Guide meeting={meeting} present={present} self={self} />
-      {!self && (
-        <details className="panel pad">
-          <summary>
-            Vulnerability review · {data.vulnerabilities?.length ?? 0} leads
-          </summary>
-          <p>
-            Compare opening and round wins with earlier series. A drop of 5
-            percentage points needs at least 30 observations and three series
-            per window. Opponent mix and patches may explain a shift.
-          </p>
-          {!data.vulnerabilities?.length && (
-            <p>
-              No eligible decline or no earlier window. Regenerate older
-              snapshots to screen them.
-            </p>
-          )}
-          {data.vulnerabilities?.map((v) => {
-            const m = p.dna[v.index],
-              b = prior.dna[v.index];
-            return (
-              <article className="stack" key={v.index}>
-                <h3>
-                  {m.name} · −{(100 * v.drop).toFixed(1)} pp
-                </h3>
-                <p>
-                  {v.confirmed
-                    ? "Review shift after series test"
-                    : "Exploratory only"}{" "}
-                  · {value(b)} → {value(m)} · {interval(m)} · {m.formula}
-                </p>
-                <p>
-                  {v.index === 4
-                    ? "Test paired pressure at first contact. Keep a retreat route against a counter-flash."
-                    : "Check lost rounds for repeated decisions before changing the plan. Economy differences can distort this signal."}
-                </p>
-                <div className="flex">
-                  <button
-                    className="btn"
-                    onClick={() =>
-                      show({ name: m.name + " · recent misses", ids: v.refs })
-                    }
-                  >
-                    Inspect losses
-                  </button>
-                  <button
-                    className="link"
-                    onClick={() =>
-                      show({
-                        name: m.name + " · earlier sample",
-                        ids: b.eligible,
-                      })
-                    }
-                  >
-                    Earlier rounds
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </details>
-      )}
-      {!self && <Forecast scope={s} />}
-
       {section === "counter-strategy" && (
         <section className="panel pad stack">
           <h2>Practice options · {title(s.map)}</h2>
@@ -2671,7 +2568,7 @@ function Results({
                 <span>
                   <b>{title(r.title)}</b>
                   <small>
-                    {w.names[r.player]} · {r.side} · {r.strength}
+                    {w.names[r.player]} · {r.side} · {standing(r)}
                   </small>
                 </span>
                 <strong className="push">
@@ -2742,6 +2639,104 @@ function Results({
       </section>
       <Personnel p={p} show={show} w={w} />
       {section !== "evolution" && evolution}
+      {!meeting && (
+        <ReportAnalyst
+          keep={keep}
+          key={f?.pattern_id}
+          {...{ p, o, f, show, w, s, self }}
+        />
+      )}
+      {f && plan && !self && !meeting && (
+        <details className="panel pad">
+          <summary>Counter rehearsal · {agentName(f.agent)}</summary>
+          <p>
+            Observed · {f.title} · {value(f)} on {f.side} · {f.strength}
+          </p>
+          <p>
+            Our opening wins · {value(o.dna[4])}.{" "}
+            {s.side
+              ? "Select both sides before comparing responses."
+              : o.dna[4].total < 10
+                ? "Limited evidence. Confirm role assignments in practice."
+                : o.dna[4].hits * 2 < o.dna[4].total
+                  ? "Rehearse a supported first contact before contesting space."
+                  : "Rehearse both a guarded opening and a faster alternative."}
+          </p>
+          <p>
+            Hypothesis · {plan.action} Risk · {plan.risk} Alternative ·{" "}
+            {plan.alternative}
+          </p>
+          <button className="link" onClick={() => inspect(f)}>
+            Review cue
+          </button>{" "}
+          <button
+            className="link"
+            disabled={!o.dna[4].total}
+            onClick={() =>
+              show({ name: "Our opening duels", ids: o.dna[4].eligible })
+            }
+          >
+            Our evidence
+          </button>
+        </details>
+      )}
+      {!self && !!data.vulnerabilities?.length && (
+        <details className="panel pad">
+          <summary>
+            Vulnerability review · {data.vulnerabilities.length} leads
+          </summary>
+          <p>
+            Compare opening and round wins with earlier series. A drop of 5
+            percentage points needs at least 30 observations and three series
+            per window. Opponent mix and patches may explain a shift.
+          </p>
+          {data.vulnerabilities.map((v) => {
+            const m = p.dna[v.index],
+              b = prior.dna[v.index];
+            return (
+              <article className="stack" key={v.index}>
+                <h3>
+                  {m.name} · −{(100 * v.drop).toFixed(1)} pp
+                </h3>
+                <p>
+                  {v.confirmed
+                    ? "Review shift after series test"
+                    : "Exploratory only"}{" "}
+                  · {value(b)} → {value(m)} · {interval(m)} · {m.formula}
+                </p>
+                <p>
+                  {v.index === 4
+                    ? "Test paired pressure at first contact. Keep a retreat route against a counter-flash."
+                    : "Check lost rounds for repeated decisions before changing the plan. Economy differences can distort this signal."}
+                </p>
+                <div className="flex">
+                  <button
+                    className="btn"
+                    onClick={() =>
+                      show({ name: m.name + " · recent misses", ids: v.refs })
+                    }
+                  >
+                    Inspect losses
+                  </button>
+                  <button
+                    className="link"
+                    onClick={() =>
+                      show({
+                        name: m.name + " · earlier sample",
+                        ids: b.eligible,
+                      })
+                    }
+                  >
+                    Earlier rounds
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </details>
+      )}
+      {!self && <Forecast scope={s} />}
+
       <p>
         {data.version} · {s.recent ? "Last " + s.recent : "All"} eligible series
         per team · 5 m cells · minimum {s.minimum} eligible rounds and 3

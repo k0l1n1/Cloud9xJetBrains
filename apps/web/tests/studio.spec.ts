@@ -48,7 +48,7 @@ test("coach workflow, whiteboard, contextual evidence and briefing", async ({
   if (real) {
     await page
       .locator(".tendency")
-      .filter({ hasText: /Razorvine/i })
+      .filter({ hasText: /Alarmbot/i })
       .first()
       .click();
     const except = page.getByRole("button", {
@@ -101,7 +101,7 @@ test("coach workflow, whiteboard, contextual evidence and briefing", async ({
     .locator(".panel")
     .filter({ hasText: "Recent preparations" })
     .getByRole("button", {
-      name: real ? /Cloud9 vs Sentinels/ : /North vs South/,
+      name: real ? /Cloud9 GC vs FlyQuest Red/ : /North vs South/,
     })
     .click();
   await expect(page.getByText(/Saved snapshot/)).toBeVisible();

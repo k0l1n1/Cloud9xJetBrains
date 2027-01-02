@@ -40,7 +40,26 @@ export type Metric = Rate & {
     refs: string[];
   }[];
 };
+export type Answer = {
+  side: string;
+  player: string;
+  name: string;
+  agent: string;
+  skill: string;
+  hits: number;
+  total: number;
+  refs: string[];
+};
 export type Finding = Rate & {
+  peer?: {
+    rate: number | null;
+    teams: number;
+    above: number | null;
+    edge: number | null;
+    label: string;
+  };
+  later?: string;
+  answer?: Answer | null;
   exceptions?: string[];
   pattern_id: string;
   team_id: string;
@@ -238,9 +257,52 @@ export function interval(m: Rate) {
         m.ci.map((x) => (x * 100).toFixed(1) + "%").join(" – ")
     : "Interval unavailable";
 }
+const unusual = (f: Finding) =>
+  f.peer?.label === "Signature" || f.peer?.label === "Lean";
+/** Habits that beat the other-team average earlier and disappeared in the latest series. */
+export function moved(p: Profile) {
+  return p.findings
+    .filter(
+      (f) =>
+        unusual(f) &&
+        f.kind !== "Operator" &&
+        f.later === "Faded" &&
+        f.discovery.rate! - f.validation.rate! >= 0.1,
+    )
+    .slice(0, 3);
+}
+/** Plain wording for where the player stood, or when the pattern happens. */
+export function spot(f: Finding) {
+  if (f.location) return "From " + f.location.replace(/^centered /, "");
+  const band = f.title.split(" · ")[1];
+  return (
+    {
+      buy: "Before the barriers drop",
+      early: "In the first 20 seconds",
+      mid: "Between 20 and 60 seconds",
+      late: "After the 60-second mark",
+    }[band] ??
+    (f.kind === "Sequence"
+      ? "First two abilities, within 20 seconds"
+      : "At freeze end")
+  );
+}
+export function standing(f: Finding) {
+  return f.peer?.rate == null
+    ? f.strength
+    : f.later === "Faded" && unusual(f)
+      ? "Moved away"
+      : f.peer.label === "Common"
+        ? "Normal for the agent"
+        : Math.round(f.peer.rate * 100) + "% for other teams";
+}
 export function top(p: Profile, tasks: Record<string, Task>) {
   const list: Finding[] = [];
-  for (const f of p.findings)
+  // Snapshots made before the comparison existed, and small datasets, keep their own order.
+  const current = p.findings.some((f) => f.peer?.rate != null)
+    ? p.findings.filter((f) => unusual(f) && f.later !== "Faded")
+    : p.findings;
+  for (const f of current)
     if (
       tasks[f.pattern_id]?.review !== "Dismissed" &&
       !list.some(

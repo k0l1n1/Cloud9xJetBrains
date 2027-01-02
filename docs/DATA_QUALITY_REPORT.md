@@ -35,7 +35,7 @@ Forty series had no valid completed session. Two more lost all four of their can
 
 The importer also records 87 rollback IDs and two further invalid-session IDs outside the finished, valid candidate set. These explain why the low-level audit counts 116 excluded identifiers. Do not subtract 116 from official game totals. The documented merged maps have no valid finished session here. Explicit exclusions remain in place if a future source revision changes those flags.
 
-Only 730 series qualify for series win rates under the complete-series rule in [methodology](METHODOLOGY.md). Individual valid games still contribute to map and round statistics. No accepted freeze snapshot lacked an inventory. Inventory indicates possession at freeze end. It cannot establish purchase, save, transfer or active-hand status. Of 280,011 opposing kills, 269,673 had one attributable weapon delta. The other 10,338 remain unknown.
+Only 730 series qualify for series win rates under the complete-series rule in [methodology](../METHODOLOGY.md). Individual valid games still contribute to map and round statistics. No accepted freeze snapshot lacked an inventory. Inventory indicates possession at freeze end. It cannot establish purchase, save, transfer or active-hand status. Of 280,011 opposing kills, 269,673 had one attributable weapon delta. The other 10,338 remain unknown.
 
 ## Ability observations
 

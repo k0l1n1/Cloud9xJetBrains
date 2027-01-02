@@ -12,6 +12,10 @@ from urllib.request import urlopen
 
 from run import PY, ROOT, WEB, run, web
 
+# Set both ports, NEXT_DIST and a matching API_ORIGIN build to verify beside a running app.
+WEB_PORT = int(os.getenv("STRATOS_WEB_PORT", "3127"))
+API_PORT = int(os.getenv("STRATOS_API_PORT", "8127"))
+
 
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="stratos-") as t:
@@ -21,8 +25,9 @@ def main() -> None:
             STRATOS_TEST="1",
             STRATOS_MODEL="",
             PYTHONPATH=str(ROOT / "apps/api"),
+            WEB_ORIGIN=f"http://127.0.0.1:{WEB_PORT}",
         )
-        for port in (3127, 8127):
+        for port in (WEB_PORT, API_PORT):
             import socket
 
             with socket.socket() as s:
@@ -38,7 +43,7 @@ def main() -> None:
 
         api = uvicorn.Server(
             uvicorn.Config(
-                "app.main:app", host="127.0.0.1", port=8127, access_log=False
+                "app.main:app", host="127.0.0.1", port=API_PORT, access_log=False
             )
         )
         worker = threading.Thread(target=api.run, daemon=True)
@@ -57,7 +62,7 @@ def main() -> None:
                 "-H",
                 "127.0.0.1",
                 "-p",
-                "3127",
+                str(WEB_PORT),
             ],
             cwd=WEB,
         )
@@ -65,7 +70,7 @@ def main() -> None:
             for _ in range(60):
                 try:
                     with urlopen(
-                        "http://127.0.0.1:3127/api/v1/health", timeout=2
+                        f"http://127.0.0.1:{WEB_PORT}/api/v1/health", timeout=2
                     ) as response:
                         if response.status == 200:
                             break

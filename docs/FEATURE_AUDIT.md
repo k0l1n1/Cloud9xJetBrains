@@ -24,7 +24,7 @@ At 461c114 the existing importer, maps, historical replay, analytics, SQLite not
 
 ## Final assessment
 
-Statuses refer to the Windows production build with the private managed import. See [QA](QA_REPORT.md), [definitions](METHODOLOGY.md), [limitations](DATA_CAPABILITIES.md) and [repairs](BUG_REPORT.md).
+Statuses refer to the Windows production build with the private managed import. See [QA](QA_REPORT.md), [definitions](../METHODOLOGY.md), [limitations](DATA_CAPABILITIES.md) and [repairs](BUG_REPORT.md).
 
 |Feature|Assessment|What a coach can verify and what remains|
 |---|---|---|

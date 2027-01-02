@@ -18,6 +18,6 @@
 
 - [ ] Build and start container images on an adequately provisioned Docker host.
 - [ ] Conduct extended replay soak, cross-browser assistive technology review and timed coach study before broader claims.
-- [ ] Complete the external steps in [submission](SUBMISSION.md), including authorized judge access, public video and actual entry.
+- [ ] Complete the external steps in [submission](../SUBMISSION.md), including authorized judge access, public video and actual entry.
 
 See [QA](QA_REPORT.md) and [feature assessment](FEATURE_AUDIT.md).

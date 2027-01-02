@@ -27,4 +27,4 @@ Ready for a private, single-coach walkthrough with the existing licensed histori
 
 The [feature audit](FEATURE_AUDIT.md) identifies partial and unavailable features. The assistant has bounded intents. Practice items use one queue. No automated adoption of unreviewed releases, full lineup simulations, confirmed purchase estimates or inferred ability landings. Docker runtime, extended performance testing, external access, an actual coach study and the recorded submission remain open.
 
-Read [QA](QA_REPORT.md), [benchmark](COACHING_BENCHMARK.md), [limitations](KNOWN_LIMITATIONS.md), [demo](DEMO_SCRIPT.md) and [submission](SUBMISSION.md).
+Read [QA](QA_REPORT.md), [benchmark](COACHING_BENCHMARK.md), [limitations](KNOWN_LIMITATIONS.md), [demo](DEMO_SCRIPT.md) and [submission](../SUBMISSION.md).

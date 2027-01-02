@@ -902,7 +902,7 @@ export default function Console() {
             <>
               <Dataset />
               <Empty>
-                No series imported. Run the ingestion command in DATA_SETUP.md
+                No series imported. Run the ingestion command in docs/DATA_SETUP.md
                 and refresh.
                 <button onClick={() => retry(rev + 1)}>Refresh</button>
               </Empty>

@@ -7,7 +7,7 @@
 - Demonstrate real clicks and historical evidence. Keep loading time honest. Do not label a routine a proven weakness.
 - Record in English, keep the final cut under three minutes and check audio and text legibility.
 - Review every frame for licensing, credentials and personal information. Show only the minimum permitted excerpts.
-- Complete the separate [submission checklist](SUBMISSION.md). Publishing requires the entrant’s authorization.
+- Complete the separate [submission checklist](../SUBMISSION.md). Publishing requires the entrant’s authorization.
 
 ## Before the 3.0 walkthrough
 

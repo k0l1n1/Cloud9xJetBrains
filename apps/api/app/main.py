@@ -38,7 +38,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="STRATOS", version="4.1.0", lifespan=lifespan)
+app = FastAPI(title="STRATOS", version="5.0.0", lifespan=lifespan)
 api = APIRouter(prefix="/api/v1")
 
 

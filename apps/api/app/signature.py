@@ -1,0 +1,326 @@
+"""What sets a team apart. Compare each pattern with other teams on the same agent, map and side."""
+
+import re
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+from app.analytics import CAST, KILL
+from app.grid import Row
+
+RADIUS = 500  # cm. Wider than the subject's own 5 m cell, so the comparison favors other teams.
+TEAM_ROUNDS = 12
+TEAMS = 4
+PRIOR = 20
+
+CLASSES = {
+    "setup": "trapwire spycam alarmbot turret sonicsensor barriermesh trademark razorvine shear interceptor chokehold nanoswarm",
+    "recon": "reconbolt owldrone haunt prowler stealthdrone trailblazer wingman zeropoint boombot",
+    "smoke": "darkcover toxicscreen poisoncloud skysmoke nebula nebuladissipate stars ruse cove hightide cascade cloudburst",
+    "flash": "paranoia flashpoint flashdrive curveball guidinglight blindside leer dizzy arcrose",
+    "deny": "snakebite incendiary moshpit paintshells shockbolt fragment aftershock hothands blaze guidedsalvo seize gravnet "
+    "sloworb barrierorb specialdelivery faultline relaybolt undercut novapulse gravitywell saturate meddle stormsurge",
+    "move": "highgear shroudedstep gatecrash blastpack tailwind updraft refract lightspeed fastlane fakeout rendezvous crosscut",
+}
+LOOKUP = {name: kind for kind, names in CLASSES.items() for name in names.split()}
+# The event brief asks for placeable utility first, then recon.
+WEIGHT = {"setup": 1.2, "recon": 1.1, "move": 0.6, "other": 0.5}
+
+
+def category(skill: str) -> str:
+    return LOOKUP.get(re.sub(r"[^a-z0-9]", "", skill.lower()), "other")
+
+
+# Keyed by what the scouted team does and the side they do it on.
+# Each entry has interpretation, action, alternative, risk, drill, then our useful ability classes.
+PLANS: dict[tuple[str, str], tuple[str, str, str, str, str, tuple[str, ...]]] = {
+    ("setup", "defender"): (
+        "{who} anchors with {skill}{where}{when}.",
+        "Check for {skill}{near} with utility before anyone crosses.",
+        "Show presence here, then finish on the other side of the map.",
+        "Clearing it tells them where you are.",
+        "Five reps. Clear the {skill} spot, pause, then enter with a trade pair.",
+        ("recon", "deny"),
+    ),
+    ("setup", "attacker"): (
+        "{who} uses {skill}{where}{when}, often to watch the flank.",
+        "Check for {skill}{near} before sending a solo flank.",
+        "Trigger it on purpose to pull a player off the hit.",
+        "Holding the flank player back weakens the retake.",
+        "Retake three ways with no flank, a late flank and a fake flank.",
+        ("recon", "deny"),
+    ),
+    ("recon", "defender"): (
+        "{who} looks for information with {skill}{where}{when}.",
+        "Stay out of the scan until {skill} is used, then take the space.",
+        "Let one player be seen and group somewhere else.",
+        "Waiting gives defenders time to rotate.",
+        "Hold for the {skill} cue, then hit within five seconds.",
+        ("smoke", "flash"),
+    ),
+    ("recon", "attacker"): (
+        "{who} uses {skill}{where}{when} to open the round.",
+        "Change position once {skill} is used. They act on what it showed.",
+        "Leave one player visible and stack the trade behind them.",
+        "Giving up the angle concedes the first space.",
+        "Call the {skill} cue, reposition, then hold the follow-up hit.",
+        ("smoke", "deny"),
+    ),
+    ("smoke", "defender"): (
+        "{who} blocks space with {skill}{where}{when}.",
+        "Save the entry for the gap after {skill} fades.",
+        "Walk a pair through the smoke behind a flash.",
+        "A late hit leaves less time for the plant.",
+        "Count the smoke down together, then enter as it fades.",
+        ("flash", "recon"),
+    ),
+    ("smoke", "attacker"): (
+        "{who} places {skill}{where}{when}. Treat it as a cue that a hit may follow.",
+        "Spend stall utility when {skill} lands, not before.",
+        "Fall back early and set up the retake.",
+        "The smoke can be a fake. Keep one rotation in hand.",
+        "Call the {skill} cue, stall once, then choose to hold or retake.",
+        ("deny", "flash"),
+    ),
+    ("flash", "defender"): (
+        "{who} fights for space behind {skill}{where}{when}.",
+        "Play the first contact off-angle and trade after {skill}.",
+        "Bait the flash with noise, then re-peek together.",
+        "Backing off gives up map control.",
+        "One player draws the flash, two players swing on the sound cue.",
+        ("recon", "smoke"),
+    ),
+    ("flash", "attacker"): (
+        "{who} leads the entry with {skill}{where}{when}.",
+        "Turn from {skill} and re-peek as a pair.",
+        "Block the entry path with a smoke before the flash.",
+        "A pair in one spot is easy to clear with damage.",
+        "Dodge the {skill} cue, then trade the first player in.",
+        ("deny", "smoke"),
+    ),
+    ("deny", "defender"): (
+        "{who} slows pushes with {skill}{where}{when}.",
+        "Draw out {skill} before the real hit.",
+        "Commit to the site this ability cannot reach in time.",
+        "Two waves use more of the clock.",
+        "Fake contact, back off from the {skill}, then hit again.",
+        ("recon", "smoke"),
+    ),
+    ("deny", "attacker"): (
+        "{who} clears space with {skill}{where}{when}.",
+        "Do not hold the spot {skill} clears. Fight it from range.",
+        "Take early space so the clear comes too late.",
+        "A deeper hold gives up the first fight.",
+        "Swap positions after the {skill} cue and hold the crossfire.",
+        ("deny", "smoke"),
+    ),
+    ("Opening", "defender"): (
+        "{who} finds first kills{where}.",
+        "Never take first contact{near} alone. Use utility and a trade partner.",
+        "Skip the duel and take space on the other side.",
+        "Two players here leaves the rest of the map thin.",
+        "Flash, swing as a pair, and trade inside one second.",
+        ("flash", "recon"),
+    ),
+    ("Opening", "attacker"): (
+        "{who} finds first kills{where}.",
+        "Watch the area{near} with a crossfire, never with one player.",
+        "Give the space and punish the next step.",
+        "A committed crossfire is slow to rotate.",
+        "Set the crossfire, take one contact, then fall back.",
+        ("deny", "flash"),
+    ),
+    ("Operator", "defender"): (
+        "{who} often starts defense with the Operator.",
+        "Smoke the long angle first. Cross only after {who} is located.",
+        "Force a close fight with a flash and a fast swing.",
+        "Early smokes will be missing from the execute.",
+        "Locate, smoke, cross as a pair, then clear the second angle.",
+        ("smoke", "flash"),
+    ),
+    ("Operator", "attacker"): (
+        "{who} brings the Operator on attack.",
+        "Do not repeat a wide peek. Hold tight angles and change them.",
+        "Push with a flash before {who} sets up.",
+        "Passive holds give up early space.",
+        "Jiggle for the shot, then swing together on the reload.",
+        ("flash", "smoke"),
+    ),
+}
+GENERIC = (
+    "{who} repeats {skill}{where}{when}.",
+    "Use {skill} as a cue and call it out loud.",
+    "Change your timing so the cue comes too early for them.",
+    "They may hold it back once it is challenged.",
+    "Call the cue, respond, then run the round again with new timing.",
+    ("recon", "flash"),
+)
+
+
+WHEN = {
+    "buy": " before the barriers drop",
+    "early": " in the first 20 seconds",
+    "mid": " between 20 and 60 seconds",
+    "late": " after the 60-second mark",
+}
+
+
+def plan(f: Row, who: str, skill: str) -> Row:
+    """Specific wording from recorded facts. An origin is where the caster stood."""
+    key = f["kind"] if f["kind"] in ("Opening", "Operator") else f["category"]
+    parts = PLANS.get((key, f["side"]), GENERIC)
+    place = f["location"].removeprefix("centered ")
+    band = f["title"].rsplit(" · ", 1)[-1] if f["kind"] == "Timing" else ""
+    words = dict(
+        who=who,
+        skill=skill,
+        where=(" " if place.startswith(("near", "at")) else " from ") + place
+        if place
+        else "",
+        near=(" " if place.startswith(("near", "at")) else " around ") + place
+        if place
+        else "",
+        when=WHEN.get(band, ""),
+    )
+    names = ("interpretation", "action", "alternative", "risk", "drill")
+    return dict(
+        zip(names, (t.format(**words) for t in parts[:5]), strict=True),
+        counters=list(parts[5]),
+    )
+
+
+def respond(findings: list[Row], tools: list[Row]) -> None:
+    """Attach an ability our own roster already uses on the other side of this map."""
+    for f in findings:
+        side = "attacker" if f["side"] == "defender" else "defender"
+        ranked = [
+            (
+                -f["counters"].index(t["category"]),
+                t["hits"] / (t["total"] + PRIOR),
+                t["skill"],
+                t,
+            )
+            for t in tools
+            if t["side"] == side
+            and t["category"] in f["counters"]
+            and t["total"] >= 10
+            and t["hits"] * 2 >= t["total"]
+        ]
+        f["answer"] = max(ranked, key=lambda r: r[:3])[3] if ranked else None
+
+
+def verdict(hits: int, total: int, rates: list[float]) -> Row:
+    """Shrink the earlier-window rate toward other teams before calling it unusual."""
+    if len(rates) < TEAMS or not total:
+        return dict(
+            rate=None, teams=len(rates), above=None, edge=None, label="No peers"
+        )
+    mean = sum(rates) / len(rates)
+    edge = (hits + PRIOR * mean) / (total + PRIOR) - mean
+    above = sum(r < hits / total for r in rates)
+    label = (
+        "Signature"
+        if edge >= 0.2 and above >= 0.75 * len(rates)
+        else "Lean"
+        if edge >= 0.1 and above >= 0.6 * len(rates)
+        else "Common"
+    )
+    return dict(rate=mean, teams=len(rates), above=above, edge=edge, label=label)
+
+
+def later(f: Row) -> str:
+    """Check the held-out series without letting them change the label or the rank."""
+    v, peer = f["validation"], f["peer"]
+    if peer["rate"] is None or v["total"] < 10:
+        return "Untested"
+    return "Held up" if v["rate"] - peer["rate"] >= 0.1 else "Faded"
+
+
+def compare(
+    found: list[Row], pairs: list[tuple[str, str]], sids: set[str], state: Path
+) -> list[list[float]]:
+    """Per-team rates for each pattern among teams with enough rounds on that agent."""
+    if not found or not pairs:
+        return [[] for _ in found]
+    cols: list[list[object]] = [[] for _ in range(9)]
+    for i, f in enumerate(found):
+        skill, band, second = f["title"], "", ""
+        if f["kind"] == "Timing":
+            skill, band = skill.rsplit(" · ", 1)
+        elif f["kind"] == "Sequence":
+            skill, second = skill.split(" → ", 1)
+        x, y = f["spot"] or (None, None)
+        entry = (i, f["kind"], f["side"], f["agent"], skill, band, second, x, y)
+        for col, item in zip(cols, entry, strict=True):
+            col.append(item)
+    with duckdb.connect(
+        config={
+            "threads": 2,
+            "memory_limit": "256MB",
+            "temp_directory": tempfile.gettempdir(),
+        }
+    ) as db:
+        for table in ("events", "rounds", "roster"):
+            db.read_parquet(
+                [str(state / sid / (table + ".parquet")) for sid in sorted(sids)]
+            ).create_view(table)
+        db.execute(
+            "create temp table picked as select unnest(?::varchar[]) gid,unnest(?::varchar[]) team",
+            [[p[0] for p in pairs], [p[1] for p in pairs]],
+        )
+        db.execute(
+            """create temp table wanted as select unnest(?::int[]) i,unnest(?::varchar[]) kind,
+            unnest(?::varchar[]) side,unnest(?::varchar[]) agent,unnest(?::varchar[]) skill,unnest(?::varchar[]) band,
+            unnest(?::varchar[]) follow,unnest(?::double[]) px,unnest(?::double[]) py""",
+            cols,
+        )
+        db.execute(
+            """create temp table pool as select rid,team,pid,side,agent,items
+            from roster join rounds using(rid) join picked using(gid,team)
+            where (side,agent) in (select side,agent from wanted)"""
+        )
+        db.execute(
+            """create temp table casts as select e.rid,p.team,p.pid,p.side,p.agent,e.target,e.x,e.y,e.sec,
+            case when sec<0 then 'buy' when sec<20 then 'early' when sec<60 then 'mid' else 'late' end band,
+            row_number() over(partition by e.rid,e.actor order by e.stamp,e.seq,e.ordinal) place
+            from events e join pool p on p.rid=e.rid and p.pid=e.actor where e.kind=?""",
+            [CAST],
+        )
+        totals = db.execute(
+            """select side,agent,team,count(distinct rid),count(distinct rid) filter(where items is not null)
+            from pool group by all"""
+        ).fetchall()
+        hits = db.execute(
+            """with duo as (select a.rid,a.team,a.side,a.agent,a.target one,b.target two from casts a
+                join casts b on a.rid=b.rid and a.pid=b.pid and a.place=1 and b.place=2 where a.sec<20 and b.sec<20),
+            firsts as (select rid,actor,x,y from events where kind=?
+                qualify row_number() over(partition by rid order by stamp,seq,ordinal)=1),
+            opens as (select f.rid,p.team,p.side,p.agent,f.x,f.y from firsts f join pool p on p.rid=f.rid and p.pid=f.actor)
+            select i,team,count(distinct rid) from (
+                select i,team,rid from wanted w join casts c using(side,agent)
+                    where w.kind='Timing' and c.target=w.skill and c.band=w.band
+                union all select i,team,rid from wanted w join casts c using(side,agent)
+                    where w.kind='Origin' and c.target=w.skill and (c.x-px)**2+(c.y-py)**2<=?
+                union all select i,team,rid from wanted w join duo d using(side,agent)
+                    where w.kind='Sequence' and d.one=w.skill and d.two=w.follow
+                union all select i,team,rid from wanted w join opens o using(side,agent)
+                    where w.kind='Opening' and (o.x-px)**2+(o.y-py)**2<=?
+                union all select i,team,rid from wanted w join pool p using(side,agent)
+                    where w.kind='Operator' and list_contains(p.items,'operator')
+            ) group by all""",
+            [KILL, RADIUS**2, RADIUS**2],
+        ).fetchall()
+    seen = {(i, team): n for i, team, n in hits}
+    groups: dict[tuple[str, str], list[tuple[str, int, int]]] = {}
+    for side, agent, team, n, known in totals:
+        groups.setdefault((side, agent), []).append((team, n, known))
+    result = []
+    for i, f in enumerate(found):
+        rates = []
+        for team, n, known in groups.get((f["side"], f["agent"]), []):
+            total = known if f["kind"] == "Operator" else n
+            if total >= TEAM_ROUNDS:
+                rates.append(seen.get((i, team), 0) / total)
+        result.append(sorted(rates))
+    return result

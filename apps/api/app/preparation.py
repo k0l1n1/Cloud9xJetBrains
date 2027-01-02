@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import re
 import tempfile
 from collections import Counter, defaultdict
 from datetime import date
@@ -15,15 +16,18 @@ import numpy as np
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
-from app.agents import identity
+from app.agents import ability, display, identity
 from app.analytics import CAST, KILL, anchor, library, phase, query, revision
 from app.config import STATE
 from app.forecast import trained
 from app.grid import Row
 from app.models import ID, Game
+from app.signature import WEIGHT, category, compare, later, plan, respond, verdict
 
 router = APIRouter(prefix="/api/v1")
-VERSION = "prep-2.0"
+VERSION = "prep-3.0"
+# Saved reviews and drills refer to these IDs. Keep them stable across report versions.
+IDENTITY = "prep-2.0"
 
 
 class Scope(BaseModel):
@@ -66,43 +70,13 @@ DEFINITIONS = {
     "Operator": "Rounds holding an Operator at freeze end / rounds with complete selected inventories.",
     "Round win": "Rounds won by the team / eligible rounds.",
 }
-TACTICS = {
-    "Origin": (
-        "A recurring origin can cue a familiar utility routine.",
-        "Scout the caster’s approach before committing.",
-        "Delay the entry and probe elsewhere.",
-        "Waiting can give up space.",
-        "Run a clear and a delayed re-hit from the same opening.",
-    ),
-    "Sequence": (
-        "Successive casts may leave a timing window.",
-        "Call the second cue before crossing.",
-        "Change the entry timing.",
-        "The second cast may be held back.",
-        "Rehearse a fake followed by a regroup.",
-    ),
-    "Opening": (
-        "First contact often begins from this area.",
-        "Pair the first peek with a trade.",
-        "Use a different approach.",
-        "A paired peek exposes two players.",
-        "Practice a flash and a spaced trade.",
-    ),
-    "Operator": (
-        "A freeze-end holder can shape first contact.",
-        "Deny the initial long sightline.",
-        "Probe with a shoulder peek.",
-        "Utility spent early may be needed later.",
-        "Practice crossing after a smoke and clearing a second angle.",
-    ),
-    "Timing": (
-        "A repeated cast window may be readable.",
-        "Wait for the utility cue before contact.",
-        "Take space before that window.",
-        "Timing changes can isolate the entry.",
-        "Repeat the entry with two timings and compare trade spacing.",
-    ),
-}
+KINDS = ("Origin", "Sequence", "Opening", "Operator", "Timing")
+
+
+def spoken(agent: str, skill: str) -> str:
+    known = ability(agent, skill)
+    name = str(known["name"]) if known else skill.replace("-", " ").title()
+    return name.capitalize() if name.isupper() and name.isalpha() else name
 
 
 def choose(
@@ -199,6 +173,7 @@ def sample(
     s: Scope,
     prior: bool = False,
     reference: Row | None = None,
+    peers: list[tuple[Game, str]] | None = None,
 ) -> Row:
     games = {g.gid: g for g in gs}
     rs, people, events = query(gs, subject=team)
@@ -410,13 +385,24 @@ def sample(
         rate = discovery["rate"]
         support = len({pool[i] for i in discovery["refs"]})
         last = max(series.index(pool[i]) for i in discovery["refs"])
+        kindred = (
+            kind.lower()
+            if kind in ("Opening", "Operator")
+            else category(re.split(" [·→] ", skill)[0])
+        )
         score = (
-            rate
-            * math.sqrt(n / (n + 20))
-            * min(support / 3, 1)
+            min(support / 3, 1)
             * (0.8 + 0.2 * (last + 1) / len(series))
             * (1.25 if kind in ("Opening", "Origin", "Operator") else 1)
+            * WEIGHT.get(kindred, 1)
         )
+        spot = None
+        if cell_key:
+            located = [(e["x"], e["y"]) for rid in discovery["refs"] for e in hits[rid]]
+            spot = (
+                sum(q[0] for q in located) / len(located),
+                sum(q[1] for q in located) / len(located),
+            )
         baseline = None
         if reference is not None:
             before_pool = reference["pool"].get(
@@ -460,7 +446,6 @@ def sample(
             if held >= 6
             else None
         )
-        interpretation, action, alternative, risk, drill = TACTICS[kind]
         seconds = [e["sec"] for e in observations]
         findings.append(
             dict(
@@ -473,7 +458,7 @@ def sample(
                 adjusted=adjusted,
                 repeats=repeats,
                 pattern_id=hashlib.sha256(
-                    json.dumps((VERSION, team, s.map, key)).encode()
+                    json.dumps((IDENTITY, team, s.map, key)).encode()
                 ).hexdigest()[:20],
                 team_id=team,
                 map=s.map,
@@ -493,19 +478,41 @@ def sample(
                 if metric["total"] < 10 or coverage < 0.9
                 else "Exploratory",
                 score=score,
-                reason=f"{discovery['hits']}/{n} discovery rounds · {support} supporting series · last seen in series {last + 1} · {kind.lower()} evidence · {quality:.0%} complete",
-                interpretation=interpretation,
-                action=action,
-                alternative=alternative,
-                risk=risk,
-                drill=drill,
+                category=kindred,
+                spot=spot,
+                reason=f"{discovery['hits']}/{n} discovery rounds · {support} supporting series · last seen in series {last + 1} · {quality:.0%} complete",
+            )
+        )
+    rates = compare(
+        findings,
+        [(g.gid, t) for g, t in peers or []],
+        {g.sid for g, _ in peers or []},
+        STATE,
+    )
+    for f, others in zip(findings, rates, strict=True):
+        found = f["discovery"]
+        f["peer"] = verdict(found["hits"], found["total"], others)
+        f["later"] = later(f)
+        edge = f["peer"]["edge"]
+        # Without enough other teams, fall back to repetition at a reduced weight.
+        f["score"] *= (
+            0.25 * found["rate"] * math.sqrt(found["total"] / (found["total"] + 20))
+            if edge is None
+            else max(edge, 0.01)
+        )
+        skill = re.split(" [·→] ", f["title"])[0]
+        f.update(
+            plan(
+                f,
+                players[f["player"]]["name"],
+                spoken(f["agent"], skill),
             )
         )
     findings.sort(key=lambda p: (-p["score"], p["pattern_id"]))
     # Keep top-ranked results while giving uncommon categories space.
     reserved = {
         entry["pattern_id"]
-        for kind in TACTICS
+        for kind in KINDS
         for entry in [f for f in findings if f["kind"] == kind][:5]
     }
     keep = set(reserved)
@@ -533,7 +540,27 @@ def sample(
             economy.append(
                 stats(eligible, {i for i in eligible if rounds[i]["owners"]})
             )
+    tools = []
+    used: dict[tuple[str, ...], set[str]] = defaultdict(set)
+    for key, hits in groups.items():
+        if key[3] == "Timing":
+            used[(*key[:3], key[4].rsplit(" · ", 1)[0])].update(hits)
+    for (side, pid, agent, skill), refs in used.items():
+        tools.append(
+            dict(
+                side=side,
+                player=pid,
+                name=players[pid]["name"],
+                agent=display(agent),
+                skill=spoken(agent, skill),
+                category=category(skill),
+                hits=len(refs),
+                total=len(pools[(side, pid, agent)]),
+                refs=sorted(refs),
+            )
+        )
     return dict(
+        tools=tools,
         pool=dict(pools) if prior else {},
         counts=reference_counts,
         team=team,
@@ -610,6 +637,15 @@ def vulnerabilities(current: Row, past: Row, changes: list[Row]) -> list[Row]:
     return results
 
 
+def field(games: list[Game], s: Scope, subject: str) -> list[tuple[Game, str]]:
+    """Every other team's recent history under the same map, date and event filters."""
+    plain = s.model_copy(update=dict(player="", agent=""))
+    teams = {t for g in games if g.map == s.map for t in g.teams} - {subject}
+    return [
+        (g, t) for t in sorted(teams) for g in take(choose(games, plain, t), s.recent)
+    ]
+
+
 @lru_cache(maxsize=4)
 def prepare(version: int, params: str) -> Row:
     s = Scope.model_validate_json(params)
@@ -632,10 +668,21 @@ def prepare(version: int, params: str) -> Row:
     else:
         old = take(recent, s.recent, s.recent) if s.recent else []
     past = sample(old, s.opponent, s, True)
-    rival = sample(target, s.opponent, s, reference=past)
+    rival = sample(
+        target, s.opponent, s, reference=past, peers=field(games, s, s.opponent)
+    )
     past.pop("pool")
     past.pop("counts")
-    ours = sample(take(choose(games, s, s.team), s.recent), s.team, s)
+    ours = sample(
+        take(choose(games, s, s.team), s.recent),
+        s.team,
+        s,
+        peers=field(games, s, s.team),
+    )
+    respond(rival["findings"], ours["tools"])
+    respond(ours["findings"], rival["tools"])
+    for profile in (rival, past, ours):
+        profile.pop("tools")
     changes = []
     for now, then in zip(rival["dna"], past["dna"], strict=True):
         changes.append(compare_windows(then, now))

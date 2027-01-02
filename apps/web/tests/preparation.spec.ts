@@ -41,6 +41,11 @@ test("prepare, review and retain a coaching plan", async ({ page }, info) => {
     timeout: 45000,
   });
   console.log("preparation ms", Date.now() - start);
+  const card = page.locator(".signature").first();
+  await expect(card).toContainText(real ? "other teams on" : "Too few other");
+  await card.getByRole("button", { name: "Watch rounds" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
   await button("Inspect Early").first().press("Enter");
   await button("Inspect Openings").first().click();
   await expect(

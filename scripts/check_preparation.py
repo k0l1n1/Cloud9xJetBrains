@@ -1,5 +1,6 @@
 """Private end-to-end checks. Run only on the licensed local machine."""
 
+import os
 import sys
 import time
 from collections import Counter
@@ -17,7 +18,9 @@ from app.grid import index
 def main() -> None:
     with (
         httpx.Client(
-            base_url="http://127.0.0.1:8127/api/v1/", trust_env=False, timeout=60
+            base_url=os.getenv("API_ORIGIN", "http://127.0.0.1:8127") + "/api/v1/",
+            trust_env=False,
+            timeout=60,
         ) as client,
         duckdb.connect(config={"threads": 1, "memory_limit": "192MB"}) as db,
     ):

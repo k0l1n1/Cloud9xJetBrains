@@ -1,6 +1,6 @@
 # Map registry and repair
 
-[The registry](apps/web/src/catalog.json) is shared by the browser and Python. Keys are canonical slugs. The ID is the Riot UUID. Original GRID keys stay on matches, evidence and saved boards. Lookup accepts display names, UUIDs, asset paths and reviewed aliases, ignoring case and outer whitespace. Bounds come from the active game. Catalog version identifies reference art, separate from each game patch.
+[The registry](../apps/web/src/catalog.json) is shared by the browser and Python. Keys are canonical slugs. The ID is the Riot UUID. Original GRID keys stay on matches, evidence and saved boards. Lookup accepts display names, UUIDs, asset paths and reviewed aliases, ignoring case and outer whitespace. Bounds come from the active game. Catalog version identifies reference art, separate from each game patch.
 
 ## Check or recover
 

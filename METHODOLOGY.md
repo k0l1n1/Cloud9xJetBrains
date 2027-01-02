@@ -1,16 +1,33 @@
 # Coaching methodology
 
+## Signature habits
+
+A raw rate mostly measures the agent, not the team. The report therefore asks how a team differs from others.
+
+1. **Same conditions.** Take every other team’s most recent N series under the same map, side, agent, date, event and patch filters. Player and agent filters apply to the scouted team only.
+2. **Same pattern.** For each team with at least 12 rounds on that agent and side, divide rounds showing the pattern by all such rounds. Average the teams equally, so one busy team cannot set the baseline. Fewer than four teams gives no comparison.
+3. **A strict test for positions.** The scouted team must cast from one 5 m cell. Other teams count when they cast within 5 m of its center point, a larger area. This makes a habit harder to call unusual.
+4. **Shrink small samples.** With h hits in n earlier rounds and an average p, the gap is (h + 20p) / (n + 20) − p.
+5. **Label.** *Signature* needs a gap of 20 points and a higher rate than 75% of teams. *Lean* needs 10 points and 60%. Everything else is normal for the agent and stays out of the opening cards.
+6. **Check the latest third.** Ranking and labels use earlier series only. With ten or more later rounds, a habit held up if its later rate is still 10 points above average. Otherwise it faded. Faded habits leave the cards. Because this check selects what is shown, read it as “seen in both periods”, not as an independent test.
+
+Rank by gap × supporting series × recency × completeness, with small editorial weights that favor positions, placed utility and recon. Without a comparison, the older repetition score applies at a quarter weight.
+
+**Our option** names an ability from our own history on the opposite side of the same map, used in at least half of ten or more rounds. It shows the team is used to casting it. It does not prove the response works. Response wording is a fixed set of coaching rules by ability type and side.
+
+**Limits.** Other teams include every tier in the import. Patches, rosters and opponents differ, and round length affects late timings. Many patterns are screened, so some gaps will be chance. Positions show where the caster stood, never where the ability landed.
+
 ## STRATOS 4.1
 
-[Utility and weapon definitions](TACTICAL_INTELLIGENCE.md) cover lead-cast denominators, timing windows, five-metre cells and adjacent inventory comparisons.
+[Utility and weapon definitions](docs/TACTICAL_INTELLIGENCE.md) cover lead-cast denominators, timing windows, five-metre cells and adjacent inventory comparisons.
 
 ## STRATOS 4.0
 
-Read [change screening](WEAKNESS_DETECTION.md), [forecast design](PREDICTION_METHODOLOGY.md) and [answer checks](AI_EVIDENCE_VALIDATION.md). A timing cue is a proposed drill instruction.
+Read [change screening](docs/WEAKNESS_DETECTION.md), [forecast design](docs/PREDICTION_METHODOLOGY.md) and [answer checks](docs/AI_EVIDENCE_VALIDATION.md). A timing cue is a proposed drill instruction.
 
 ## STRATOS 3.2 agents
 
-See [agent denominators](AGENT_ANALYTICS_VALIDATION.md) and [ability mappings](ABILITY_MAPPING_REPORT.md). The displayed lineup uses the latest matching roster for player labels. Selections can span different opponents and patches.
+See [agent denominators](docs/AGENT_ANALYTICS_VALIDATION.md) and [ability mappings](docs/ABILITY_MAPPING_REPORT.md). The displayed lineup uses the latest matching roster for player labels. Selections can span different opponents and patches.
 
 ## Problem
 A coach needs a small set of rounds worth watching before a match. Choose the subject in Team and optionally restrict its opponent, dates, tournament, map, patch, agent, player and side. Click a rate to inspect its positive observations. In patterns, review the source rounds, sample size and late-date recurrence before recommending a counter.
@@ -76,7 +93,7 @@ Group by team, map, side, player ID and agent. A hit is a distinct round. Search
 
 With at least four selected series, reserve the latest floor(N / 3) series. Discover using earlier series only. Otherwise show descriptive findings without later validation. Require at least three discovery hits and the requested overall eligible sample. Each observation is attached to an original round and, when event-derived, the contributing event IDs. An inventory snapshot uses the round ID. The pooled frequency includes later data and is distinct from discovery and replication rates.
 
-Priority is a heuristic for review. Multiply discovery rate by sqrt(n / (n + 20)), min(supporting series / 3, 1), 0.8 + 0.2 × latest discovery hit index / N, observed completeness, and 1.25 for spatial, opening or holding evidence. With an earlier same-key baseline multiply by 1 + absolute discovery rate difference. Later hit rates never determine rank. Keep up to 80 results, reserving up to five per category. The executive queue removes duplicate player, side and skill combinations before taking five. A frequent pattern may be intentional.
+Priority is a heuristic for review. Since 5.0 [signature habits](#signature-habits) set the order. Earlier versions, and matchups without a comparison, multiply discovery rate by sqrt(n / (n + 20)), min(supporting series / 3, 1), 0.8 + 0.2 × latest discovery hit index / N, observed completeness, and 1.25 for spatial, opening or holding evidence. With an earlier same-key baseline multiply by 1 + absolute discovery rate difference. Later hit rates never determine rank. Keep up to 80 results, reserving up to five per category. The executive queue removes duplicate player, side and skill combinations before taking five. A frequent pattern may be intentional.
 
 For six or more eligible later series, test whether the pattern occurs at least once in more than half of series, using an upper binomial tail at 0.5. Multiply by all discovery group counts, capped at one. This is a stringent Bonferroni screen conditional on the discovery family. Unequal exposure and dependent series limit interpretation. No posterior prediction or success guarantee follows.
 
