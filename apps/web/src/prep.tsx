@@ -24,6 +24,8 @@ import {
   useData,
 } from "./lib";
 import {
+  schedule,
+  verifiedRate,
   type Scope,
   type Finding,
   type Profile,
@@ -704,6 +706,7 @@ function Practice({
   const [map, maps] = useState(""),
     [subject, subjects] = useState("");
   const notes = useData<Record<string, S["Note"]>>("/notes");
+  const [budget, budgetSet] = useState(60);
   const items = tasks
     .filter(
       (t) =>
@@ -712,8 +715,88 @@ function Practice({
     )
     .filter((t) => (bookmarks ? t.star : !!t.status))
     .sort((a, b) => a.priority.localeCompare(b.priority));
+  const session = schedule(items, budget);
+  const duration = session.reduce((a, x) => a + x.duration, 0);
+  const target =
+    "Call the cue and complete the response in three consecutive repetitions.";
   return (
     <div className="stack">
+      {!bookmarks && items.length > 0 && (
+        <section className="panel pad stack">
+          <h2>Session builder · {duration} min scheduled</h2>
+          <div className="flex">
+            {[30, 60, 90].map((v) => (
+              <button className="btn" key={v} onClick={() => budgetSet(v)}>
+                {v} min
+              </button>
+            ))}
+            <label>
+              Custom minutes{" "}
+              <input
+                type="number"
+                min="1"
+                max="480"
+                value={budget || ""}
+                onChange={(e) => budgetSet(+e.target.value)}
+              />
+            </label>
+          </div>
+          <p>
+            Unfinished drills in priority order. Only whole drills that fit are
+            included.
+          </p>
+          {session.length === 0 && <p>No eligible drill fits this duration.</p>}
+          {session.map(({ task: t, duration: d }, i) => (
+            <details key={t.finding.pattern_id}>
+              <summary>
+                {i + 1}. {title(t.finding.map)} · {t.finding.title} · {d} min
+              </summary>
+              <p>
+                {t.assigned || "Entry and support"} · Watch the evidence
+                together, rehearse the cue, then vary timing.
+              </p>
+              <p>{t.instructions || t.finding.drill}</p>
+              <p>Alternative · {t.finding.alternative}</p>
+              <p>Check · {t.objective || target}</p>
+            </details>
+          ))}
+          <button
+            className="btn"
+            disabled={!session.length}
+            onClick={() => {
+              const text = session
+                .map(({ task: t, duration: d }, i) =>
+                  [
+                    i +
+                      1 +
+                      ". " +
+                      t.finding.map +
+                      " · " +
+                      d +
+                      " min · " +
+                      t.finding.title,
+                    t.assigned || "Entry and support",
+                    t.instructions || t.finding.drill,
+                    t.finding.alternative,
+                    t.objective || target,
+                    t.note,
+                    "Rounds " + t.finding.refs.join(", "),
+                  ].join("\n"),
+                )
+                .join("\n\n");
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(
+                new Blob([text], { type: "text/plain" }),
+              );
+              a.download = "private-practice.txt";
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            }}
+          >
+            Export session locally
+          </button>
+        </section>
+      )}
       {!!tasks.length && (
         <div className="flex filters">
           <Select
@@ -776,7 +859,47 @@ function Practice({
             {t.finding.title} · {value(t.finding)} · {t.finding.location}
           </p>
           <b>{t.finding.action}</b>
-          <p>{t.finding.drill}</p>
+          <p>{t.instructions || t.finding.drill}</p>
+          {!bookmarks && (
+            <details>
+              <summary>Edit assignment</summary>
+              <div className="stack">
+                <label>
+                  Players or roles{" "}
+                  <input
+                    value={t.assigned ?? "Entry and support"}
+                    onChange={(e) => save({ ...t, assigned: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Drill minutes{" "}
+                  <input
+                    type="number"
+                    min={1}
+                    max={480}
+                    value={t.minutes === 0 ? "" : (t.minutes ?? 15)}
+                    onChange={(e) => save({ ...t, minutes: +e.target.value })}
+                  />
+                </label>
+                <label>
+                  Rehearsal{" "}
+                  <textarea
+                    value={t.instructions ?? t.finding.drill}
+                    onChange={(e) =>
+                      save({ ...t, instructions: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  Success check{" "}
+                  <textarea
+                    value={t.objective ?? target}
+                    onChange={(e) => save({ ...t, objective: e.target.value })}
+                  />
+                </label>
+              </div>
+            </details>
+          )}
           <div className="flex">
             <select
               aria-label="Practice status"
@@ -1589,6 +1712,14 @@ export default function Prep({
             </button>
           </div>
           <Results
+            keep={(text) => {
+              latest = {
+                ...report,
+                note: [report.note, text].filter(Boolean).join("\n"),
+              };
+              open(latest);
+              status("Save preparation to keep notes");
+            }}
             key={report.id + section}
             {...{
               w,
@@ -1631,6 +1762,7 @@ export default function Prep({
 }
 
 function ReportAnalyst({
+  keep,
   p,
   o,
   f,
@@ -1639,6 +1771,7 @@ function ReportAnalyst({
   s,
   self,
 }: {
+  keep: (text: string) => void;
   p: Profile;
   o: Profile;
   f?: Finding;
@@ -1650,7 +1783,9 @@ function ReportAnalyst({
   const [q, edit] = useState(""),
     [query, ask] = useState("");
   const route = query.toLowerCase();
-  const holder = p.players.find((x) => x.held.length);
+  const holder = [...p.players]
+    .sort((a, b) => b.held.length - a.held.length)
+    .find((x) => x.held.length);
   const item = /defen/.test(route)
     ? p.findings.find((x) => x.side === "defender")
     : f;
@@ -1707,6 +1842,19 @@ function ReportAnalyst({
     ids = item.refs;
     events = item.events;
   }
+  if (
+    query &&
+    (!p.dna.every((m) => verifiedRate(m, p)) ||
+      !o.dna.every((m) => verifiedRate(m, o)) ||
+      (item && !verifiedRate(item, p)) ||
+      ids.some(
+        (id) => !Object.hasOwn(p.rounds, id) && !Object.hasOwn(o.rounds, id),
+      ))
+  ) {
+    answer = "Unverified evidence. Regenerate the preparation.";
+    ids = [];
+    events = [];
+  }
   return (
     <details className="panel askPanel">
       <summary>Ask about this preparation</summary>
@@ -1750,6 +1898,14 @@ function ReportAnalyst({
         {query && (
           <>
             <p role="status">{answer}</p>
+            {!!ids.length && (
+              <button
+                className="btn"
+                onClick={() => keep(answer + " · " + uniq(ids).join(", "))}
+              >
+                Append to coach notes
+              </button>
+            )}
             <small>
               Selected historical sample · deterministic analysis · origins only
               · purchases unknown
@@ -1831,6 +1987,7 @@ function Guide({
   );
 }
 function Results({
+  keep,
   w,
   report,
   p,
@@ -1843,6 +2000,7 @@ function Results({
   present,
 }: {
   w: Workspace;
+  keep: (text: string) => void;
   report: Report;
   p: Profile;
   self: boolean;
@@ -2119,7 +2277,45 @@ function Results({
   return (
     <div className="stack findings">
       {!meeting && (
-        <ReportAnalyst key={f?.pattern_id} {...{ p, o, f, show, w, s, self }} />
+        <ReportAnalyst
+          keep={keep}
+          key={f?.pattern_id}
+          {...{ p, o, f, show, w, s, self }}
+        />
+      )}
+      {f && plan && !self && !meeting && (
+        <details className="panel pad">
+          <summary>Counter rehearsal · {agentName(f.agent)}</summary>
+          <p>
+            Observed · {f.title} · {value(f)} on {f.side} · {f.strength}
+          </p>
+          <p>
+            Our opening wins · {value(o.dna[4])}.{" "}
+            {s.side
+              ? "Select both sides before comparing responses."
+              : o.dna[4].total < 10
+                ? "Limited evidence. Confirm role assignments in practice."
+                : o.dna[4].hits * 2 < o.dna[4].total
+                  ? "Rehearse a supported first contact before contesting space."
+                  : "Rehearse both a guarded opening and a faster alternative."}
+          </p>
+          <p>
+            Hypothesis · {plan.action} Risk · {plan.risk} Alternative ·{" "}
+            {plan.alternative}
+          </p>
+          <button className="link" onClick={() => inspect(f)}>
+            Review cue
+          </button>{" "}
+          <button
+            className="link"
+            disabled={!o.dna[4].total}
+            onClick={() =>
+              show({ name: "Our opening duels", ids: o.dna[4].eligible })
+            }
+          >
+            Our evidence
+          </button>
+        </details>
       )}
       <Guide meeting={meeting} present={present} self={self} />
       {!self && (

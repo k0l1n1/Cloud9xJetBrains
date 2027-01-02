@@ -124,6 +124,17 @@ test("prepare, review and retain a coaching plan", async ({ page }, info) => {
   await page.getByLabel("Practice status").selectOption("Practicing");
   await page.reload();
   await expect(page.getByLabel("Practice status")).toHaveValue("Practicing");
+  await page.getByText("Edit assignment", { exact: true }).click();
+  await page.getByLabel("Drill minutes").fill("25");
+  await page.getByLabel("Players or roles").fill("Support");
+  await button("30 min").click();
+  await expect(page.getByText(/25 min scheduled/)).toBeVisible();
+  const session = page.waitForEvent("download");
+  await button("Export session locally").click();
+  expect((await session).suggestedFilename()).toBe("private-practice.txt");
+  await page.reload();
+  await page.getByText("Edit assignment", { exact: true }).click();
+  await expect(page.getByLabel("Players or roles")).toHaveValue("Support");
   await button("More tools").click();
   await button("Bookmarks").click();
   await expect(button("Unbookmark")).toBeVisible();

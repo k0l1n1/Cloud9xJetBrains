@@ -129,6 +129,10 @@ export type Report = {
   id: string;
 };
 export type Task = {
+  assigned?: string;
+  minutes?: number;
+  objective?: string;
+  instructions?: string;
   finding: Finding;
   name: string;
   status: string;
@@ -236,4 +240,32 @@ export function top(p: Profile, tasks: Record<string, Task>) {
     )
       list.push(f);
   return list.slice(0, 5);
+}
+
+export function schedule(tasks: Task[], minutes: number) {
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 480) return [];
+  let remaining = minutes;
+  return tasks
+    .filter(
+      (t) => t.status && t.status !== "Completed" && t.review !== "Dismissed",
+    )
+    .flatMap((t) => {
+      const duration = t.minutes ?? 15;
+      if (!Number.isInteger(duration) || duration < 1 || duration > remaining)
+        return [];
+      remaining -= duration;
+      return [{ task: t, duration }];
+    });
+}
+export function verifiedRate(m: Rate, p: { rounds: Record<string, unknown> }) {
+  const eligible = new Set(m.eligible);
+  return (
+    m.total === eligible.size &&
+    m.total === m.eligible.length &&
+    m.hits === m.refs.length &&
+    m.hits === new Set(m.refs).size &&
+    m.refs.every((r) => eligible.has(r)) &&
+    m.eligible.every((r) => Object.hasOwn(p.rounds, r)) &&
+    (m.total === 0 ? m.rate === null : m.rate === m.hits / m.total)
+  );
 }
