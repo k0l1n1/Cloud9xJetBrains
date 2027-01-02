@@ -6,7 +6,7 @@ A raw rate mostly measures the agent, not the team. The report therefore asks ho
 
 1. **Same conditions.** Take every other team’s most recent N series under the same map, side, agent, date, event and patch filters. Player and agent filters apply to the scouted team only.
 2. **Same pattern.** For each team with at least 12 rounds on that agent and side, divide rounds showing the pattern by all such rounds. Average the teams equally, so one busy team cannot set the baseline. Fewer than four teams gives no comparison.
-3. **A strict test for positions.** The scouted team must cast from one 5 m cell. Other teams count when they cast within 5 m of its center point, a larger area. This makes a habit harder to call unusual.
+3. **One radius for everyone.** Find a repeated spot from earlier rounds, then count casts within 5 m of its center. The scouted team and every other team use the same circle. Neighboring spots that overlap are merged.
 4. **Shrink small samples.** With h hits in n earlier rounds and an average p, the gap is (h + 20p) / (n + 20) − p.
 5. **Label.** *Signature* needs a gap of 20 points and a higher rate than 75% of teams. *Lean* needs 10 points and 60%. Everything else is normal for the agent and stays out of the opening cards.
 6. **Check the latest third.** Ranking and labels use earlier series only. With ten or more later rounds, a habit held up if its later rate is still 10 points above average. Otherwise it faded. Faded habits leave the cards. Because this check selects what is shown, read it as “seen in both periods”, not as an independent test.
@@ -16,6 +16,32 @@ Rank by gap × supporting series × recency × completeness, with small editoria
 **Our option** names an ability from our own history on the opposite side of the same map, used in at least half of ten or more rounds. It shows the team is used to casting it. It does not prove the response works. Response wording is a fixed set of coaching rules by ability type and side.
 
 **Limits.** Other teams include every tier in the import. Patches, rosters and opponents differ, and round length affects late timings. Many patterns are screened, so some gaps will be chance. Positions show where the caster stood, never where the ability landed.
+
+## Evidence labels
+
+The label joins the gap, the sample and the recent check. “Supported” needs a Signature gap, three earlier series and 30 earlier rounds. “Recently supported” also stayed above average in the recent window. A Lean gap is only “preliminary”, because about half of them lasted in our [backtest](docs/MODEL_VALIDATION.md). A clear recent drop is “potentially outdated”. Mixed windows are “conflicting evidence”.
+
+## When opponents answered
+
+Take the rounds that show a habit. An opponent answered if, after the habit, they cast a suitable kind of utility from within 20 m of the spot. Compare rounds they won with and without such a cast. A round whose only suitable cast has no position joins neither group. The other group is not “no answer”. Most of those rounds had suitable utility somewhere else. The card takes a side only when both groups have eight rounds and the 95% Newcombe interval of the difference excludes zero. Otherwise it shows the counts and says the gap could be chance. Teams choose when to answer, so this cannot show cause.
+
+## Operator setup
+
+Holders come from freeze-end inventory. For each part of the round, take the holder’s first recorded position from a cast, duel or plant. **Forward** is at least 10 m closer to the attackers’ average starting position than the nearest site center. **Deep** is at least 10 m further away. **On site** is between. “Seen” is the number of holder rounds with a position in that window, and it is the denominator. Quiet rounds leave no position, so the result leans toward active rounds. This is straight-line distance, not a held angle.
+
+A player is out if their last life event is a kill, self-kill or team-kill, and back in after a revive. “Kept”, “got another”, “another player” and “team without” compare freeze-end inventory in consecutive rounds of one half. Purchases and transfers are not recorded.
+
+## Round situations
+
+Each row divides rounds won by rounds in that situation. Team loadout totals set the buy levels: eco under 5,000, light under 10,000, half under 20,000 and full above. Rounds 1 and 13 are pistols. Other teams are averaged equally. Opponent strength is not adjusted. A plant counts even when the feed credits only the team. Those 500 plants have no recorded site. Other teams contribute their own most recent series, which can be later than the scouted team’s last game.
+
+## Similar rounds
+
+Compare rounds on the same map and side at freeze end, 20 or 40 seconds. Only earlier events count. Weights are utility 30%, positions 25%, economy 20%, agents 15% and player count 10%. Missing parts are left out and the rest reweighted. The score is overlap, not a probability. The round result is shown but never compared.
+
+## Answers
+
+Questions map to a fixed set of topics. Every number in an answer must come from the counts attached to it, or the answer is withheld. A question about an unknown player, another team, another map or an unsupported topic gets no statistic. A side is applied. A site or player that the record cannot be split by is refused, never ignored.
 
 ## STRATOS 4.1
 

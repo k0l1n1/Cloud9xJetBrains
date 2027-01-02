@@ -31,3 +31,19 @@ jobs:
             sleep 1
           done
           make e2e
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Dockerfile.demo -t stratos-demo .
+      - run: docker run -d --name demo -p 3127:3127 stratos-demo
+      - name: Fictional league answers and refuses writes
+        run: |
+          for i in {1..60}; do
+            curl -fsS http://127.0.0.1:3127/api/v1/ready && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3127/api/v1/ready | grep '"ready":true,"sample":true'
+          curl -fsS -H 'content-type: application/json' -d '{"team":"1","opponent":"2","map":"lotus"}' http://127.0.0.1:3127/api/v1/preparation | grep -q Signature
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3127/api/v1/data/import)" = 403
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3127/match-preparation)" = 200

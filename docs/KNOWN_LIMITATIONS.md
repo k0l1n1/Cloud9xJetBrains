@@ -1,5 +1,15 @@
 # STRATOS boundaries
 
+## STRATOS 6.0
+
+- Positions are recorded only when a player casts, fights or plants. About half of Operator rounds have a position in any one time window. Quiet holds are invisible.
+- Results after an answer are not proof that the answer caused them. Samples are often under 20 rounds.
+- Round search finds plausible examples. Its measured gain over chance is modest.
+- Situation rates do not adjust for opponent strength, patch or roster changes.
+- The Operator holder forecast is withheld because it failed validation.
+- The fictional sample tests the software. It says nothing about professional play.
+- Nobody outside the project has reviewed the tactical advice. No coach study has been run.
+
 ## STRATOS 4.0
 
 The forecast evaluates one agent per eligible map. It does not project match winners. The guide is manual. Board playback reveals cumulative marks. Local drill exports are private. No causal effect or prospective improvement has been established.

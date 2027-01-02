@@ -59,14 +59,18 @@ test("coach workflow, whiteboard, contextual evidence and briefing", async ({
     await page.keyboard.press("Escape");
   }
   await page.getByText("Ask about this preparation").click();
-  await btn("Operator holders").click();
-  await expect(
-    page.getByText(/led the recorded freeze-end holdings|No recorded holdings/),
-  ).toBeVisible();
-  await btn("Inspect answer evidence").click();
+  await btn("Who holds the Operator?").click();
+  const reply = page.locator(".reply");
+  await expect(reply).toContainText(/Operator/);
+  // The four-round fixture has no repeated setup, and the answer must say so.
+  await btn("Where do they set up utility?").click();
+  await expect(reply).toContainText(real ? /\d+\/\d+/ : /No repeated pattern/);
+  if (!real) await btn("Who holds the Operator?").click();
+  await expect(reply).toContainText(/\d+\/\d+/);
+  await reply.getByRole("button").first().click();
   await expect(page.getByLabel("Evidence event")).toBeVisible();
   await page.keyboard.press("Escape");
-  await btn("Plan a drill").click();
+  await btn("What should we practice?").click();
   await btn("Add practice item").click();
   await btn("Save preparation").click();
   await expect(page.getByText("Preparation saved locally")).toBeVisible();

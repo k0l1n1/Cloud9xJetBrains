@@ -14,6 +14,9 @@ WEB = ROOT / "apps/web"
 API = ROOT / "apps/api"
 PY = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 npm = shutil.which("npm.cmd" if os.name == "nt" else "npm") or "npm"
+# Change both, with a matching API_ORIGIN build, to run beside another copy.
+WEB_PORT = os.getenv("STRATOS_WEB_PORT", "3127")
+API_PORT = os.getenv("STRATOS_API_PORT", "8127")
 server = [
     str(PY),
     "-m",
@@ -22,7 +25,7 @@ server = [
     "--host",
     "127.0.0.1",
     "--port",
-    "8127",
+    API_PORT,
 ]
 
 
@@ -41,6 +44,12 @@ def main(task: str, args: list[str]) -> None:
         run(PY, "-m", "pip", "install", "-r", "requirements.txt")
         run(PY, "-m", "pip", "check")
         run(npm, "ci", cwd=WEB)
+    elif task == "sample":
+        # Fictional teams in their own folder. Licensed data is never read or replaced.
+        state = ROOT / ".stratos-sample"
+        os.environ.update(STRATOS_STATE=str(state), STRATOS_HOME="")
+        run(PY, "scripts/sample_league.py", state)
+        main("start", [])
     elif task in ("dev", "start"):
         api = subprocess.Popen(server, cwd=API)
         procs = [api]
@@ -52,7 +61,7 @@ def main(task: str, args: list[str]) -> None:
                     )
                 try:
                     with urlopen(
-                        "http://127.0.0.1:8127/api/v1/health", timeout=1
+                        f"http://127.0.0.1:{API_PORT}/api/v1/health", timeout=1
                     ) as response:
                         if response.status == 200:
                             break
@@ -69,7 +78,7 @@ def main(task: str, args: list[str]) -> None:
                         "-H",
                         "127.0.0.1",
                         "-p",
-                        "3127",
+                        WEB_PORT,
                         *(["--webpack"] if task == "dev" else []),
                     ],
                     cwd=WEB,
@@ -115,7 +124,7 @@ def main(task: str, args: list[str]) -> None:
         run(PY, "scripts/browser_check.py")
     else:
         raise SystemExit(
-            "Use setup, dev, start, ingest, generate, lint, typecheck, test, build, e2e or verify"
+            "Use setup, sample, dev, start, ingest, generate, lint, typecheck, test, build, e2e or verify"
         )
 
 

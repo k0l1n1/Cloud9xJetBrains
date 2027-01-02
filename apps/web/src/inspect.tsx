@@ -101,13 +101,15 @@ export function InspectRounds({
   w,
   refs,
   events = [],
+  beside = "",
 }: {
   w: Workspace;
   refs: string[];
   events?: string[];
+  beside?: string;
 }) {
   const [chosen, pick] = useState(""),
-    [other, pair] = useState(""),
+    [other, pair] = useState(beside),
     [mode, swap] = useState("Side by side"),
     [sec, seek] = useState(600),
     [playing, run] = useState(false),

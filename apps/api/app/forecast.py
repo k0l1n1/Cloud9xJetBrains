@@ -2,11 +2,15 @@
 
 import hashlib
 import math
+import tempfile
 from collections import Counter, defaultdict
 from functools import lru_cache
 
+import duckdb
+
 from app.agents import display, identity
 from app.analytics import library
+from app.config import STATE
 from app.grid import Row
 from app.models import Game
 
@@ -131,6 +135,113 @@ def evaluate(games: list[Game]) -> Row:
     )
 
 
+Held = tuple[str, str, dict[str, int]]
+
+
+def leader(series: list[dict[str, int]]) -> tuple[str, float]:
+    """Most frequent holder over recent series and that player's share, smoothed by one rival round."""
+    total: Counter[str] = Counter()
+    for s in series:
+        total.update(s)
+    pid, n = min(total.items(), key=lambda e: (-e[1], e[0]))
+    return pid, n / (total.total() + 1)
+
+
+def holders(history: dict[str, list[Held]]) -> Row:
+    """Walk forward by series. Will the recent Operator leader lead the next series as well?
+
+    Each entry is (date, series, rounds held by player). A series counts when the
+    team held the weapon in at least three player rounds.
+    """
+    dates = sorted({h[0] for rows in history.values() for h in rows})
+    if len(dates) < 10:
+        return dict(status="Insufficient dated history", enabled=False, teams={})
+    hold = dates[len(dates) * 8 // 10]
+    start = dates[len(dates) * 6 // 10]
+    trials: dict[bool, list[tuple[float, int, int]]] = {False: [], True: []}
+    teams = {}
+    for team, rows in history.items():
+        rows = sorted(rows)
+        for i, (day, _, held) in enumerate(rows):
+            # Series on the same day were not finished before this one started.
+            past = [h for d, _, h in rows[:i] if d < day][-5:]
+            if len(past) < 3 or day < start:
+                continue
+            top = max(held.values())
+            pid, p = leader(past)
+            last, _ = leader(past[-1:])
+            trials[day >= hold].append(
+                (p, int(held.get(pid, 0) == top), int(held.get(last, 0) == top))
+            )
+        recent = [h for _, _, h in rows[-5:]]
+        if len(recent) >= 3:
+            pid, p = leader(recent)
+            teams[team] = dict(
+                player=pid, share=p, series=len(recent), last=rows[-1][0]
+            )
+
+    def window(data: list[tuple[float, int, int]], base: float) -> Row:
+        # The reference always predicts the average rate seen in the earlier window.
+        return dict(
+            n=len(data),
+            accuracy=sum(y for _, y, _ in data) / len(data) if data else None,
+            last_series=sum(y for _, _, y in data) / len(data) if data else None,
+            model=scores([(p, y) for p, y, _ in data]),
+            reference=scores([(base, y) for _, y, _ in data]),
+        )
+
+    dev = trials[False]
+    base = (sum(y for _, y, _ in dev) + 1) / (len(dev) + 2)
+    validation, test = window(dev, base), window(trials[True], base)
+    enabled = all(
+        w["n"] >= 50
+        and w["model"]["brier"] < w["reference"]["brier"]
+        and w["model"]["logloss"] < w["reference"]["logloss"]
+        and w["model"]["ece"] <= 0.1
+        for w in (validation, test)
+    )
+    return dict(
+        status="Walk-forward evaluation",
+        start=start,
+        hold=hold,
+        validation=validation,
+        test=test,
+        enabled=enabled,
+        teams=teams,
+    )
+
+
+def possession(games: list[Game]) -> dict[str, list[Held]]:
+    dates = {g.sid: g.date[:10] for g in games}
+    if not dates:
+        return {}
+    with duckdb.connect(
+        config={
+            "threads": 2,
+            "memory_limit": "256MB",
+            "temp_directory": tempfile.gettempdir(),
+        }
+    ) as db:
+        for table in ("rounds", "roster"):
+            db.read_parquet(
+                [str(STATE / s / (table + ".parquet")) for s in sorted(dates)]
+            ).create_view(table)
+        rows = db.execute(
+            """select team,sid,pid,count(*) from roster join rounds using(rid)
+            where list_contains(items,'operator') and list_contains(?,gid) group by all""",
+            [[g.gid for g in games]],
+        ).fetchall()
+    groups: dict[tuple[str, str], dict[str, int]] = defaultdict(dict)
+    for team, sid, pid, n in rows:
+        groups[team, sid][pid] = n
+    history: dict[str, list[Held]] = defaultdict(list)
+    for (team, sid), held in groups.items():
+        if sum(held.values()) >= 3:
+            history[team].append((dates[sid], sid, held))
+    return history
+
+
 @lru_cache(maxsize=1)
 def trained(version: int) -> Row:
-    return evaluate(library(version).games)
+    games = library(version).games
+    return dict(**evaluate(games), operator=holders(possession(games)))

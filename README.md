@@ -5,13 +5,13 @@
 Every Viper places her wall. A coach does not need software to say so. STRATOS compares each habit with every other team on the same agent, map and side, and shows only what stands out. Each card answers four questions.
 
 1. **What is different?** The team’s rate beside the average of other teams, with round counts.
-2. **Is it still true?** A check against their latest series. Habits they dropped are listed separately, so nobody prepares for last month’s plan.
-3. **What can we do?** A response for that ability, plus one our own players already use on that side of the map.
-4. **Where is the proof?** Open the rounds, or only the rounds where the habit was beaten.
+2. **Is it recent?** Earlier and recent series side by side, with rounds, dates and patches. Habits that dropped are listed separately.
+3. **What can we do?** A response for that ability, what happened when earlier opponents answered near that spot, and an ability our own players already use.
+4. **Where is the proof?** Open the rounds, or only the rounds lost with this habit.
 
-Built for VALORANT and Game Changers coaches in Category 1 of [Cloud9 × JetBrains Sky’s The Limit 2026](https://cloud9.devpost.com/). It covers utility placement and Operator tendencies, and applies the same analysis to our own team with **Self-scouting**. STRATOS runs locally for one trusted coach. Licensed GRID match files are distributed separately.
+Built for VALORANT and Game Changers coaches in Category 1 of [Cloud9 × JetBrains Sky’s The Limit 2026](https://cloud9.devpost.com/). It covers utility placement, Operator positions over time, round situations and lineups, and applies the same analysis to our own team with **Self-scouting**. STRATOS runs locally for one trusted coach. Licensed GRID match files are distributed separately.
 
-[Quick start](#quick-start) · [How the comparison works](METHODOLOGY.md#signature-habits) · [Demo script](docs/THREE_MINUTE_DEMO_SCRIPT.md) · [Limitations](docs/KNOWN_LIMITATIONS.md) · [JetBrains tools](JETBRAINS.md) · [All documentation](docs/README.md)
+[Quick start](#quick-start) · [How the comparison works](METHODOLOGY.md#signature-habits) · [Demo script](docs/THREE_MINUTE_DEMO_SCRIPT.md) · [Limitations](docs/KNOWN_LIMITATIONS.md) · [JetBrains tools](JETBRAINS.md) · [Security](SECURITY.md) · [All documentation](docs/README.md)
 
 ## Coach walkthrough
 
@@ -19,9 +19,10 @@ With the [managed installation](docs/FULL_DATASET_INTEGRATION.md) running, open 
 
 1. **Choose the matchup.** Select your team, opponent and map, or **Load demonstration workspace**. Check the latest date before generating.
 2. **Read the three cards.** Each one shows where the player stood, how often, and how often other teams do the same.
-3. **Watch the proof.** Open **Watch rounds**, then **Rounds lost** to see how the habit was beaten.
+3. **Watch the proof.** Open **Watch rounds**, then **Rounds lost**. Those rounds show the habit, not proof of why they were lost.
 4. **Practice the answer.** **Practice this** sends the drill to the planner, which fits drills into a fixed time budget. Use **Draw** to mark the route on the map.
-5. **Present it.** Use **Present** and the arrow keys in a team meeting, or print the **One-page PDF**.
+5. **Go deeper.** **Operator setup** shows where the holder was first seen in each part of the round. **Find similar rounds** in the evidence panel finds comparable rounds to play side by side.
+6. **Present it.** Use **Present** and the arrow keys in a team meeting, or print the **One-page PDF**.
 
 Results come from the active import. Teams with little history show repetition without a comparison, and say so.
 
@@ -29,12 +30,21 @@ Results come from the active import. Teams with little history show repetition w
 
 Use Python 3.12, Node.js 24, npm and Git. Browser tests also require Chrome. Run the commands from the repository root in PowerShell. On other platforms substitute `python` for `py -3.12` using Python 3.12.
 
-### Run the checks without GRID access
+### Try it without GRID access
 
 ```powershell
 git clone https://github.com/k0l1n1/Cloud9xJetBrains.git
 Set-Location Cloud9xJetBrains
 py -3.12 scripts/run.py setup
+py -3.12 scripts/run.py build
+py -3.12 scripts/run.py sample
+```
+
+This creates a fictional league in `.stratos-sample` and opens the full interface at [Match preparation](http://127.0.0.1:3127/match-preparation). Try Harbor Foxes against Night Lanterns on Lotus. Every screen says the data is fictional. Night Lanterns were given two habits on purpose, so you can check that STRATOS finds them.
+
+### Run the checks
+
+```powershell
 py -3.12 scripts/run.py verify
 ```
 
@@ -87,6 +97,7 @@ Next.js, React and strict TypeScript render the interface and Canvas maps. FastA
 | `STRATOS_STATE` | Local Parquet partitions, audit markers and SQLite database |
 | `STRATOS_HOME`, `STRATOS_SEED` | Optional managed root and original checkout for recovery |
 | `API_ORIGIN` | Next.js build-time API destination, defaulting to `http://127.0.0.1:8127` |
+| `STRATOS_HOSTS`, `STRATOS_READ_ONLY` | Extra allowed host names, and a mode that refuses changes. See [deployment](docs/DEPLOYMENT.md) |
 | `STRATOS_MODEL`, `STRATOS_KEY` | Optional server-side settings for a compatible local service on port 11434 |
 
 Preparation snapshots live in IndexedDB. Drawings, practice decisions and preferences use browser storage. Return with the same browser profile, hostname and port. Clearing site data can erase these items. **Save preparation** retains the report and its notes. **Save board** retains the drawing in the selected slot. Load that slot before printing an annotated report.
@@ -95,13 +106,13 @@ See [architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md)
 
 ## Verification
 
-| Check | Recorded 3.0 result |
+| Check | Recorded 6.0 result |
 |---|---|
-| Backend and frontend | 28 Python tests and 7 frontend tests passed |
-| Browser workflows | 4 synthetic and 4 licensed-data Playwright workflows passed |
-| Independent reconciliation | 80 finding and exception sets checked across 10 reference series |
-| Layout review | 20 views checked at 8 viewport sizes |
-| Production | Native Windows build and startup passed. Docker Compose configuration validated. Container startup remains unverified. |
+| Backend and frontend | 87 Python tests and 15 frontend tests passed |
+| Browser workflows | 13 Playwright cases passed on synthetic data. All 13 passed on licensed data, one of them on a rerun |
+| Source reconciliation | 80 findings and 10 complete series matched the original feeds |
+| Independent audit | Situations, holders, positions, outcomes and habits recomputed from Parquet. See the [QA report](docs/QA_REPORT.md) |
+| Backtests | 79% of Signature habits lasted. The Operator holder forecast failed and is withheld. See [validation](docs/MODEL_VALIDATION.md) |
 
 Run `py -3.12 scripts/run.py <command>` for individual development tasks.
 
@@ -111,10 +122,11 @@ Run `py -3.12 scripts/run.py <command>` for individual development tasks.
 | `generate` | Regenerate TypeScript API definitions |
 | `lint`, `typecheck`, `test` | Run static checks or unit and integration tests |
 | `build`, `start` | Build or launch the local production application |
+| `sample` | Create the fictional league and start the application with it |
 | `e2e` | Exercise a running installation in Chrome |
 | `verify` | Generate types, run checks and tests, build and exercise the synthetic workflow |
 
-[Testing guide](docs/TESTING.md) · [QA report](docs/QA_REPORT.md) · [Feature audit](docs/FEATURE_AUDIT.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Coaching benchmark](docs/COACHING_BENCHMARK.md)
+[Testing guide](docs/TESTING.md) · [QA report](docs/QA_REPORT.md) · [Feature audit](docs/FEATURE_AUDIT.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Coaching benchmark](docs/COACHING_BENCHMARK.md) · [Coach guide](docs/COACH_USER_GUIDE.md) · [Validation](docs/MODEL_VALIDATION.md)
 
 ### Optional Docker setup
 

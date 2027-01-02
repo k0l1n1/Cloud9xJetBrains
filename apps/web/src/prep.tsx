@@ -35,6 +35,8 @@ import {
   type Report,
   type Task,
   type Data,
+  type Scouted,
+  doubtful,
   change,
   interval,
   span,
@@ -51,11 +53,20 @@ import { MapHealth } from "./map-health";
 import { Board } from "./board";
 import { Dataset } from "./dataset";
 import { Signatures } from "./signature";
+import {
+  read as readSetup,
+  Analyst,
+  Lineups,
+  OperatorSetup,
+  Similar,
+  Situations,
+} from "./scout";
 import "./prep.css";
 
 type Proof = {
   name: string;
   ids: string[];
+  pair?: string;
   events?: string[];
   detail?: string;
 };
@@ -1028,13 +1039,18 @@ function Paper({
               ` against ${Math.round(f.peer.rate * 100)}% for other teams`}
           </b>
           <p>
-            □ {strategy(f, self, o, scope).action}{" "}
+            □{" "}
+            {doubtful(f) && !self
+              ? f.alternative
+              : strategy(f, self, o, scope).action}{" "}
             {tasks[f.pattern_id]?.instructions ||
               strategy(f, self, o, scope).drill}{" "}
             {f.answer &&
               !self &&
               `Our option · ${f.answer.name}, ${f.answer.skill} (${f.answer.hits}/${f.answer.total})`}{" "}
-            · {f.strength} · {p.rounds[f.refs[0]].date} · {f.refs[0]}
+            · {f.status ?? f.strength}
+            {f.basis && !self ? " · " + f.basis : ""} ·{" "}
+            {p.rounds[f.refs[0]].date} · {f.refs[0]}
           </p>
           {!brief && (
             <p>
@@ -1071,7 +1087,11 @@ function Paper({
         {p.players
           .slice(0, 3)
           .map((a) => a.name + " " + a.held.length + "/" + a.known)
-          .join(" / ")}
+          .join(" / ")}{" "}
+        ·{" "}
+        {report.scout?.[self ? "ours" : "rival"].everywhere.holders
+          .slice(0, 1)
+          .map((h) => "All maps · " + readSetup(h, "defender"))}
       </p>
       {!self && (
         <p>
@@ -1103,6 +1123,20 @@ function Paper({
               </figcaption>
             </figure>
           )}
+          {report.scout && (
+            <>
+              <h2>Round situations</h2>
+              {report.scout[self ? "ours" : "rival"].situations
+                .filter((m) => m.total)
+                .map((m) => (
+                  <p key={m.name}>
+                    {m.name} · won {m.hits}/{m.total}
+                    {m.peer != null &&
+                      ` · other teams ${Math.round(m.peer * 100)}%`}
+                  </p>
+                ))}
+            </>
+          )}
           <h2>Player review</h2>
           {p.players.map((a) => (
             <p key={a.id}>
@@ -1124,7 +1158,7 @@ function Paper({
       </p>
       <p>
         Private · GRID historical feed · {data.version} · distinct rounds, 5 m
-        cells, series bootstrap where supported. Exploratory only. Cast origins
+        radius, series bootstrap where supported. Exploratory only. Cast origins
         are interpolated. Purchases, exact landings and future tactics are
         unknown.
       </p>
@@ -1334,10 +1368,19 @@ export default function Prep({
     status("");
     open(undefined);
     try {
-      const data = await request<Data>("/preparation", "POST", s, abort.signal);
+      const [data, scout] = await Promise.all([
+        request<Data>("/preparation", "POST", s, abort.signal),
+        request<Scouted>("/preparation/scout", "POST", s, abort.signal),
+      ]);
       if (abort.signal.aborted) return;
+      for (const p of [data.rival, data.ours])
+        if (![...p.dna, ...p.findings].every((m) => verifiedRate(m, p)))
+          throw new Error(
+            "A count did not match its rounds. Nothing is shown. Check the import.",
+          );
       const doc = {
         data,
+        scout,
         scope: s,
         id: new Date().toISOString(),
         name: teams[s.team] + " vs " + teams[s.opponent] + " · " + title(s.map),
@@ -1404,7 +1447,14 @@ export default function Prep({
             proof.ids.length +
             " supporting rounds"}
       </p>
-      <InspectRounds w={w} refs={proof.ids} events={proof.events} />
+      <InspectRounds
+        key={proof.name + proof.ids[0] + proof.pair}
+        w={w}
+        refs={proof.ids}
+        events={proof.events}
+        beside={proof.pair}
+      />
+      <Similar key={proof.ids[0]} w={w} scope={s} ids={proof.ids} show={show} />
       <RoundList w={w} refs={proof.ids} />
     </Modal>
   );
@@ -1793,171 +1843,6 @@ export default function Prep({
   );
 }
 
-function ReportAnalyst({
-  keep,
-  p,
-  o,
-  f,
-  show,
-  w,
-  s,
-  self,
-}: {
-  keep: (text: string) => void;
-  p: Profile;
-  o: Profile;
-  f?: Finding;
-  show: Show;
-  w: Workspace;
-  s: Scope;
-  self: boolean;
-}) {
-  const [q, edit] = useState(""),
-    [query, ask] = useState("");
-  const route = query.toLowerCase();
-  const holder = [...p.players]
-    .sort((a, b) => b.held.length - a.held.length)
-    .find((x) => x.held.length);
-  const item = /defen/.test(route)
-    ? p.findings.find((x) => x.side === "defender")
-    : f;
-  let answer = "Choose a suggested question or use Analyst for another topic.",
-    ids: string[] = [],
-    events: string[] = [];
-  if (/exception|absent|didn.t/.test(route) && item) {
-    ids = item.exceptions || [];
-    answer = item.exceptions
-      ? ids.length +
-        " observed exceptions to " +
-        item.title +
-        " across " +
-        item.total +
-        " eligible rounds. " +
-        (item.total - item.hits - ids.length) +
-        " unresolved. Compare a supporting round with an exception."
-      : "Regenerate this snapshot to check exceptions.";
-  } else if (/operator|sniper/.test(route)) {
-    answer = holder
-      ? holder.name +
-        " led the recorded freeze-end holdings with " +
-        holder.held.length +
-        "/" +
-        holder.known +
-        " known rounds. Review the opening duel in those rounds."
-      : "No recorded holdings. " + value(p.dna[5]);
-    ids = holder?.held || p.dna[5].eligible;
-  } else if (/opening|compare/.test(route)) {
-    answer =
-      "Opening wins · subject " +
-      value(p.dna[4]) +
-      " / comparison " +
-      value(o.dna[4]) +
-      ". Check duel involvement before changing the entry.";
-    ids = [...p.dna[4].eligible, ...o.dna[4].eligible];
-  } else if (
-    /plan|practice|drill|prepar|pattern|setup|review|utilit/.test(route) &&
-    item
-  ) {
-    const plan = strategy(item, self, o, s);
-    answer =
-      w.names[item.player] +
-      " · " +
-      item.title +
-      " · " +
-      value(item) +
-      ". " +
-      plan.action +
-      " " +
-      plan.drill +
-      " Risk · " +
-      plan.risk;
-    ids = item.refs;
-    events = item.events;
-  }
-  if (
-    query &&
-    (!p.dna.every((m) => verifiedRate(m, p)) ||
-      !o.dna.every((m) => verifiedRate(m, o)) ||
-      (item && !verifiedRate(item, p)) ||
-      ids.some(
-        (id) => !Object.hasOwn(p.rounds, id) && !Object.hasOwn(o.rounds, id),
-      ))
-  ) {
-    answer = "Unverified evidence. Regenerate the preparation.";
-    ids = [];
-    events = [];
-  }
-  return (
-    <details className="panel askPanel">
-      <summary>Ask about this preparation</summary>
-      <div className="stack">
-        <form
-          className="flex"
-          onSubmit={(e) => {
-            e.preventDefault();
-            ask(q);
-          }}
-        >
-          <input
-            aria-label="Preparation question"
-            placeholder="Ask about the current selection"
-            value={q}
-            onChange={(e) => edit(e.target.value)}
-          />
-          <button className="primary" disabled={!q.trim()}>
-            Ask
-          </button>
-        </form>
-        <div className="flex">
-          {[
-            "Plan a drill",
-            "Show exceptions",
-            "Operator holders",
-            "Compare openings",
-          ].map((t) => (
-            <button
-              className="btn"
-              key={t}
-              onClick={() => {
-                edit(t);
-                ask(t);
-              }}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-        {query && (
-          <>
-            <p role="status">{answer}</p>
-            {!!ids.length && (
-              <button
-                className="btn"
-                onClick={() => keep(answer + " · " + uniq(ids).join(", "))}
-              >
-                Append to coach notes
-              </button>
-            )}
-            <small>
-              Selected historical sample · deterministic analysis · origins only
-              · purchases unknown
-            </small>
-            {!!ids.length && (
-              <button
-                className="link"
-                onClick={() =>
-                  show({ name: query, detail: answer, ids: uniq(ids), events })
-                }
-              >
-                Inspect answer evidence
-              </button>
-            )}
-          </>
-        )}
-      </div>
-    </details>
-  );
-}
 function Guide({
   meeting,
   present,
@@ -2060,6 +1945,18 @@ function Results({
   const gs = roster(w, p),
     game = gs[0],
     ours = roster(w, o);
+  const scout = report.scout?.[self ? "ours" : "rival"],
+    subject = game.teams[p.team];
+  const draft = (r: Finding): Task => ({
+    note: "",
+    star: false,
+    priority: "2 · Normal",
+    review: "To review",
+    status: "",
+    ...(tasks[r.pattern_id] as Task | undefined),
+    finding: { ...r, ...strategy(r, self, o, s) },
+    name: w.names[r.player],
+  });
   const candidates = filter === "Priority" ? top(p, tasks) : p.findings;
   const found = candidates.filter(
     (f) =>
@@ -2320,20 +2217,29 @@ function Results({
         tasks={tasks}
         show={show}
         dates={span(p)}
+        scouted={!!scout}
         plan={(r) => strategy(r, self, o, s)}
         openPlanner={() => w.go("practice-planner")}
-        practice={(r) =>
+        practice={(r) => save({ ...draft(r), status: "Planned" })}
+        intend={(r) =>
           save({
-            finding: { ...r, ...strategy(r, self, o, s) },
-            name: w.names[r.player],
-            note: tasks[r.pattern_id]?.note || "",
-            star: tasks[r.pattern_id]?.star || false,
-            priority: tasks[r.pattern_id]?.priority || "2 · Normal",
-            review: tasks[r.pattern_id]?.review || "To review",
-            status: "Planned",
+            ...draft(r),
+            review:
+              tasks[r.pattern_id]?.review === "Intentional"
+                ? "To review"
+                : "Intentional",
           })
         }
       />
+      {scout && (
+        <>
+          <OperatorSetup data={scout} team={subject} game={game} show={show} />
+          <div className="twins">
+            <Situations data={scout} team={subject} game={game} show={show} />
+            <Lineups data={scout} team={subject} />
+          </div>
+        </>
+      )}
       <Guide meeting={meeting} present={present} self={self} />
       {section === "counter-strategy" && (
         <section className="panel pad stack">
@@ -2640,11 +2546,7 @@ function Results({
       <Personnel p={p} show={show} w={w} />
       {section !== "evolution" && evolution}
       {!meeting && (
-        <ReportAnalyst
-          keep={keep}
-          key={f?.pattern_id}
-          {...{ p, o, f, show, w, s, self }}
-        />
+        <Analyst key={report.id} scope={s} {...{ self, keep, show }} />
       )}
       {f && plan && !self && !meeting && (
         <details className="panel pad">
@@ -2739,7 +2641,7 @@ function Results({
 
       <p>
         {data.version} · {s.recent ? "Last " + s.recent : "All"} eligible series
-        per team · 5 m cells · minimum {s.minimum} eligible rounds and 3
+        per team · 5 m radius · minimum {s.minimum} eligible rounds and 3
         discovery hits. Up to 80 patterns per team. Series resampling is
         descriptive. Positions do not identify landings. Confirm on VOD.
         Evidence missing from GRID cannot be counted.
@@ -2755,7 +2657,20 @@ type Score = {
   logloss: number;
   accuracy: number;
 };
+type Trial = {
+  n: number;
+  accuracy: number | null;
+  last_series: number | null;
+  model: Score;
+  reference: Score;
+};
 type Model = {
+  operator?: {
+    status: string;
+    enabled: boolean;
+    validation?: Trial;
+    test?: Trial;
+  };
   status: string;
   first: string;
   start: string;
@@ -2888,6 +2803,28 @@ function Forecast({ scope }: { scope?: Scope }) {
                 ))}
               </details>
             ))}
+          {data.operator?.test && data.operator.validation && (
+            <details>
+              <summary>
+                Operator holder next series ·{" "}
+                {data.operator.enabled ? "Passed checks" : "Withheld"}
+              </summary>
+              <p>
+                Will the player who led Operator rounds over the last five
+                series lead again? Series with fewer than three Operator rounds
+                are left out. Counted history is shown in Operator setup. No
+                probability is shown unless both windows pass.
+              </p>
+              {[data.operator.validation, data.operator.test].map((t, i) => (
+                <p key={i}>
+                  <b>{i ? "Final test" : "Validation"}</b> · {t.n} team series ·
+                  five-series leader right {percent(t.accuracy ?? 0, 1)} ·
+                  last-series leader right {percent(t.last_series ?? 0, 1)} ·
+                  calibration error {t.model.ece?.toFixed(3) ?? "—"}
+                </p>
+              ))}
+            </details>
+          )}
           <small>pick-1 · {data.fingerprint.slice(0, 12)}</small>
         </>
       )}

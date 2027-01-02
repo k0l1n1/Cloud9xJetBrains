@@ -1,5 +1,6 @@
 """What sets a team apart. Compare each pattern with other teams on the same agent, map and side."""
 
+import math
 import re
 import tempfile
 from pathlib import Path
@@ -9,7 +10,11 @@ import duckdb
 from app.analytics import CAST, KILL
 from app.grid import Row
 
-RADIUS = 500  # cm. Wider than the subject's own 5 m cell, so the comparison favors other teams.
+RADIUS = (
+    500  # cm around the spot. The same radius counts the subject and every other team.
+)
+REACH = 2000  # cm. A response cast from within 20 m of the spot.
+TRIED = 8  # rounds needed on each side of a with/without comparison
 TEAM_ROUNDS = 12
 TEAMS = 4
 PRIOR = 20
@@ -37,7 +42,7 @@ def category(skill: str) -> str:
 PLANS: dict[tuple[str, str], tuple[str, str, str, str, str, tuple[str, ...]]] = {
     ("setup", "defender"): (
         "{who} anchors with {skill}{where}{when}.",
-        "Check for {skill}{near} with utility before anyone crosses.",
+        "Check for {skill} cast{near} with utility before anyone crosses.",
         "Show presence here, then finish on the other side of the map.",
         "Clearing it tells them where you are.",
         "Five reps. Clear the {skill} spot, pause, then enter with a trade pair.",
@@ -45,7 +50,7 @@ PLANS: dict[tuple[str, str], tuple[str, str, str, str, str, tuple[str, ...]]] = 
     ),
     ("setup", "attacker"): (
         "{who} uses {skill}{where}{when}, often to watch the flank.",
-        "Check for {skill}{near} before sending a solo flank.",
+        "Check for {skill} cast{near} before sending a solo flank.",
         "Trigger it on purpose to pull a player off the hit.",
         "Holding the flank player back weakens the retake.",
         "Retake three ways with no flank, a late flank and a fake flank.",
@@ -208,6 +213,134 @@ def respond(findings: list[Row], tools: list[Row]) -> None:
             and t["hits"] * 2 >= t["total"]
         ]
         f["answer"] = max(ranked, key=lambda r: r[:3])[3] if ranked else None
+
+
+def tried(findings: list[Row], rounds: dict[str, Row], state: Path) -> None:
+    """What opponents cast near the spot after the habit, and how those rounds ended.
+
+    Rounds whose only suitable cast has no position join neither group.
+
+    Descriptive. Teams choose when to respond, so the split is not an effect size.
+    """
+    for f in findings:
+        f["tried"] = None
+    chosen = [
+        (i, f)
+        for i, f in enumerate(findings)
+        if f["spot"] and f["peer"]["label"] in ("Signature", "Lean")
+    ]
+    if chosen:
+        sids = sorted({rounds[r]["sid"] for _, f in chosen for r in f["refs"]})
+        refs = [(i, e, *f["spot"], f["side"]) for i, f in chosen for e in f["events"]]
+        with duckdb.connect(
+            config={
+                "threads": 2,
+                "memory_limit": "256MB",
+                "temp_directory": tempfile.gettempdir(),
+            }
+        ) as db:
+            for table in ("events", "roster"):
+                db.read_parquet(
+                    [str(state / sid / (table + ".parquet")) for sid in sids]
+                ).create_view(table)
+            db.execute(
+                """create temp table habit as select unnest(?::int[]) i,unnest(?::varchar[]) eid,
+                unnest(?::double[]) px,unnest(?::double[]) py,unnest(?::varchar[]) side""",
+                [list(col) for col in zip(*refs, strict=True)],
+            )
+            casts = db.execute(
+                """with first as (select i,e.rid,any_value(px) px,any_value(py) py,any_value(h.side) side,min(e.sec) sec
+                    from habit h join events e using(eid) group by i,e.rid)
+                select i,h.rid,e.target,e.eid,coalesce((e.x-px)**2+(e.y-py)**2<=?,false),e.x is null
+                from first h join events e on e.rid=h.rid and e.kind=?
+                join roster p on p.rid=e.rid and p.pid=e.actor and p.side<>h.side
+                where e.sec>=0 and e.sec>h.sec""",
+                [REACH**2, CAST],
+            ).fetchall()
+        for i, f in chosen:
+            wanted = f["counters"]
+            suited = [c for c in casts if c[0] == i and category(c[2]) in wanted]
+            picked = [c for c in suited if c[4]]
+            used = {c[1] for c in picked}
+            unknown = {c[1] for c in suited if c[5]} - used
+            rest = [r for r in f["refs"] if r not in used and r not in unknown]
+            f["tried"] = dict(
+                used=len(used),
+                won=sum(not rounds[r]["win"] for r in used),
+                rest=len(rest),
+                rest_won=sum(not rounds[r]["win"] for r in rest),
+                unknown=len(unknown),
+                refs=sorted(used),
+                rest_refs=rest,
+                events=[c[3] for c in picked],
+            )
+    for f in findings:
+        f["basis"] = basis(f)
+
+
+def basis(f: Row) -> str:
+    """Why a response is suggested. Familiarity and history are separate claims."""
+    t = f["tried"]
+    if f["status"] == "Insufficient evidence":
+        return "Insufficient evidence"
+    if t and min(t["used"], t["rest"]) >= TRIED:
+        low, high = difference(t["won"], t["used"], t["rest_won"], t["rest"])
+        if low > 0:
+            return "Past rounds favor this"
+        if high < 0:
+            return "Past rounds do not favor this"
+    if f.get("answer"):
+        return "Our players already use this ability"
+    return "Tactical hypothesis"
+
+
+def wilson(hits: int, total: int) -> tuple[float, float]:
+    """95% score interval. Rounds in a series are related, so treat it as a minimum width."""
+    if not total:
+        return 0.0, 1.0
+    z, q = 1.96, hits / total
+    mid = q + z * z / (2 * total)
+    half = z * math.sqrt(q * (1 - q) / total + z * z / (4 * total * total))
+    scale = 1 + z * z / total
+    return max(0.0, (mid - half) / scale), min(1.0, (mid + half) / scale)
+
+
+def difference(a: int, n: int, b: int, m: int) -> tuple[float, float]:
+    """95% Newcombe interval for a/n minus b/m."""
+    (la, ua), (lb, ub) = wilson(a, n), wilson(b, m)
+    p, q = a / n, b / m
+    return p - q - math.hypot(p - la, ub - q), p - q + math.hypot(ua - p, q - lb)
+
+
+def status(f: Row) -> str:
+    """Plain evidence level from sample size, other teams and the later window."""
+    early, recent = f["discovery"], f["validation"]
+    if early["total"] < 10 or early["hits"] < 3:
+        return "Insufficient evidence"
+    if f["peer"]["label"] not in ("Signature", "Lean"):
+        return (
+            "Normal for the agent"
+            if f["peer"]["label"] == "Common"
+            else "Preliminary observation"
+        )
+    if f["later"] == "Held up":
+        return "Recently supported tendency"
+    if f["later"] == "Faded":
+        # A short recent window can miss a habit by chance.
+        low, high = wilson(recent["hits"], recent["total"])
+        return (
+            "Conflicting evidence"
+            if low <= early["rate"] <= high
+            else "Potentially outdated tendency"
+        )
+    return (
+        "Supported tendency"
+        # Lean habits kept their gap about half the time in docs/MODEL_VALIDATION.md.
+        if f["peer"]["label"] == "Signature"
+        and early["series"] >= 3
+        and early["total"] >= 30
+        else "Preliminary observation"
+    )
 
 
 def verdict(hits: int, total: int, rates: list[float]) -> Row:

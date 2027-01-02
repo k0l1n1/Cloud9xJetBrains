@@ -1,5 +1,45 @@
 # STRATOS quality audit
 
+## STRATOS 6.0 · 2 January 2027
+
+Started at 5.0.0, commit `e813480`. Ready for local use by one coach and for a fictional-data demonstration. Public hosting, video, JetBrains evidence and entry are [outstanding](HACKATHON_COMPLIANCE.md).
+
+### Results
+
+|Check|Result|
+|---|---|
+|Python|87 tests passed, up from 43|
+|Web|15 unit tests, TypeScript, ESLint and the production build passed|
+|Browser, synthetic|13 of 13 passed|
+|Browser, licensed data|12 of 13 passed with three suites in parallel. The edge case timed out under that load and passed alone|
+|Source reconciliation|80 findings. Ten series, 542 rounds, 44,155 events and 19,420 casts matched the feeds|
+|Number check|All 480 findings from three matchups use only numbers with attached counts|
+|Widths|No sideways scrolling at 1920, 1536, 1440, 1280, 1024, 768, 390 and 360 pixels|
+|Security|No secrets or data files in Git history. No known vulnerabilities in production web packages. Unknown hosts refused|
+|Validation|See [backtests](MODEL_VALIDATION.md)|
+|Performance|See [timings](PERFORMANCE_REPORT.md)|
+
+### Independent audit
+
+A separate AI review agent recomputed results from Parquet with its own SQL for six team profiles. It matched 60 situation counts and their averages, Operator holders, economy and possession runs, 432 position windows, site plants, lineups, 275 located habits and 127 answer counts. It was not a human review. It found these defects, all fixed with regression tests or checks.
+
+|Severity|Defect|Fix|
+|---|---|---|
+|High|500 plants credited only to a team were missed, mostly changing retake and post-plant rates|Count both event types. Show unknown sites|
+|High|Questions about losing first blood or facing an eco returned the opposite record|Match those forms first|
+|High|Player, side, site or map in a question could be ignored|Apply it or refuse|
+|High|“Past rounds favor” labels came from gaps that were often chance|Require an interval that excludes zero|
+|Medium|“Without an answer” included rounds with utility elsewhere|Reworded. Casts must follow the habit. Unlocated rounds left out|
+|Medium|Self-scouting answers suggested countering ourselves, and named the wrong side|Separate self-scouting advice and name the side|
+|Medium|The number check trusted digits in its own text|Only counts and fixed definitions are trusted|
+|Low|Self-kills, revives, even-count medians and agent-pool wording|Corrected|
+
+Two display faults found in screenshots were also fixed. A legend covered the cards, and the situation table was cut off.
+
+### Not checked
+
+Docker on this PC, because its engine is not running. CI builds the demo image instead. Also untested are a public host, screen readers, browsers other than Chrome, long sessions, the Odin panel and expert review of the advice.
+
 ## STRATOS 4.1
 
 The production build, lint and type checks passed with 37 backend, 15 frontend and 12 browser cases. Chrome checks using the installed history opened supporting rounds for combinations, weapon kills and holder changes. The two views had no document overflow at 1440, 1024 or 390 pixels. Independent DuckDB queries on three team-map samples matched event-pair supports, other rounds, median gap, shooter counts, opening kills and inventory snapshots. A shared lead-round index reduces duplicated references. These checks do not validate inferred coordination or angle classifications. See [definitions](TACTICAL_INTELLIGENCE.md).

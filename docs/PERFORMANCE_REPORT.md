@@ -1,5 +1,18 @@
 # Full dataset performance
 
+## STRATOS 6.0
+
+Measured on 2 January 2027 with the full private import, one request at a time.
+
+|Request|First time|Repeat|
+|---|---:|---:|
+|Preparation|2.8–3.4 s|0.1 s|
+|Operator, situations and lineups|2.4–3.9 s|0.01 s|
+|Counted answer|0.3 s|0.3 s|
+|Similar rounds on a map|about 2 s|0.01 s|
+
+Both reports load together. The first finding appeared about 8 to 10 seconds after a cold click, and under one second when cached. Three test suites at once slowed a cold report to 24 seconds, so this is a one-coach tool. The new panels add 150–190 KB to a report of 4–7 MB. They add no stored data. The normalized import is still 212 MB. The fictional league uses 3 MB.
+
 ## STRATOS 4.0
 
 Local Windows measurements are indicative, not service guarantees. The initial synthetic guided path took 1,546 ms with nine instrumented clicks and three API requests. In 4.0 the forecast adds a local read. Cached forecast generation is keyed by catalog revision. No model artifacts are written to disk. Scoped requests use abort signals. The rehearsal timer is cleared on pause and unmount.

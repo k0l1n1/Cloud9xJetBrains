@@ -49,7 +49,9 @@ test("prepare, review and retain a coaching plan", async ({ page }, info) => {
   await button("Inspect Early").first().press("Enter");
   await button("Inspect Openings").first().click();
   await expect(
-    page.locator(".findings").getByText(/First opposing kill credited/),
+    page
+      .locator(".findings")
+      .getByText(/First opposing kill credited to selection/),
   ).toBeVisible();
   await page.locator(".tendency").first().click();
   await button("Review evidence").first().click();
@@ -159,5 +161,11 @@ test("prepare, review and retain a coaching plan", async ({ page }, info) => {
     .first()
     .click();
   await expect(page.locator(".synopsis")).toBeVisible();
+  const keep = page.locator(".signature").first().getByRole("button", {
+    name: "Intentional",
+  });
+  await keep.click();
+  await expect(keep).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/Marked intentional/).first()).toBeVisible();
   expect(errors).toEqual([]);
 });

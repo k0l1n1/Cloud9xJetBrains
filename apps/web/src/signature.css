@@ -111,9 +111,26 @@
   font-size: 12px;
   color: var(--secondary);
 }
+.signature dl.check {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+.signature .check div {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 8px;
+}
+.signature .check dd {
+  margin: 0;
+  color: var(--text, #f5f5f5);
+}
+.signature .check small {
+  display: block;
+  color: var(--secondary);
+}
 .signature .drill {
   border-color: var(--ours);
-  margin-top: auto;
 }
 .signature .drill p {
   margin: 6px 0 0;

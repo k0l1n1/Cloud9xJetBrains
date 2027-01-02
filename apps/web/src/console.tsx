@@ -99,20 +99,22 @@ const nav: [string, string, LucideIcon, string][] = [
   ["settings", "Settings", Settings, "Settings"],
 ];
 const groups: Record<string, string[]> = {
-  Workspace: [
+  Prepare: [
     "dashboard",
     "match-preparation",
     "scouting",
-    "tactical-map",
+    "utility",
+    "operator",
+    "replay",
+    "self-scouting",
     "practice-planner",
     "reports",
   ],
-  Shortcuts: ["replay", "compare", "assistant"],
   "More tools": [
-    "self-scouting",
-    "utility",
-    "operator",
+    "tactical-map",
     "patterns",
+    "compare",
+    "assistant",
     "tactical-dna",
     "predictability",
     "counter-strategy",
@@ -192,6 +194,7 @@ export default function Console() {
     [focused, focus] = useState(""),
     [custom, set] = useState<Filter>();
   const { data: c, error } = useData<S["Catalog"]>("/catalog", rev);
+  const info = useData<{ sample?: boolean }>("/ready", rev);
   const notes = useData<Record<string, S["Note"]>>(
     bookmarks ? "/notes" : "",
     rev,
@@ -620,7 +623,7 @@ export default function Console() {
           <button className="status" onClick={() => go("settings")}>
             <Database />
             <div>
-              <b>GRID data</b>
+              <b>{info.data?.sample ? "Sample data" : "GRID data"}</b>
               <small>
                 {c ? c.coverage.series + " series loaded" : "Connecting"}
               </small>
@@ -694,6 +697,12 @@ export default function Console() {
         </div>
         <main>
           {restored && touring() && <Tour />}
+          {info.data?.sample && (
+            <p className="sampleNote" role="note">
+              Sample data · fictional teams and players, made by a script. No
+              GRID data.
+            </p>
+          )}
           <div className="heading">
             <div>
               <h1>{section === "dashboard" ? "Overview" : heading}</h1>
@@ -902,8 +911,8 @@ export default function Console() {
             <>
               <Dataset />
               <Empty>
-                No series imported. Run the ingestion command in docs/DATA_SETUP.md
-                and refresh.
+                No series imported. Run the ingestion command in
+                docs/DATA_SETUP.md and refresh.
                 <button onClick={() => retry(rev + 1)}>Refresh</button>
               </Empty>
             </>

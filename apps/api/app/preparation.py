@@ -22,10 +22,21 @@ from app.config import STATE
 from app.forecast import trained
 from app.grid import Row
 from app.models import ID, Game
-from app.signature import WEIGHT, category, compare, later, plan, respond, verdict
+from app.signature import (
+    RADIUS,
+    WEIGHT,
+    category,
+    compare,
+    later,
+    plan,
+    respond,
+    status,
+    tried,
+    verdict,
+)
 
 router = APIRouter(prefix="/api/v1")
-VERSION = "prep-3.0"
+VERSION = "prep-4.0"
 # Saved reviews and drills refer to these IDs. Keep them stable across report versions.
 IDENTITY = "prep-2.0"
 
@@ -167,6 +178,29 @@ def exceptions(
     return [rid for rid in pool if rid not in hits and rid not in missing]
 
 
+def nearby(events: list[Row], spot: tuple[float, float]) -> dict[str, list[Row]]:
+    """Rounds with a located event inside the radius also used for other teams."""
+    found: dict[str, list[Row]] = {}
+    for e in events:
+        if (e["x"] - spot[0]) ** 2 + (e["y"] - spot[1]) ** 2 <= RADIUS**2:
+            found.setdefault(e["rid"], []).append(e)
+    return found
+
+
+def merged(findings: list[Row]) -> list[Row]:
+    """Neighboring grid cells can describe one spot. Keep the highest ranked."""
+    kept: list[Row] = []
+    spots: dict[tuple[str, ...], list[tuple[float, float]]] = defaultdict(list)
+    for f in findings:
+        if f["spot"]:
+            key = (f["kind"], f["side"], f["player"], f["agent"], f["title"])
+            if any(math.dist(f["spot"], q) <= RADIUS for q in spots[key]):
+                continue
+            spots[key].append(f["spot"])
+        kept.append(f)
+    return kept
+
+
 def sample(
     gs: list[Game],
     team: str,
@@ -206,6 +240,7 @@ def sample(
     covered: Counter[tuple[str, ...]] = Counter()
     available: Counter[tuple[str, ...]] = Counter()
     picked: dict[str, set[str]] = defaultdict(set)
+    located: dict[tuple[str, ...], list[Row]] = defaultdict(list)
     for r in rs:
         rid, gid, sid = r["rid"], r["gid"], r["sid"]
         persons = roster.get(rid)
@@ -235,6 +270,7 @@ def sample(
             gid=gid,
             n=r["n"],
             date=games[gid].date,
+            patch=games[gid].patch,
             side=side,
             win=win,
             owners=owners,
@@ -318,6 +354,7 @@ def sample(
                 covered[(*base, skill)] += 1
                 cell = f"{math.floor(e['x'] / 500)},{math.floor(e['y'] / 500)}"
                 groups[(*base, kind, skill, cell)][rid].append(e)
+                located[(*base, kind, skill)].append(e)
             if e is first:
                 available[(*base, "First kill")] += 1
     dna = []
@@ -346,9 +383,7 @@ def sample(
             )
         )
     if prior:
-        reference_counts = {
-            key: (len(h), len(pools[key[:3]])) for key, h in groups.items()
-        }
+        reference_counts = {key: len(h) for key, h in groups.items()}
     else:
         reference_counts = {}
     findings = []
@@ -369,12 +404,25 @@ def sample(
         discovery = windows["discovery"]
         if discovery["hits"] < 3:
             continue
+        spot = None
+        if cell_key:
+            # The cell proposes a spot from earlier series. Every rate then uses one radius.
+            marks = [(e["x"], e["y"]) for rid in discovery["refs"] for e in hits[rid]]
+            spot = (
+                sum(q[0] for q in marks) / len(marks),
+                sum(q[1] for q in marks) / len(marks),
+            )
+            hits = nearby(located[(*base, kind, skill)], spot)
+            windows = screen(pool, hits, split)
+            discovery = windows["discovery"]
+            if discovery["hits"] < 3:
+                continue
         metric = stats(pool, set(hits))
         observations = [e for batch in hits.values() for e in batch]
         place = ""
         if cell_key:
-            x, y = map(int, cell_key[0].split(","))
-            place = anchor(s.map, x * 500 + 250, y * 500 + 250)
+            assert spot
+            place = anchor(s.map, *spot)
         coverage = (
             covered[(*base, skill)] / available[(*base, skill)]
             if cell_key
@@ -396,20 +444,20 @@ def sample(
             * (1.25 if kind in ("Opening", "Origin", "Operator") else 1)
             * WEIGHT.get(kindred, 1)
         )
-        spot = None
-        if cell_key:
-            located = [(e["x"], e["y"]) for rid in discovery["refs"] for e in hits[rid]]
-            spot = (
-                sum(q[0] for q in located) / len(located),
-                sum(q[1] for q in located) / len(located),
-            )
         baseline = None
         if reference is not None:
             before_pool = reference["pool"].get(
                 (*base, "Operator") if kind == "Operator" else base, {}
             )
             if before_pool:
-                baseline = reference["counts"].get(key, (0, 0))[0] / len(before_pool)
+                earlier = (
+                    len(
+                        nearby(reference["located"].get((*base, kind, skill), []), spot)
+                    )
+                    if spot
+                    else reference["counts"].get(key, 0)
+                )
+                baseline = earlier / len(before_pool)
         # Quality of recorded spatial observations in discovery only.
         if cell_key:
             observed = [
@@ -493,6 +541,7 @@ def sample(
         found = f["discovery"]
         f["peer"] = verdict(found["hits"], found["total"], others)
         f["later"] = later(f)
+        f["status"] = status(f)
         edge = f["peer"]["edge"]
         # Without enough other teams, fall back to repetition at a reduced weight.
         f["score"] *= (
@@ -509,6 +558,7 @@ def sample(
             )
         )
     findings.sort(key=lambda p: (-p["score"], p["pattern_id"]))
+    findings = merged(findings)
     # Keep top-ranked results while giving uncommon categories space.
     reserved = {
         entry["pattern_id"]
@@ -562,6 +612,7 @@ def sample(
     return dict(
         tools=tools,
         pool=dict(pools) if prior else {},
+        located=dict(located) if prior else {},
         counts=reference_counts,
         team=team,
         dna=dna,
@@ -673,6 +724,7 @@ def prepare(version: int, params: str) -> Row:
     )
     past.pop("pool")
     past.pop("counts")
+    past.pop("located")
     ours = sample(
         take(choose(games, s, s.team), s.recent),
         s.team,
@@ -683,6 +735,9 @@ def prepare(version: int, params: str) -> Row:
     respond(ours["findings"], rival["tools"])
     for profile in (rival, past, ours):
         profile.pop("tools")
+    for profile in (rival, ours):
+        profile.pop("located", None)
+        tried(profile["findings"], profile["rounds"], STATE)
     changes = []
     for now, then in zip(rival["dna"], past["dna"], strict=True):
         changes.append(compare_windows(then, now))

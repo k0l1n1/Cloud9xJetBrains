@@ -50,7 +50,83 @@ export type Answer = {
   total: number;
   refs: string[];
 };
+export type Mark = {
+  rid: string;
+  zone: string | null;
+  eid?: string;
+  x?: number;
+  y?: number;
+};
+type Count = { hits: number; total: number; refs: string[] };
+export type Holder = Count & {
+  player: string;
+  name: string;
+  agents: Record<string, number>;
+  kills: number;
+  duels: Count;
+  sides: (Count & {
+    side: string;
+    windows: {
+      name: string;
+      observed: number;
+      zones: Record<string, number>;
+      place: { place: string; rounds: number; refs: string[] } | null;
+      marks: Mark[];
+    }[];
+  })[];
+};
+type Possession = {
+  holders: Holder[];
+  known: number;
+  held: number;
+  double: number;
+  economy: (Count & { name: string })[];
+  runs: Record<string, string[] | undefined>;
+};
+export type TeamScout = {
+  team: string;
+  operator: Possession;
+  everywhere: Possession;
+  situations: (Count & {
+    name: string;
+    formula: string;
+    eligible: string[];
+    peer: number | null;
+    teams: number;
+  })[];
+  sites: {
+    total: number;
+    planted: number;
+    unknown: number;
+    sites: { site: string; refs: string[]; won: number; median: number }[];
+  };
+  compositions: {
+    agents: string[];
+    maps: number;
+    wins: number;
+    last: string;
+    rounds: number;
+    round_wins: number;
+  }[];
+  pools: {
+    player: string;
+    name: string;
+    maps: number;
+    agents: { agent: string; maps: number; last: string }[];
+  }[];
+};
+export type Scouted = { rival: TeamScout; ours: TeamScout };
 export type Finding = Rate & {
+  status?: string;
+  basis?: string;
+  tried?: {
+    used: number;
+    won: number;
+    rest: number;
+    rest_won: number;
+    refs: string[];
+    events: string[];
+  } | null;
   peer?: {
     rate: number | null;
     teams: number;
@@ -99,6 +175,7 @@ export type Profile = {
       gid: string;
       n: number;
       date: string;
+      patch?: string;
       sid: string;
       side: string;
       win: boolean;
@@ -143,6 +220,7 @@ export type Data = {
   version: string;
 };
 export type Report = {
+  scout?: Scouted;
   data: Data;
   scope: Scope;
   name: string;
@@ -251,6 +329,19 @@ export function span(p: Profile) {
     .sort();
   return dates.length ? dates[0] + " – " + dates.at(-1) : "No rounds";
 }
+/** Dates and patches of one comparison window, from the rounds it counted. */
+export function period(m: Rate, p: Profile) {
+  const rows = m.eligible.map((r) => p.rounds[r]).filter(Boolean);
+  const dates = rows.map((r) => r.date).sort();
+  const patches = [...new Set(rows.map((r) => r.patch).filter(Boolean))].sort();
+  return dates.length
+    ? `${m.series} series, ${dates[0]} to ${dates[dates.length - 1]}` +
+        (patches.length ? `, patch ${patches.join(", ")}` : "")
+    : "No recent series";
+}
+/** Lead with the alternative when opponents did worse after answering near the spot. */
+export const doubtful = (f: Finding) =>
+  f.basis === "Past rounds do not favor this";
 export function interval(m: Rate) {
   return m.ci
     ? "95% series bootstrap " +
@@ -259,7 +350,7 @@ export function interval(m: Rate) {
 }
 const unusual = (f: Finding) =>
   f.peer?.label === "Signature" || f.peer?.label === "Lean";
-/** Habits that beat the other-team average earlier and disappeared in the latest series. */
+/** Habits that beat the other-team average earlier and dropped in the recent series. */
 export function moved(p: Profile) {
   return p.findings
     .filter(
@@ -289,7 +380,7 @@ export function spot(f: Finding) {
 }
 export function standing(f: Finding) {
   return f.peer?.rate == null
-    ? f.strength
+    ? (f.status ?? f.strength)
     : f.later === "Faded" && unusual(f)
       ? "Moved away"
       : f.peer.label === "Common"

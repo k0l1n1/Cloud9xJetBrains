@@ -7,6 +7,7 @@ Start with the [project overview](../README.md) and [methodology](../METHODOLOGY
 - [Data setup](DATA_SETUP.md)
 - [Demo data setup](DEMO_DATA_SETUP.md)
 - [Deployment](DEPLOYMENT.md)
+- [Security](../SECURITY.md)
 - [Development](DEVELOPMENT.md)
 - [Full dataset integration](FULL_DATASET_INTEGRATION.md)
 - [Full dataset plan](FULL_DATASET_PLAN.md)
@@ -23,6 +24,7 @@ Start with the [project overview](../README.md) and [methodology](../METHODOLOGY
 - [Data quality report](DATA_QUALITY_REPORT.md)
 - [Known limitations](KNOWN_LIMITATIONS.md)
 - [Model card](MODEL_CARD.md)
+- [Validation](MODEL_VALIDATION.md)
 - [Model validation report](MODEL_VALIDATION_REPORT.md)
 - [Prediction methodology](PREDICTION_METHODOLOGY.md)
 - [Tactical intelligence](TACTICAL_INTELLIGENCE.md)
@@ -46,6 +48,8 @@ Start with the [project overview](../README.md) and [methodology](../METHODOLOGY
 
 ## Coaching and demo
 
+- [Coach guide](COACH_USER_GUIDE.md)
+- [Hackathon compliance](HACKATHON_COMPLIANCE.md)
 - [Coaching benchmark](COACHING_BENCHMARK.md)
 - [Coaching intelligence](COACHING_INTELLIGENCE.md)
 - [Coaching workflow audit](COACHING_WORKFLOW_AUDIT.md)
@@ -78,6 +82,7 @@ Start with the [project overview](../README.md) and [methodology](../METHODOLOGY
 - [Stratos 3 upgrade plan](STRATOS_3_UPGRADE_PLAN.md)
 - [Stratos 4 baseline audit](STRATOS_4_BASELINE_AUDIT.md)
 - [Stratos 4 completion report](STRATOS_4_COMPLETION_REPORT.md)
+- [Stratos 6 implementation](STRATOS_6_IMPLEMENTATION.md)
 - [Stratos 4 implementation checklist](STRATOS_4_IMPLEMENTATION_CHECKLIST.md)
 - [Tasks](TASKS.md)
 - [Testing](TESTING.md)

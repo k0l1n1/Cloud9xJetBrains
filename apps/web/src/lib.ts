@@ -50,7 +50,14 @@ export async function request<T>(
     (new URLSearchParams(location.search).get("tour") === "1" ||
       window.name === "stratos-temporary-tour") &&
     method !== "GET" &&
-    !["/preparation", "/preparation/peers", "/assistant/query"].includes(path)
+    ![
+      "/preparation",
+      "/preparation/peers",
+      "/preparation/scout",
+      "/preparation/ask",
+      "/similar",
+      "/assistant/query",
+    ].includes(path)
   )
     throw Error("Server edits disabled in demo");
   const timeout = AbortSignal.timeout(30000);

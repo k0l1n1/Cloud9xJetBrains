@@ -139,11 +139,10 @@ def main() -> None:
                 else:
                     assert kind == "Opening"
                     pairs = db.execute(
-                        """select o.rid,o.eid from obs o join obs ref
-                        on floor(o.x/500)=floor(ref.x/500) and floor(o.y/500)=floor(ref.y/500)
-                        where ref.eid=? and list_contains(?,o.rid) and o.actor=?
-                        and o.kind='player-killed-player' and o.pos=1""",
-                        [f["events"][0], list(eligible), args[0]],
+                        """select rid,eid from obs o where sqrt((x-?)**2+(y-?)**2)<=500
+                        and list_contains(?,rid) and actor=?
+                        and kind='player-killed-player' and pos=1""",
+                        [*f["spot"], list(eligible), args[0]],
                     ).fetchall()
                 assert {r for r, _ in pairs} == set(f["refs"])
                 assert {e for _, e in pairs if e} == set(f["events"])
@@ -151,13 +150,11 @@ def main() -> None:
                     f["validation"]["refs"]
                 )
                 continue
-            x, y = db.execute(
-                "select x,y from events where eid=?", [f["events"][0]]
-            ).fetchall()[0]
+            x, y = f["spot"]
             expected = db.execute(
                 """select p.rid,e.eid,r.sid from roster p join rounds r using(rid)
                 left join events e on e.rid=p.rid and e.actor=p.pid and kind='player-used-ability'
-                and target=? and floor(e.x/500)=floor(?/500) and floor(e.y/500)=floor(?/500)
+                and target=? and sqrt((e.x-?)**2+(e.y-?)**2)<=500
                 where list_contains(?,r.gid) and p.pid=? and p.agent=? and p.side=? and p.team=?""",
                 [
                     f["title"],

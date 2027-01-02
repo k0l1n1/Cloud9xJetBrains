@@ -55,7 +55,7 @@ const steps = [
   "Check the suggested teams, map and sample. Adjust them if needed.",
   "Generate Match Preparation to analyze both histories.",
   "Read what sets this team apart. Each card compares them with other teams on the same agent.",
-  "Open Rounds lost on a card to see how the habit was beaten.",
+  "Open Rounds lost on a card. These rounds show the habit, not proof of why they lost.",
   "Open Counter rehearsal and compare our opening evidence.",
   "Review evidence and check the round and event identifiers.",
   "Play the evidence timeline. Close the evidence drawer when finished.",

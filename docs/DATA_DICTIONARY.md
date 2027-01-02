@@ -1,5 +1,18 @@
 # STRATOS analytical dictionary
 
+## STRATOS 6.0
+
+|Field|Meaning|
+|---|---|
+|`status`|Evidence label for a finding|
+|`spot`|Center of the 5 m circle in game centimetres|
+|`tried`|Habit rounds split by whether opponents answered within 20 m. `used`, `won`, `rest`, `rest_won`, and `unknown` for rounds left out. Null without a position|
+|`basis`|Why the response is offered, from past rounds, our own use or coaching rules|
+|`windows[].observed`|Operator rounds with a recorded position in that window. The denominator for zones|
+|`situations[].peer`|Equal average of other teams. Null with too few teams|
+|`score`|Weighted overlap between two rounds from 0 to 1. Not a probability|
+|`/ready` `sample`|True only for the fictional league|
+
 ## STRATOS 4.0
 
 A preparation recent value of zero requests all eligible series. There is no implicit earlier comparison in that mode. A null forecast probability means withheld. Scenario seconds describe display time per annotation.

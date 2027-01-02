@@ -1,0 +1,21 @@
+# Public demonstration. Fictional teams only. No GRID data is read, copied or needed.
+FROM node:24-bookworm-slim AS web
+WORKDIR /project/apps/web
+ENV NEXT_TELEMETRY_DISABLED=1 API_ORIGIN=http://127.0.0.1:8127
+COPY apps/web/package*.json ./
+RUN npm ci
+COPY apps/web/ ./
+RUN npm run build
+
+FROM python:3.12-slim-bookworm
+WORKDIR /project
+COPY --from=web /usr/local/bin/node /usr/local/bin/node
+COPY --from=web /project/apps/web apps/web
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY apps/api/app apps/api/app
+COPY scripts/sample_league.py scripts/
+ENV STRATOS_STATE=/state STRATOS_READ_ONLY=1 STRATOS_MODEL="" NEXT_TELEMETRY_DISABLED=1
+RUN python scripts/sample_league.py /state
+# Set STRATOS_HOSTS to the public host name.
+CMD ["sh", "-c", "(cd apps/api && python -m uvicorn app.main:app --host 127.0.0.1 --port 8127) & cd apps/web && exec node node_modules/next/dist/bin/next start -H 0.0.0.0 -p ${PORT:-3127}"]

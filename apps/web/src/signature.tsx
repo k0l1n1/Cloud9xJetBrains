@@ -3,6 +3,8 @@ import { Agent, Skill } from "./agent-ui";
 import { agentName, skillName } from "./agents";
 import {
   moved,
+  doubtful,
+  period,
   spot,
   top,
   value,
@@ -14,11 +16,13 @@ import { calibration, inFrame, type XY } from "./coords";
 import { title, type Game } from "./lib";
 import "./signature.css";
 
-type Show = (proof: {
+export type Show = (proof: {
   name: string;
   ids: string[];
   events?: string[];
   detail?: string;
+  /** Round to open beside the first one. */
+  pair?: string;
 }) => void;
 const pct = (v: number) => Math.round(v * 100) + "%";
 const sides: Record<string, string> = {
@@ -39,7 +43,7 @@ const middle = (v: number[]) =>
   [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
 
 /** Cropped reference map. Dots are recorded player positions, never landings. */
-function SpotMap({
+export function SpotMap({
   game,
   points,
   label,
@@ -224,9 +228,12 @@ export function Signatures({
   show,
   plan,
   practice,
+  intend,
   openPlanner,
   dates,
+  scouted,
 }: {
+  scouted: boolean;
   p: Profile;
   game: Game;
   names: Record<string, string>;
@@ -236,6 +243,7 @@ export function Signatures({
   show: Show;
   plan: (f: Finding) => { action: string };
   practice: (f: Finding) => void;
+  intend: (f: Finding) => void;
   openPlanner: () => void;
   dates: string;
 }) {
@@ -288,13 +296,69 @@ export function Signatures({
               />
               <p className="where">{spot(f)}</p>
               <Versus f={f} team={team} />
-              <p className="check">
-                {f.later === "Held up"
-                  ? `Still true in their latest series · ${value(f.validation)}`
-                  : "Too few recent rounds to confirm it still holds."}
-              </p>
+              <dl className="check">
+                {f.status && (
+                  <div>
+                    <dt>Evidence</dt>
+                    <dd>{f.status}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Earlier</dt>
+                  <dd>
+                    {value(f.discovery)}
+                    <small>{period(f.discovery, p)}</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Recent</dt>
+                  <dd>
+                    {f.validation.total ? (
+                      <>
+                        {value(f.validation)}
+                        <small>{period(f.validation, p)}</small>
+                      </>
+                    ) : (
+                      "No recent series to check"
+                    )}
+                  </dd>
+                </div>
+              </dl>
               <div className="drill">
-                <b>{plan(f).action}</b>
+                <b>{doubtful(f) && !self ? f.alternative : plan(f).action}</b>
+                {f.basis && !self && (
+                  <p>
+                    {doubtful(f)
+                      ? "Past rounds do not favor answering here directly."
+                      : f.basis + "."}
+                  </p>
+                )}
+                {self && task?.review === "Intentional" && (
+                  <p>Marked intentional. Keep a second option ready.</p>
+                )}
+                {f.tried && !self && f.tried.used > 0 && (
+                  <p>
+                    Opponents then used suitable utility within 20 m in{" "}
+                    {f.tried.used} rounds and won {f.tried.won}. With no such
+                    cast recorded they won {f.tried.rest_won}/{f.tried.rest}.{" "}
+                    {!f.basis?.startsWith("Past rounds") &&
+                      "That gap could be chance. "}
+                    <button
+                      className="link"
+                      onClick={() =>
+                        show({
+                          name: "Answered nearby · " + f.title,
+                          ids: f.tried!.refs,
+                          events: f.tried!.events,
+                          detail:
+                            "Opponents used suitable utility from within 20 m of the spot. Teams choose when to answer, so this is not proof of cause.",
+                        })
+                      }
+                    >
+                      Watch answers
+                    </button>
+                  </p>
+                )}
                 {f.answer && !self && (
                   <p>
                     {rival} can use {f.answer.name}’s {f.answer.skill}. Cast in{" "}
@@ -335,10 +399,10 @@ export function Signatures({
                   disabled={!lost.length}
                   onClick={() =>
                     show({
-                      name: "How it was beaten · " + f.title,
+                      name: "Rounds lost with this habit · " + f.title,
                       ids: lost,
                       events: f.events,
-                      detail: `Rounds ${team} lost while showing this habit.`,
+                      detail: `Rounds ${team} lost while showing this habit. The habit may not be why they lost.`,
                     })
                   }
                 >
@@ -351,6 +415,15 @@ export function Signatures({
                   <ClipboardPlus size={14} />
                   {task?.status ? "In practice plan" : "Practice this"}
                 </button>
+                {self && (
+                  <button
+                    className="btn"
+                    aria-pressed={task?.review === "Intentional"}
+                    onClick={() => intend(f)}
+                  >
+                    Intentional
+                  </button>
+                )}
               </footer>
             </article>
           );
@@ -358,9 +431,7 @@ export function Signatures({
       </div>
       {!!dropped.length && (
         <div className="panel dropped">
-          <b>
-            Skip these for now. {team} did them less in their latest series.
-          </b>
+          <b>Lower priority. {team} did these less in their recent series.</b>
           {dropped.map((f) => (
             <button
               key={f.pattern_id}
@@ -377,14 +448,15 @@ export function Signatures({
               {names[f.player]} · {heading(f)} · {sides[f.side]}
               {" · " + spot(f)}
               <span className="push">
-                Earlier {f.discovery.hits}/{f.discovery.total} → latest{" "}
-                {f.validation.hits}/{f.validation.total}
+                {f.status ? f.status + " · " : ""}Earlier {f.discovery.hits}/
+                {f.discovery.total} → recent {f.validation.hits}/
+                {f.validation.total}
               </span>
             </button>
           ))}
         </div>
       )}
-      <OperatorRead p={p} team={team} game={game} show={show} />
+      {!scouted && <OperatorRead p={p} team={team} game={game} show={show} />}
     </section>
   );
 }
