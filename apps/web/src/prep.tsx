@@ -1355,6 +1355,19 @@ export default function Prep({
             options={distinct(w.c.games.map((g) => g.map))}
             change={(map) => update({ map, player: "", agent: "" })}
           />
+          <Select
+            name="Recent series"
+            value={s.recent}
+            options={{
+              5: "Last 5",
+              10: "Last 10",
+              15: "Last 15",
+              20: "Last 20",
+              30: "Last 30",
+              0: "All eligible",
+            }}
+            change={(v) => update({ recent: +v })}
+          />
           <button className="btn" onClick={() => update(defaults)}>
             Reset
           </button>
@@ -1371,18 +1384,6 @@ export default function Prep({
               empty="Both sides"
               options={{ attacker: "Attack", defender: "Defense" }}
               change={(side) => update({ side })}
-            />
-            <Select
-              name="Recent series"
-              value={s.recent}
-              options={{
-                5: "Last 5",
-                10: "Last 10",
-                15: "Last 15",
-                20: "Last 20",
-                30: "Last 30",
-              }}
-              change={(v) => update({ recent: +v })}
             />
             <Select
               name="Competition"
@@ -1465,10 +1466,13 @@ export default function Prep({
           </p>
         </details>
         <p>
-          {Math.min(s.recent, new Set(sample.map((g) => g.sid)).size)} matching
-          series before round filters · Latest{" "}
-          {sample[0]?.date || "unavailable"} · {s.side || "Both sides"} · Last{" "}
-          {s.recent}
+          {Math.min(
+            s.recent || Infinity,
+            new Set(sample.map((g) => g.sid)).size,
+          )}{" "}
+          matching series before round filters · Latest{" "}
+          {sample[0]?.date || "unavailable"} · {s.side || "Both sides"} ·{" "}
+          {s.recent ? "Last " + s.recent : "All eligible"}
         </p>
         {noSubject && <p role="alert">Choose two different available teams.</p>}
         {message && <p role="status">{message}</p>}
@@ -1536,6 +1540,37 @@ export default function Prep({
         <>
           <div className="flex actions">
             <h2>{report.name}</h2>
+            <details>
+              <summary>Manage preparation</summary>
+              <input
+                aria-label="Preparation title"
+                value={report.name}
+                onChange={(e) => {
+                  latest = { ...report, name: e.target.value };
+                  open(latest);
+                }}
+              />
+              <button
+                className="btn"
+                onClick={async () => {
+                  const copy = {
+                    ...report,
+                    id: new Date().toISOString(),
+                    name: report.name + " · Copy",
+                  };
+                  try {
+                    list(await storeReport(copy));
+                    latest = copy;
+                    open(copy);
+                    status("Copy saved locally");
+                  } catch {
+                    status("Copy failed. Check browser storage.");
+                  }
+                }}
+              >
+                Duplicate preparation
+              </button>
+            </details>
             <button className="btn push" onClick={archive}>
               <Save />
               Save preparation
@@ -2419,11 +2454,11 @@ function Results({
       <Personnel p={p} show={show} w={w} />
       {section !== "evolution" && evolution}
       <p>
-        {data.version} · Last {s.recent} eligible series per team · 5 m cells ·
-        minimum {s.minimum} eligible rounds and 3 discovery hits. Up to 80
-        patterns per team. Series resampling is descriptive. Positions do not
-        identify landings. Confirm on VOD. Evidence missing from GRID cannot be
-        counted.
+        {data.version} · {s.recent ? "Last " + s.recent : "All"} eligible series
+        per team · 5 m cells · minimum {s.minimum} eligible rounds and 3
+        discovery hits. Up to 80 patterns per team. Series resampling is
+        descriptive. Positions do not identify landings. Confirm on VOD.
+        Evidence missing from GRID cannot be counted.
       </p>
     </div>
   );

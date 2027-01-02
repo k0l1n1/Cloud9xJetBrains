@@ -36,7 +36,7 @@ class Scope(BaseModel):
     patch: str = ""
     player: str = ""
     agent: str = ""
-    recent: int = Field(default=10, ge=1, le=30)
+    recent: int = Field(default=10, ge=0, le=30)
     minimum: int = Field(default=10, ge=3, le=100)
     previous_start: date | None = None
     previous_end: date | None = None
@@ -134,6 +134,8 @@ def choose(
 
 
 def take(gs: list[Game], limit: int, skip: int = 0) -> list[Game]:
+    if limit == 0:
+        return gs
     keys = list(dict.fromkeys(g.sid for g in gs))[skip : skip + limit]
     return [g for g in gs if g.sid in keys]
 
@@ -597,7 +599,7 @@ def prepare(version: int, params: str) -> Row:
                 422, "Use an earlier comparison period with no overlapping series."
             )
     else:
-        old = take(recent, s.recent, s.recent)
+        old = take(recent, s.recent, s.recent) if s.recent else []
     past = sample(old, s.opponent, s, True)
     rival = sample(target, s.opponent, s, reference=past)
     past.pop("pool")

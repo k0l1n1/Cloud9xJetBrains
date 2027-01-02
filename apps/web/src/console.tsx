@@ -98,9 +98,15 @@ const nav: [string, string, LucideIcon, string][] = [
   ["settings", "Settings", Settings, "Settings"],
 ];
 const groups: Record<string, string[]> = {
-  Workspace: ["dashboard", "match-preparation", "scouting"],
-  Analysis: ["tactical-map", "replay", "compare"],
-  Coaching: ["assistant", "practice-planner", "reports"],
+  Workspace: [
+    "dashboard",
+    "match-preparation",
+    "scouting",
+    "tactical-map",
+    "practice-planner",
+    "reports",
+  ],
+  Shortcuts: ["replay", "compare", "assistant"],
   "More tools": [
     "self-scouting",
     "utility",
@@ -563,7 +569,16 @@ export default function Console() {
               </button>
               {!fold.includes(title) &&
                 items.map((key) => {
-                  const [id, name, Icon] = nav.find((n) => n[0] === key)!;
+                  const [id, original, Icon] = nav.find((n) => n[0] === key)!;
+                  const name = analyst
+                    ? original
+                    : (
+                        {
+                          dashboard: "Overview",
+                          scouting: "Opponent intelligence",
+                          "tactical-map": "Tactical studio",
+                        } as Record<string, string>
+                      )[id] || original;
                   return (
                     <button
                       className={section === id ? "active" : ""}
@@ -920,11 +935,36 @@ export default function Console() {
             <input
               aria-label="Find a team or page"
               autoFocus
-              placeholder="Find a team or page"
+              placeholder="Find a player, team or page"
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
           </div>
+          {text.trim() &&
+            Array.from(
+              new Map(
+                (c?.games ?? [])
+                  .flatMap((g) => g.roster)
+                  .filter((p) =>
+                    p.name.toLowerCase().includes(text.trim().toLowerCase()),
+                  )
+                  .map((p) => [p.team + "/" + p.pid, p]),
+              ).values(),
+            )
+              .slice(0, 12)
+              .map((p) => (
+                <button
+                  className="row"
+                  key={p.team + "/" + p.pid}
+                  onClick={() => {
+                    set({ ...initial(p.team), player: p.pid });
+                    select("");
+                    go("dashboard");
+                  }}
+                >
+                  {p.name} · {teams[p.team]}
+                </button>
+              ))}
           {nav
             .filter((n) => n[1].toLowerCase().includes(text.toLowerCase()))
             .map(([id, n]) => (
