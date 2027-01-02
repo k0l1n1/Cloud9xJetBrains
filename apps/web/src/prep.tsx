@@ -997,6 +997,7 @@ function Status({ w }: { w: Workspace }) {
       <Dataset />
       <MapHealth w={w} />
       <AgentHealth w={w} />
+      <Forecast />
       <section className="panel pad stack">
         <h2>Data quality · prep-2.0</h2>
         <p>
@@ -2182,6 +2183,7 @@ function Results({
           })}
         </details>
       )}
+      {!self && <Forecast scope={s} />}
       <section className="synopsis" data-part>
         <span className="eyebrow">Executive summary · {span(p)}</span>
         <h2>
@@ -2522,5 +2524,153 @@ function Results({
         Evidence missing from GRID cannot be counted.
       </p>
     </div>
+  );
+}
+
+type Score = {
+  n: number;
+  brier: number;
+  ece: number;
+  logloss: number;
+  accuracy: number;
+};
+type Model = {
+  status: string;
+  first: string;
+  start: string;
+  hold: string;
+  last: string;
+  fingerprint: string;
+  maps: Record<
+    string,
+    {
+      target: string;
+      test: Score[];
+      validation: Score[];
+      enabled: boolean;
+      teams: Record<
+        string,
+        {
+          hits: number;
+          total: number;
+          games: string[];
+          probability: number | null;
+        }
+      >;
+    }
+  >;
+};
+function Forecast({ scope }: { scope?: Scope }) {
+  const { data, error } = useData<Model>("/data/forecast");
+  const selected = scope && data?.maps[scope.map],
+    record = scope && selected?.teams[scope.opponent];
+  const unrestricted =
+    scope &&
+    !scope.until &&
+    !scope.since &&
+    !scope.tournament &&
+    !scope.player &&
+    !scope.agent &&
+    !scope.patch &&
+    !scope.side;
+  return (
+    <details className="panel pad">
+      <summary>
+        {scope ? "Opponent forecast" : "Model validation"} ·{" "}
+        {data?.status || (error ? "Unavailable" : "Checking")}
+      </summary>
+      {data?.first && (
+        <>
+          <p>
+            Pre-series agent pick · entire archive {data.first} – {data.last}.
+            Independent of the recent preparation window. Validation from{" "}
+            {data.start}, final test from {data.hold}. Historical simulation
+            only.
+          </p>
+          {scope &&
+            (!record || !selected || !unrestricted ? (
+              <p>No estimate for this filter combination.</p>
+            ) : (
+              <>
+                <h3>
+                  {selected.target} · {record.hits}/{record.total} team games on{" "}
+                  {title(scope.map)}
+                </h3>
+                {record.probability == null ? (
+                  <p>
+                    Historical frequency only. Evidence or validation below
+                    threshold.
+                  </p>
+                ) : (
+                  <>
+                    <label>
+                      Next comparable team game ·{" "}
+                      {(record.probability * 100).toFixed(1)}%{" "}
+                      <progress value={record.probability} max={1} />
+                    </label>
+                    <p>
+                      Estimate blends prior team picks with four games of
+                      map-wide history. Rosters and patches can change.
+                    </p>
+                  </>
+                )}
+                <details>
+                  <summary>Historical game references</summary>
+                  <p style={{ overflowWrap: "anywhere" }}>
+                    {record.games.join(" · ")}
+                  </p>
+                </details>
+              </>
+            ))}
+          <p>
+            Lower Brier, log loss and calibration error are better. The
+            candidate must beat both baselines on both losses with calibration
+            error ≤ 0.10 across at least 50 eligible team games and 20 series
+            per window.
+          </p>
+          {Object.entries(data.maps)
+            .filter(([m]) => !scope || m === scope.map)
+            .map(([m, row]) => (
+              <details key={m}>
+                <summary>
+                  {title(m)} · {row.target} ·{" "}
+                  {row.enabled ? "Passed checks" : "Withheld"}
+                </summary>
+                {[row.validation, row.test].map((scores, j) => (
+                  <div key={j}>
+                    <b>{j ? "Final test" : "Validation"}</b>
+                    {scores.map((v, i) => (
+                      <p key={i}>
+                        {
+                          [
+                            "Map baseline",
+                            "Team baseline",
+                            "Smoothed candidate",
+                          ][i]
+                        }{" "}
+                        ·{" "}
+                        {v.n
+                          ? v.n +
+                            " team games · Brier " +
+                            v.brier.toFixed(3) +
+                            " · log loss " +
+                            v.logloss.toFixed(3) +
+                            " · calibration " +
+                            v.ece.toFixed(3) +
+                            " · accuracy " +
+                            (100 * v.accuracy).toFixed(1) +
+                            "%"
+                          : "No eligible sample"}
+                      </p>
+                    ))}
+                  </div>
+                ))}
+              </details>
+            ))}
+          <small>pick-1 · {data.fingerprint.slice(0, 12)}</small>
+        </>
+      )}
+      {error && <p>Forecast unavailable. Historical reports still work.</p>}
+    </details>
   );
 }

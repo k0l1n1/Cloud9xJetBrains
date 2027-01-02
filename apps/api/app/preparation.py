@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, model_validator
 from app.agents import identity
 from app.analytics import CAST, KILL, anchor, library, phase, query, revision
 from app.config import STATE
+from app.forecast import trained
 from app.grid import Row
 from app.models import ID, Game
 
@@ -646,6 +647,11 @@ def prepare(version: int, params: str) -> Row:
         changes=changes,
         vulnerabilities=vulnerabilities(rival, past, changes),
     )
+
+
+@router.get("/data/forecast")
+def forecast() -> Row:
+    return trained(revision())
 
 
 @router.post("/preparation")
