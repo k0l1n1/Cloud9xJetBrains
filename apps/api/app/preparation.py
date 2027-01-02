@@ -579,6 +579,36 @@ def compare_windows(before: Row, after: Row) -> Row:
     )
 
 
+def vulnerabilities(current: Row, past: Row, changes: list[Row]) -> list[Row]:
+    """Screen losses, retaining the eligible rounds for independent review."""
+    results = []
+    for i in (4, 6):
+        now, before = current["dna"][i], past["dna"][i]
+        if (
+            min(now["series"], before["series"]) < 3
+            or min(now["total"], before["total"]) < 30
+        ):
+            continue
+        drop = before["rate"] - now["rate"]
+        if drop < 0.05:
+            continue
+        wins = set(now["refs"])
+        refs = [r for r in now["eligible"] if r not in wins]
+        if len(refs) != now["total"] - now["hits"] or not all(
+            r in current["rounds"] for r in refs
+        ):
+            continue
+        results.append(
+            dict(
+                index=i,
+                refs=refs,
+                drop=drop,
+                confirmed=changes[i]["status"] == "Review shift",
+            )
+        )
+    return results
+
+
 @lru_cache(maxsize=4)
 def prepare(version: int, params: str) -> Row:
     s = Scope.model_validate_json(params)
@@ -608,7 +638,14 @@ def prepare(version: int, params: str) -> Row:
     changes = []
     for now, then in zip(rival["dna"], past["dna"], strict=True):
         changes.append(compare_windows(then, now))
-    return dict(version=VERSION, ours=ours, rival=rival, past=past, changes=changes)
+    return dict(
+        version=VERSION,
+        ours=ours,
+        rival=rival,
+        past=past,
+        changes=changes,
+        vulnerabilities=vulnerabilities(rival, past, changes),
+    )
 
 
 @router.post("/preparation")

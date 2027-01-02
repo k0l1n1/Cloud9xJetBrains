@@ -109,6 +109,12 @@ export type Profile = {
   casts: number;
 };
 export type Data = {
+  vulnerabilities?: {
+    index: number;
+    refs: string[];
+    drop: number;
+    confirmed: boolean;
+  }[];
   changes?: { status: string; adjusted: number | null }[];
   ours: Profile;
   rival: Profile;

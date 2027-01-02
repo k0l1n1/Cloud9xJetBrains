@@ -2121,6 +2121,67 @@ function Results({
         <ReportAnalyst key={f?.pattern_id} {...{ p, o, f, show, w, s, self }} />
       )}
       <Guide meeting={meeting} present={present} self={self} />
+      {!self && (
+        <details className="panel pad">
+          <summary>
+            Vulnerability review · {data.vulnerabilities?.length ?? 0} leads
+          </summary>
+          <p>
+            Compare opening and round wins with earlier series. A drop of 5
+            percentage points needs at least 30 observations and three series
+            per window. Opponent mix and patches may explain a shift.
+          </p>
+          {!data.vulnerabilities?.length && (
+            <p>
+              No eligible decline or no earlier window. Regenerate older
+              snapshots to screen them.
+            </p>
+          )}
+          {data.vulnerabilities?.map((v) => {
+            const m = p.dna[v.index],
+              b = prior.dna[v.index];
+            return (
+              <article className="stack" key={v.index}>
+                <h3>
+                  {m.name} · −{(100 * v.drop).toFixed(1)} pp
+                </h3>
+                <p>
+                  {v.confirmed
+                    ? "Review shift after series test"
+                    : "Exploratory only"}{" "}
+                  · {value(b)} → {value(m)} · {interval(m)} · {m.formula}
+                </p>
+                <p>
+                  {v.index === 4
+                    ? "Test paired pressure at first contact. Keep a retreat route against a counter-flash."
+                    : "Check lost rounds for repeated decisions before changing the plan. Economy differences can distort this signal."}
+                </p>
+                <div className="flex">
+                  <button
+                    className="btn"
+                    onClick={() =>
+                      show({ name: m.name + " · recent misses", ids: v.refs })
+                    }
+                  >
+                    Inspect losses
+                  </button>
+                  <button
+                    className="link"
+                    onClick={() =>
+                      show({
+                        name: m.name + " · earlier sample",
+                        ids: b.eligible,
+                      })
+                    }
+                  >
+                    Earlier rounds
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </details>
+      )}
       <section className="synopsis" data-part>
         <span className="eyebrow">Executive summary · {span(p)}</span>
         <h2>
